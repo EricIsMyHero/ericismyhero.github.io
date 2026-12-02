@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.aistudio.unecstudentshub.kxmvqz",
+      "sha256_cert_fingerprints": [
+        "72:54:A3:D4:A8:33:76:CF:E0:D9:7B:D2:FE:3A:4C:B4:6D:78:F1:95:9E:86:24:A6:E2:08:CA:1D:8A:D7:37:03"
+      ]
+    }
+  }
+]
