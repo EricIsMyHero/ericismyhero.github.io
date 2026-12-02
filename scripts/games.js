@@ -427,7 +427,7 @@
     leave();
     const recordsName = lang === 'en' ? 'Arena records' : 'Arena rekordları';
     if (route.view === 'records') {
-      const intro = lang === 'en' ? 'Compare scores across all three games.' : 'Hər üç oyunun nəticələrini müqayisə et.';
+      const intro = lang === 'en' ? 'Compare scores on the Arena leaderboards.' : 'Arena cədvəllərində nəticələri müqayisə et.';
       root.innerHTML = title(recordsName, intro, 'games', t('navGames')) + '<div class="game-meta-directory"></div>';
       progress.mount($('.game-meta-directory', root), { language: lang, fullRecords: true });
       return;
@@ -437,10 +437,14 @@
     const defense = lang === 'en'
       ? { title: 'UNEC Semester Defense', intro: 'Defend the campus from exam waves and expand your routes.' }
       : { title: 'UNEC · Semestr müdafiəsi', intro: 'Kampusu imtahan dalğalarından qoru və yeni yollar aç.' };
+    const unepolyIntro = lang === 'en'
+      ? 'Buy and upgrade campus properties on a 3D board with up to four players.'
+      : '3D kampusda sahələr alıb inkişaf etdir. Dörd nəfərədək birlikdə oyna.';
     const games = [
       { id: 'ring-escape', title: l.title, intro: l.intro, art: '' },
       { id: 'tower-descent', title: tower.title, intro: tower.intro, art: ' game-entry-art--tower' },
       { href: 'games/semester-defense/', ...defense, art: ' game-entry-art--defense' },
+      { href: 'games/unepoly/', title: 'Unepoly', intro: unepolyIntro, art: ' game-entry-art--unepoly' },
     ];
     root.innerHTML = title(t('navGames'), t('gamesIntro'), 'functions', t('navFunctions')) + `
       <a class="btn btn--secondary game-record-link" href="#/games/records">${ic('trophy')} ${esc(recordsName)}</a>
