@@ -57,6 +57,10 @@
   --fc-timer:    #FF5364;   /* Taymer & İmtahan     */
   --fc-dash:     #28C8F5;   /* Dashboard            */
   --fc-support:  #FF6FA5;   /* Dəstək               */
+  --fc-compass: #0D8B72;  /* Tələbə kompası */
+  --fc-career: #4368CE;    /* Karyera */
+  --fc-student-plus: #BF790A; /* TələbəPlus */
+  --fc-games: #A047BF;     /* Oyunlar */
 
   /* ── 3. Tipoqrafiya ─────────────────────────────────────────── */
   --font: 'Inter', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
