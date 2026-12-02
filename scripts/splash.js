@@ -87,7 +87,7 @@
       var ok = function () { sig.clock = true; check(); };
       anim.finished.then(ok, ok);
     } else {
-      later(function () { sig.clock = true; check(); }, mode === 'full' ? 3200 : 1220);
+      later(function () { sig.clock = true; check(); }, mode === 'full' ? 2200 : 924);
     }
   }
 

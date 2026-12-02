@@ -1,4 +1,6 @@
-# 🎓 UNEC Students Hub
+# UNEC Students Hub
+
+<img src="images/icon-1024.png" alt="UNEC Students Hub" width="150">
 
 An open-source student platform built for the UNEC community.
 

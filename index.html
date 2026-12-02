@@ -26,7 +26,7 @@
       "@type": "Organization",
       "name": "UNEC Students Hub",
       "url": "https://unecstudentshub.com/",
-      "logo": "https://unecstudentshub.com/images/og-image.png"
+      "logo": "https://unecstudentshub.com/images/icon-1024.png"
     }
   }
   </script>
@@ -50,17 +50,17 @@
   <meta name="twitter:image" content="https://unecstudentshub.com/images/og-image.png">
 
   <!-- ═══ Favicon & Icons ═══════════════════════════════════════ -->
-  <link rel="icon" href="images/favicon.ico" sizes="any">
-  <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
-  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="images/favicon-16.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png">
-  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="images/favicon.ico?v=20261202-brand" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="images/favicon.svg?v=20261202-brand">
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png?v=20261202-brand">
+  <link rel="icon" type="image/png" sizes="16x16" href="images/favicon-16.png?v=20261202-brand">
+  <link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png?v=20261202-brand">
+  <link rel="manifest" href="manifest.json?v=20261202-brand">
   <meta name="theme-color" content="#030B19">
   <meta name="color-scheme" content="dark light">
 
   <!-- ═══ Splash (açılış animasiyası): rejim render-dən əvvəl seçilir ═══════════
-       full  = ilk ziyarət və ya 3+ gün sonra (~3.65s) · short = qayıdan istifadəçi (~1.6s)
+       full  = ilk ziyarət və ya 3+ gün sonra (~2.5s) · short = qayıdan istifadəçi (~1.1s)
        none  = eyni sessiyada yenilənmə / son 30 dəq. ərzində açılış (heç göstərilmir)
        Test: ?splash=full · ?splash=short · ?splash=off  (scripts/splash.js + styles/splash.css) -->
   <style id="sp-critical">#splash{display:none}html[data-splash]{background:#00152E}</style>
@@ -97,13 +97,10 @@
     m.name = 'theme-color'; m.id = 'sp-theme'; m.content = '#00152E';
     if (tc) tc.parentNode.insertBefore(m, tc); else D.head.appendChild(m);
 
-    // loqo qatlarını CSS/HTML-dən əvvəl çəkməyə başla
-    var names = ['emblem', 'plate-top', 'plate-bottom', 'tagline'];
-    for (var i = 0; i < names.length; i++) {
-      var l = D.createElement('link');
-      l.rel = 'preload'; l.as = 'image'; l.type = 'image/webp'; l.href = 'images/splash-' + names[i] + '.webp';
-      l.setAttribute('data-sp', ''); D.head.appendChild(l);
-    }
+    var logo = D.createElement('link');
+    logo.rel = 'preload'; logo.as = 'image'; logo.type = 'image/webp';
+    logo.href = 'images/brand-crest.webp'; logo.setAttribute('data-sp', '');
+    D.head.appendChild(logo);
 
     // əsas (eyni mənşəli, sinxron) skript yüklənməsə splash.js xəta ekranı göstərsin
     W.__spErr = [];
@@ -116,7 +113,7 @@
     W.setTimeout(function () { if (!W.__unecSplashStarted) W.__spCleanup(); }, 6000);
   })();
   </script>
-  <script src="scripts/splash.js?v=20261106-3" async onerror="window.__spCleanup&&window.__spCleanup()"></script>
+  <script src="scripts/splash.js?v=20261202-brand" async onerror="window.__spCleanup&&window.__spCleanup()"></script>
 
   <!-- ═══ Fonts & Styles ════════════════════════════════════════ -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -125,7 +122,7 @@
   <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet" media="print" data-sp-font onload="this.onload=null;this.media='all';this.setAttribute('data-loaded','1')" onerror="this.setAttribute('data-loaded','err')">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="styles/splash.css?v=20261106-3">
+  <link rel="stylesheet" href="styles/splash.css?v=20261202-brand">
   <link rel="stylesheet" href="styles/base.css?v=20261122-contrast">
   <link rel="stylesheet" href="styles/components.css?v=20261122-contrast">
   <link rel="stylesheet" href="styles/features.css?v=20261122-contrast">
@@ -137,7 +134,7 @@
   <link rel="stylesheet" href="styles/chat.css?v=20261122-contrast">
   <link rel="stylesheet" href="styles/ratings.css?v=20261122-contrast">
   <link rel="stylesheet" href="styles/tokens.css?v=20261122-contrast">
-  <link rel="stylesheet" href="styles/shell.css?v=20261123-profile">
+  <link rel="stylesheet" href="styles/shell.css?v=20261202-brand">
   <link rel="stylesheet" href="styles/screens.css?v=20261123-profile">
   <link rel="stylesheet" href="styles/tools.css?v=20261123-profile">
   <link rel="stylesheet" href="styles/written.css?v=20261115-design">
@@ -161,31 +158,35 @@
     gtag('js', new Date());
     gtag('config', 'G-HZCMB8RSH3');
   </script>
-<link rel="stylesheet" href="styles/auth.css?v=20261112">
+<link rel="stylesheet" href="styles/auth.css?v=20261202-brand">
 </head>
 <body>
 <div id="offlineStatus" class="offline-status" role="status" hidden></div>
 
-<!-- ═══ SPLASH — açılış animasiyası (styles/splash.css + scripts/splash.js). Loqo qatları orijinal loqodan kəsilib; yenidən çəkilməyib. ═══ -->
+<!-- Açılış animasiyası -->
 <div id="splash" aria-busy="true" data-nosnippet>
-  <div class="sp-bg"></div>
+  <div class="sp-bg" aria-hidden="true"></div>
   <span class="sp-clock" aria-hidden="true"></span>
-  <div class="sp-fx" aria-hidden="true">
-    <svg class="sp-wire" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><g class="sp-wire-a"><path d="M223.3 687.6L344.2 701.2M147.7 721.7L203.9 802.5M217.6 937.4L205.9 887.3M272 829.3L206.3 866.5M272 829.3L205.9 887.3M210.2 822.9L272 829.3M175.3 692L223.3 687.6M49.7 819.8L203.9 802.5M210.2 822.9L229.8 769.4M152.5 680.9L86.2 701M16.4 737.4L86.2 701M223.3 687.6L229.8 769.4M206.3 866.5L49.7 819.8M206.3 866.5L205.9 887.3M147.7 721.7L40 739.7M147.7 721.7L86.2 701M147.7 721.7L229.8 769.4M-23 764.1L49.7 819.8M272 829.3L344.2 701.2M152.5 680.9L147.7 721.7M40 739.7L86.2 701M-23 764.1L16.4 737.4M175.3 692L152.5 680.9M210.2 822.9L206.3 866.5M210.2 822.9L49.7 819.8M175.3 692L229.8 769.4M217.6 937.4L272 829.3M147.7 721.7L49.7 819.8M272 829.3L229.8 769.4M40 739.7L49.7 819.8M49.7 819.8L16.4 737.4M175.3 692L147.7 721.7M40 739.7L16.4 737.4M229.8 769.4L203.9 802.5M49.7 819.8L205.9 887.3M210.2 822.9L203.9 802.5M229.8 769.4L344.2 701.2M152.5 680.9L223.3 687.6"/><g><circle cx="210.2" cy="822.9" r="1.8"/><circle cx="175.3" cy="692" r="1.9"/><circle cx="152.5" cy="680.9" r="3.1"/><circle cx="217.6" cy="937.4" r="2.5"/><circle cx="147.7" cy="721.7" r="1.9"/><circle cx="272" cy="829.3" r="3"/><circle cx="223.3" cy="687.6" r="2.6"/><circle cx="206.3" cy="866.5" r="2.5"/><circle cx="40" cy="739.7" r="2.2"/><circle cx="-23" cy="764.1" r="2.3"/><circle cx="49.7" cy="819.8" r="2"/><circle cx="229.8" cy="769.4" r="1.7"/><circle cx="203.9" cy="802.5" r="3"/><circle cx="16.4" cy="737.4" r="2.3"/><circle cx="86.2" cy="701" r="2.5"/><circle cx="344.2" cy="701.2" r="2.1"/><circle cx="205.9" cy="887.3" r="2.8"/></g></g><g class="sp-wire-b"><path d="M776.1 275.1L913.7 326M908.7 213.1L896.4 68.1M896.4 68.1L825.7 149M809.4 263.4L791.6 273.4M741.4 189.3L758.6 159.5M726.2 187.7L645 208.4M814 207L776.1 275.1M982 125.7L959 275.8M814 207L908.7 213.1M814 207L825.7 149M645 208.4L726.7 178.4M726.2 187.7L726.7 178.4M726.2 187.7L741.4 189.3M726.7 178.4L741.4 189.3M776.1 275.1L741.4 189.3M908.7 213.1L825.7 149M896.4 68.1L982 125.7M913.7 326L959 275.8M908.7 213.1L913.7 326M908.7 213.1L959 275.8M809.4 263.4L913.7 326M825.7 149L816.1 69.4M825.7 149L758.6 159.5M726.7 178.4L758.6 159.5M814 207L809.4 263.4M726.7 178.4L632.6 112.6M632.6 112.6L758.6 159.5M814 207L741.4 189.3M645 208.4L632.6 112.6M776.1 275.1L791.6 273.4M791.6 273.4L913.7 326M908.7 213.1L809.4 263.4M896.4 68.1L816.1 69.4M908.7 213.1L982 125.7M726.2 187.7L776.1 275.1M816.1 69.4L758.6 159.5M814 207L791.6 273.4M645 208.4L776.1 275.1M814 207L758.6 159.5"/><g><circle cx="726.2" cy="187.7" r="1.6"/><circle cx="814" cy="207" r="2.2"/><circle cx="645" cy="208.4" r="1.6"/><circle cx="908.7" cy="213.1" r="1.8"/><circle cx="896.4" cy="68.1" r="3.1"/><circle cx="809.4" cy="263.4" r="2.7"/><circle cx="776.1" cy="275.1" r="2.3"/><circle cx="791.6" cy="273.4" r="2.4"/><circle cx="982" cy="125.7" r="3"/><circle cx="825.7" cy="149" r="2.2"/><circle cx="816.1" cy="69.4" r="2.5"/><circle cx="726.7" cy="178.4" r="2.7"/><circle cx="913.7" cy="326" r="2.2"/><circle cx="632.6" cy="112.6" r="2.4"/><circle cx="741.4" cy="189.3" r="2.8"/><circle cx="959" cy="275.8" r="3.1"/><circle cx="758.6" cy="159.5" r="1.8"/></g></g></svg>
-    <div class="sp-parts"><i style="--x0:1.55;--y0:-0.24;--x1:0.93;--y1:-0.14;--s:3px;--d:0.08;--o:0.92"></i><i style="--x0:1.30;--y0:0.25;--x1:0.85;--y1:0.17;--s:2px;--d:0.34;--o:0.7"></i><i style="--x0:1.04;--y0:1.08;--x1:0.58;--y1:0.60;--s:4px;--d:0.43;--o:0.82;--c:#FFC400;--g:rgba(255,196,0,.5)"></i><i style="--x0:0.39;--y0:1.43;--x1:0.23;--y1:0.85;--s:2px;--d:0.54;--o:0.63"></i><i style="--x0:-0.39;--y0:1.24;--x1:-0.22;--y1:0.71;--s:4px;--d:0.13;--o:0.87"></i><i style="--x0:-1.01;--y0:0.72;--x1:-0.62;--y1:0.44;--s:3px;--d:0.15;--o:0.58"></i><i style="--x0:-1.48;--y0:0.31;--x1:-0.80;--y1:0.17;--s:4px;--d:0.11;--o:0.91"></i><i style="--x0:-1.26;--y0:0.15;--x1:-0.81;--y1:0.09;--s:3px;--d:0.19;--o:0.74;--c:#FFC400;--g:rgba(255,196,0,.5)"></i><i style="--x0:-1.35;--y0:-0.85;--x1:-0.77;--y1:-0.48;--s:4px;--d:0.09;--o:0.95"></i><i style="--x0:-1.09;--y0:-1.07;--x1:-0.57;--y1:-0.57;--s:2px;--d:0.02;--o:0.89"></i><i style="--x0:-0.26;--y0:-1.17;--x1:-0.15;--y1:-0.66;--s:2px;--d:0.09;--o:0.56"></i><i style="--x0:0.60;--y0:-1.18;--x1:0.32;--y1:-0.63;--s:2px;--d:0.41;--o:0.63"></i><i style="--x0:0.72;--y0:-1.21;--x1:0.46;--y1:-0.78;--s:3px;--d:0.44;--o:0.63;--c:#FFC400;--g:rgba(255,196,0,.5)"></i><i style="--x0:1.00;--y0:-0.63;--x1:0.65;--y1:-0.41;--s:2px;--d:0.4;--o:0.75"></i></div>
+  <div class="sp-campus" aria-hidden="true">
+    <span class="sp-campus-wing"></span>
+    <span class="sp-campus-front"><b>UNEC</b></span>
   </div>
-  <div class="sp-stage" aria-hidden="true">
-    <div class="sp-halo-w"><div class="sp-halo"></div></div>
-    <div class="sp-fx2">
-      <div class="sp-pulse"></div><div class="sp-pulse p2"></div>
-      <svg class="sp-net" viewBox="-100 -110 200 220" aria-hidden="true" focusable="false"><g class="sp-net-l"><path pathLength="1" style="--i:0" d="M18.6 -80.8L49.3 -64.6"/><path pathLength="1" style="--i:1" d="M49.3 -64.6L64.8 -29.0"/><path pathLength="1" style="--i:2" d="M64.8 -29.0L62.0 35.3"/><path pathLength="1" style="--i:3" d="M62.0 35.3L45.9 66.8"/><path pathLength="1" style="--i:4" d="M45.9 66.8L11.5 75.8"/><path pathLength="1" style="--i:5" d="M11.5 75.8L-36.2 73.7"/><path pathLength="1" style="--i:6" d="M-36.2 73.7L-57.7 47.5"/><path pathLength="1" style="--i:7" d="M-57.7 47.5L-65.5 -10.8"/><path pathLength="1" style="--i:8" d="M-65.5 -10.8L-57.1 -54.6"/><path pathLength="1" style="--i:9" d="M-57.1 -54.6L-31.6 -74.2"/><path pathLength="1" style="--i:10" d="M-31.6 -74.2L18.6 -80.8"/><path pathLength="1" class="sk" style="--i:11" d="M18.6 -80.8L22.2 -91.2"/><path pathLength="1" class="sk" style="--i:12" d="M49.3 -64.6L56.8 -71.2"/><path pathLength="1" class="sk" style="--i:13" d="M45.9 66.8L52.5 73.3"/><path pathLength="1" class="sk" style="--i:14" d="M11.5 75.8L13.7 85.6"/><path pathLength="1" class="sk" style="--i:15" d="M-36.2 73.7L-44.2 84.7"/><path pathLength="1" class="sk" style="--i:16" d="M-31.6 -74.2L-38.7 -85.4"/></g><g class="sp-net-n"><g transform="translate(18.6 -80.8)"><g class="n c" style="--i:0"><circle class="h" r="3.6"/><circle class="d" r="1.2"/></g></g><g transform="translate(49.3 -64.6)"><g class="n b" style="--i:1"><circle class="h" r="4.5"/><circle class="d" r="1.5"/></g></g><g transform="translate(64.8 -29.0)"><g class="n g" style="--i:2"><circle class="h" r="4.2"/><circle class="d" r="1.4"/></g></g><g transform="translate(62.0 35.3)"><g class="n c" style="--i:3"><circle class="h" r="4.5"/><circle class="d" r="1.5"/></g></g><g transform="translate(45.9 66.8)"><g class="n b" style="--i:4"><circle class="h" r="4.5"/><circle class="d" r="1.5"/></g></g><g transform="translate(11.5 75.8)"><g class="n c" style="--i:5"><circle class="h" r="3.9"/><circle class="d" r="1.3"/></g></g><g transform="translate(-36.2 73.7)"><g class="n g" style="--i:6"><circle class="h" r="5.1"/><circle class="d" r="1.7"/></g></g><g transform="translate(-57.7 47.5)"><g class="n c" style="--i:7"><circle class="h" r="4.2"/><circle class="d" r="1.4"/></g></g><g transform="translate(-65.5 -10.8)"><g class="n b" style="--i:8"><circle class="h" r="4.5"/><circle class="d" r="1.5"/></g></g><g transform="translate(-57.1 -54.6)"><g class="n g" style="--i:9"><circle class="h" r="4.5"/><circle class="d" r="1.5"/></g></g><g transform="translate(-31.6 -74.2)"><g class="n c" style="--i:10"><circle class="h" r="3.6"/><circle class="d" r="1.2"/></g></g><g transform="translate(22.2 -91.2)"><g class="n c sm" style="--i:11"><circle class="h" r="2.4"/><circle class="d" r="0.8"/></g></g><g transform="translate(56.8 -71.2)"><g class="n c sm" style="--i:12"><circle class="h" r="2.4"/><circle class="d" r="0.8"/></g></g><g transform="translate(52.5 73.3)"><g class="n c sm" style="--i:13"><circle class="h" r="2.4"/><circle class="d" r="0.8"/></g></g><g transform="translate(13.7 85.6)"><g class="n c sm" style="--i:14"><circle class="h" r="2.4"/><circle class="d" r="0.8"/></g></g><g transform="translate(-44.2 84.7)"><g class="n c sm" style="--i:15"><circle class="h" r="2.4"/><circle class="d" r="0.8"/></g></g><g transform="translate(-38.7 -85.4)"><g class="n c sm" style="--i:16"><circle class="h" r="2.4"/><circle class="d" r="0.8"/></g></g></g></svg>
+  <svg class="sp-ribbons" viewBox="0 0 1600 600" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <g class="sp-ribbon-top">
+      <path fill="#064378" fill-opacity=".58" d="M0 0H640C350 73 146 223 0 461Z"/>
+      <path fill="#ffb21a" d="M0 197C100 111 201 48 344 0H430C215 70 103 172 0 271Z"/>
+    </g>
+    <g class="sp-ribbon-bottom">
+      <path fill="#064378" fill-opacity=".72" d="M1148 600C1358 530 1506 443 1600 356V600Z"/>
+      <path fill="#ffb21a" d="M1260 600C1413 553 1517 511 1600 452V600Z"/>
+    </g>
+  </svg>
+  <div class="sp-brand" aria-hidden="true">
+    <img class="sp-crest" alt="" width="678" height="773" decoding="async">
+    <div class="sp-wordmark">
+      <strong>UNEC</strong>
+      <span>Students Hub</span>
     </div>
-    <div class="sp-logo-w"><div class="sp-logo">
-      <img class="sp-l4" alt="" width="656" height="48" decoding="async">
-      <img class="sp-l3" alt="" width="656" height="66" decoding="async">
-      <img class="sp-l2" alt="" width="656" height="98" decoding="async">
-      <img class="sp-l1" alt="" width="656" height="556" decoding="async">
-    </div></div>
   </div>
   <div class="sp-msg">
     <div class="sp-note" aria-hidden="true"><span class="sp-note-t">Hələ yüklənir… bir az gözləyin</span><span class="sp-bar"></span></div>
@@ -193,7 +194,19 @@
   </div>
   <p class="sp-sr" role="status" aria-live="polite"></p>
 </div>
-<script>(function(){var H=document.documentElement,s=document.getElementById('splash');if(!s)return;if(!H.hasAttribute('data-splash')){s.parentNode.removeChild(s);return}var m=[['.sp-l4','images/splash-tagline.webp'],['.sp-l3','images/splash-plate-bottom.webp'],['.sp-l2','images/splash-plate-top.webp'],['.sp-l1','images/splash-emblem.webp']],n=m.length,go=function(){if(s.className.indexOf('sp-go')<0)s.className+=' sp-go'},d=function(){if(--n<=0)go()};for(var k=0;k<m.length;k++){var e=s.querySelector(m[k][0]);if(e){e.onload=e.onerror=d;e.src=m[k][1]}else d()}setTimeout(go,1200);window.__spMarkup=1;document.dispatchEvent(new Event('sp:markup'))})();</script>
+<script>
+(function () {
+  var splash = document.getElementById('splash');
+  if (!document.documentElement.hasAttribute('data-splash')) { splash.remove(); return; }
+  var crest = splash.querySelector('.sp-crest');
+  function play() { splash.classList.add('sp-go'); }
+  crest.onload = crest.onerror = play;
+  crest.src = 'images/brand-crest.webp';
+  setTimeout(play, 650);
+  window.__spMarkup = 1;
+  document.dispatchEvent(new Event('sp:markup'));
+})();
+</script>
 
 <a class="skip-link" href="#app-main" data-i18n="appSkip">Əsas məzmuna keç</a>
 
@@ -334,7 +347,7 @@
   <!-- ═══ DESKTOP YAN PANEL ═══════════════════════════════════ -->
   <aside class="app-sidebar" id="appSidebar" aria-label="Əsas naviqasiya" data-i18n-aria="appMainNav">
     <a class="brand" href="#/home" aria-label="UNEC Students Hub — Ana səhifə" data-i18n-aria="appHomeLabel">
-      <span class="brand-mark"><svg class="ic"><use href="#i-book-open"/></svg></span>
+      <img class="brand-mark" src="images/icon-192.png?v=20261202-brand" alt="" width="38" height="38">
       <span class="brand-text"><b>UNEC</b><small>Students Hub</small></span>
     </a>
     <nav aria-label="Əsas bölmələr" data-i18n-aria="appMainNav"><ul class="nav-list" id="sideNav"></ul></nav>
@@ -346,7 +359,7 @@
     <!-- ═══ HEADER ═══════════════════════════════════════════ -->
     <header class="app-header" id="appHeader">
       <a class="brand brand--header only-mobile" href="#/home" aria-label="UNEC Students Hub — Ana səhifə" data-i18n-aria="appHomeLabel">
-        <span class="brand-mark"><svg class="ic"><use href="#i-book-open"/></svg></span>
+        <img class="brand-mark" src="images/icon-192.png?v=20261202-brand" alt="" width="38" height="38">
         <span class="brand-text"><b>UNEC</b><small>Students Hub</small></span>
       </a>
       <p class="header-tagline only-desktop"><span data-i18n="appTagline1">Daha yaxşı nəticələr</span><i>•</i><span data-i18n="appTagline2">Daha böyük imkanlar</span></p>
@@ -1768,7 +1781,7 @@
               <button class="menu-row" type="button" id="rowNews"><svg class="ic"><use href="#i-bell"/></svg><span class="grow" data-i18n="moreNotifications">Yeniliklər</span><span class="dot" id="moreNewsDot" hidden></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
               <a class="menu-row" href="#/materials/all?fav=1"><svg class="ic"><use href="#i-star"/></svg><span class="grow" data-i18n="moreFavorites">Seçilmişlər</span><small id="moreFavCount"></small><svg class="ic chev"><use href="#i-chevron-right"/></svg></a>
               <button class="menu-row" type="button" id="rowSettings"><svg class="ic"><use href="#i-settings"/></svg><span class="grow" data-i18n="moreSettings">Görünüş və dil</span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
-              <a class="menu-row" id="rowAndroidDownload" href="/downloads/unec-students-hub-1.2.1-preview.apk" download><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg><span class="grow" data-i18n="androidDownload">Android APK endir</span><small data-i18n="androidPreview">Sınaq versiyası</small></a>
+              <a class="menu-row" id="rowAndroidDownload" href="/downloads/unec-students-hub-1.2.2-preview.apk" download><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg><span class="grow" data-i18n="androidDownload">Android APK endir</span><small data-i18n="androidPreview">Sınaq versiyası</small></a>
             </div>
           </section>
 
@@ -1826,7 +1839,7 @@
 <aside class="drawer" id="appDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" inert>
   <div class="drawer-head">
     <span class="brand">
-      <span class="brand-mark"><svg class="ic"><use href="#i-book-open"/></svg></span>
+      <img class="brand-mark" src="images/icon-192.png?v=20261202-brand" alt="" width="38" height="38">
       <span class="brand-text"><b id="drawerTitle">UNEC</b><small>Students Hub</small></span>
     </span>
     <button class="icon-btn" id="drawerClose" type="button" aria-label="Menyunu bağla" data-i18n-aria="appMenuClose"><svg class="ic"><use href="#i-x"/></svg></button>
@@ -2113,7 +2126,7 @@
 <div id="authOverlay" class="hidden" onclick="if(event.target===this)_hideAuthModal()">
  <section class="auth-modal" aria-describedby="authDialogDescription">
   <button type="button" class="auth-modal-close" onclick="_hideAuthModal()" aria-label="Bağla" data-i18n-aria="btnClose">✕</button>
-  <div class="auth-brand"><svg class="ic" aria-hidden="true"><use href="#i-book-open"/></svg><span>UNEC <small>Students Hub</small></span></div>
+  <div class="auth-brand"><img src="images/icon-192.png?v=20261202-brand" alt="" width="38" height="38"><span>UNEC <small>Students Hub</small></span></div>
   <h2 class="auth-title" id="authDialogTitle" data-i18n="authWelcome"></h2>
   <p class="auth-sub" id="authDialogDescription" data-i18n="authWelcomeSub"></p>
   <div class="auth-tabs" role="group" data-i18n-aria="authChooseMode">
