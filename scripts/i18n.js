@@ -165,6 +165,8 @@ const I18N = {
     popularOpen: "Aç →",
 
     // ── Ana səhifə footer ─────────────────────────────────────
+    androidDownload: "Android APK endir",
+    androidPreview: "Sınaq versiyası",
     homeFooterContact: "Əlaqə",
     homeFooterPrivacy: "Məxfilik",
     homeFooterTerms: "Şərtlər",
@@ -501,6 +503,8 @@ const I18N = {
     popularOpen: "Open →",
 
     // ── Home footer ────────────────────────────────────────────
+    androidDownload: "Download Android APK",
+    androidPreview: "Preview",
     homeFooterContact: "Contact",
     homeFooterPrivacy: "Privacy",
     homeFooterTerms: "Terms",
