@@ -6,3 +6,41 @@
 .wp-tabs{max-width:900px;margin:0 auto 24px}.wp .practice-options-label,#test-mcq-pane .closed-count-label{font-weight:600;margin-top:20px}.practice-options{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.practice-options .practice-option-btn{flex:1;min-width:55px;min-height:48px;color:inherit;border:1px solid var(--border,#29425e);border-radius:12px;background:var(--bg,#061427);font:inherit;cursor:pointer}.practice-options .practice-option-btn[aria-pressed=true]{border-color:var(--accent,#2387ff);background:rgba(35,135,255,.15);box-shadow:inset 0 0 0 1px var(--accent,#2387ff)}#test-mcq-pane #testClosedMessage:empty{display:none}.wp .test-sources{margin:12px 0}body.in-quiz #test-personal-pdf{display:none}
 
 .wp [role=status]:empty{display:none}.wp-tabs button{min-width:0;overflow-wrap:anywhere}
+
+.wp .closed-range-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  min-height: 44px;
+  margin-bottom: 0;
+  cursor: pointer;
+}
+.closed-range-toggle input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.closed-range-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.wp .closed-range-fields label {
+  margin: 6px 0;
+}
+.closed-range-fields input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  margin-top: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+}

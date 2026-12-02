@@ -540,6 +540,7 @@ let testState = {
   selectedSubject: null,
   selectedFile:    null,
   selectedCount:   10,
+  rangeBounds:     null,
   currentQuiz:     [],
   userAnswers:     [],
   currentIndex:    0,
@@ -549,7 +550,7 @@ let testState = {
   result:          null
 };
 
-const TEST_COUNTS = [10, 20, 30, 50];
+const TEST_MAX_QUESTIONS = 50;
 
 // ── Init ──────────────────────────────────────────────────────
 function initTestSystem() {
@@ -575,13 +576,56 @@ function renderTestSubjects() {
   if(!testState.selectedSubject&&names.length&&typeof getCurrentUser==='function'&&getCurrentUser()&&window.UNEC?.route?.tab==='tests'&&window.UNEC.route.query?.mode!=='written')selectSubject(names[0]);
 }
 
+function _testSourceNumbers(question) {
+  return [question.number, ...(question.sources || []).map(source => source.number)]
+    .filter(number => Number.isInteger(number) && number > 0);
+}
+
+function _prepareTestRange(pool) {
+  const numbers = pool.flatMap(_testSourceNumbers);
+  testState.rangeBounds = numbers.length ? { first: Math.min(...numbers), last: Math.max(...numbers) } : null;
+  const toggle = document.getElementById('testRangeMode');
+  const from = document.getElementById('testRangeFrom');
+  const to = document.getElementById('testRangeTo');
+  const bounds = testState.rangeBounds;
+  if (!bounds) {
+    toggle.checked = false;
+    from.value = to.value = '';
+    return;
+  }
+  from.min = to.min = String(bounds.first);
+  from.max = to.max = String(bounds.last);
+  from.value = to.value = String(bounds.first);
+}
+
+function _testRangeSelection(pool) {
+  const from = document.getElementById('testRangeFrom').valueAsNumber;
+  const to = document.getElementById('testRangeTo').valueAsNumber;
+  const bounds = testState.rangeBounds;
+  if (!bounds || !Number.isInteger(from) || !Number.isInteger(to) ||
+      from < bounds.first || from > to || to > bounds.last) {
+    return { error: t('testRangeInvalid') };
+  }
+  const questions = pool.filter(question => _testSourceNumbers(question).some(number => number >= from && number <= to));
+  if (!questions.length) return { error: t('testRangeEmpty') };
+  if (questions.length > TEST_MAX_QUESTIONS) return { error: _tTr('testRangeTooLong', { n: questions.length }) };
+  return { questions };
+}
+
 // Seçilmiş fənnin məlumat sətri, sual sayı düymələri və vaxt qeydi
 function _renderTestConfig() {
   const subject = testState.selectedSubject;
   if (!subject || !QUESTION_BANK[subject]) return;
   const total = QUESTION_BANK[subject].length;
-  const start = document.getElementById('testStartBtn');
-  if (start) start.disabled = !!testState.starting || testState.subjectLoading || !total || !window.TestAccess?.canStartClosed();
+  const range = document.getElementById('testRangeMode');
+  const busy = testState.subjectLoading || !!testState.starting;
+  range.disabled = busy || !testState.rangeBounds;
+  document.getElementById('testCountConfig').hidden = range.checked;
+  document.getElementById('testRangeConfig').hidden = !range.checked;
+  document.getElementById('testRangeFrom').disabled = range.disabled;
+  document.getElementById('testRangeTo').disabled = range.disabled;
+  document.getElementById('testRangeBounds').textContent = testState.rangeBounds
+    ? _tTr('testRangeBounds', testState.rangeBounds) : '';
   const picker=document.getElementById('testSubjectSelect');if(picker)picker.disabled=!!testState.starting;
   const all=document.getElementById('testAllCount');if(all){all.hidden=total>=10||!total;all.dataset.count=String(total);all.textContent=_tTr('closedAllQuestions',{n:total});}
 
@@ -591,8 +635,9 @@ function _renderTestConfig() {
       `<span class="tsi-text"><span class="tsi-label">${_tEsc(t('testSelected'))}</span><strong>${_tEsc(subject)}</strong>` +
       `<span class="tsi-count">${_tEsc(testState.subjectLoading ? t('testLoadingTitle') : _tTr('testAvailable', { n: total }))}</span></span>`;
   }
-  if (testState.subjectLoading || testState.starting) {
+  if (busy) {
     document.querySelectorAll('.test-count-btn').forEach(b => { b.disabled = true; });
+    _renderTestHint();
     return;
   }
 
@@ -627,10 +672,18 @@ function _renderTestConfig() {
 
 function _renderTestHint() {
   const hint = document.getElementById('testTimeHint');
-  const subject = testState.selectedSubject;
-  if (!hint || !subject || testState.subjectLoading) return;
-  const n = Math.min(testState.selectedCount, QUESTION_BANK[subject].length);
-  hint.textContent = _tTr('testTimeHint', { n, min: n });
+  const start = document.getElementById('testStartBtn');
+  const pool = QUESTION_BANK[testState.selectedSubject] || [];
+  const range = document.getElementById('testRangeMode').checked;
+  const selection = range && !testState.subjectLoading ? _testRangeSelection(pool) : null;
+  const count = selection ? selection.questions?.length || 0 : Math.min(testState.selectedCount, pool.length);
+
+  for (const id of ['testRangeFrom', 'testRangeTo']) {
+    document.getElementById(id).setAttribute('aria-invalid', String(!!selection?.error));
+  }
+  hint.textContent = testState.subjectLoading ? '' : selection?.error ||
+    (count ? _tTr('testTimeHint', { n: count, min: count }) : '');
+  start.disabled = !!testState.starting || testState.subjectLoading || !count || !window.TestAccess?.canStartClosed();
 }
 
 async function selectSubject(subject, btn, refresh = false, sourceUrl) {
@@ -650,6 +703,7 @@ async function selectSubject(subject, btn, refresh = false, sourceUrl) {
   _renderTestPdfPicker();
   const request = ++testState.subjectRequest;
   testState.subjectLoading = true;
+  testState.rangeBounds = null;
 
   const config = document.getElementById('testConfigSection');
   _renderTestConfig();
@@ -674,6 +728,7 @@ async function selectSubject(subject, btn, refresh = false, sourceUrl) {
     renderTestSubjects();
     if (request === testState.subjectRequest) {
       testState.subjectLoading = false; load.hidden = true;
+      _prepareTestRange(QUESTION_BANK[subject] || []);
       _renderTestConfig(); _renderTestSources();
     }
   }
@@ -736,8 +791,12 @@ async function startTest() {
 
   const pool  = QUESTION_BANK[subject];
   if(!Array.isArray(pool))return;
-  const count = Math.min(testState.selectedCount, pool.length);
-  if (!count) return;
+  const range = document.getElementById('testRangeMode').checked;
+  const selected = range
+    ? _testRangeSelection(pool).questions
+    : [...pool].sort(() => Math.random() - 0.5).slice(0, testState.selectedCount);
+  const count = selected?.length || 0;
+  if (!count || count > TEST_MAX_QUESTIONS) return;
   const file=testState.selectedFile,request=testState.startRequest=(testState.startRequest||0)+1;testState.starting=true;_renderTestConfig();_renderTestPdfPicker();
   try{
     const reservation=await window.TestAccess.reserveClosed(file,count);
@@ -745,11 +804,8 @@ async function startTest() {
     testState.ownerUid=owner.uid;testState.resultId=reservation.id;
     window.TestAccess.closedStarted();
 
-  // Sualları qarışdır və dilim
-  const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, count);
-
   // Variantları hər sual üçün bir dəfə qarışdır, cavab indeksini yenilə
-  testState.currentQuiz = shuffled.map(q => {
+  testState.currentQuiz = selected.map(q => {
     const optionsWithIndex = q.options.map((opt, i) => ({ opt, i }));
     optionsWithIndex.sort(() => Math.random() - 0.5);
     return {
