@@ -257,7 +257,7 @@
     if (path.charAt(0) !== '/') path = '/' + path;
     const hash = '#' + path;
     closeAllLayers();
-    if (hash === location.hash && !opts.force) { window.scrollTo({ top: 0 }); return; }
+    if (hash === location.hash && !opts.force) { scrollToRoute(route); return; }
     saveScroll();
     if (opts.replace) {
       history.replaceState({ i: depth }, '', hash);
@@ -298,6 +298,14 @@
   function labelFor(r) {
     const item = NAV.find(n => n.id === r.tab);
     return item ? t(item.key) : 'UNEC Students Hub';
+  }
+
+  function scrollToRoute(r) {
+    if (r?.tab === 'timer' && r.query.section === 'exams') {
+      $('#timer-exam-title').scrollIntoView({ behavior: 'instant', block: 'start' });
+    } else {
+      window.scrollTo({ top: 0 });
+    }
   }
 
   function renderRoute(isPop) {
@@ -345,7 +353,7 @@
     renderProgress();
 
     if (isPop && scrollMap[r.hash] != null) window.scrollTo({ top: scrollMap[r.hash] });
-    else window.scrollTo({ top: 0 });
+    else scrollToRoute(r);
 
     if (prevRoute && typeof gtag === 'function') {
       try { gtag('event', 'page_view', { page_path: r.hash.slice(1), page_title: document.title }); } catch (e) {}

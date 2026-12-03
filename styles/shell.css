@@ -754,3 +754,61 @@
 
 /* Menyu / aşağı panel açıq olanda üzən AI düyməsi üstündən çıxmasın */
 body.has-layer #ai-button { opacity: 0; visibility: hidden; pointer-events: none; }
+
+/* Live study summaries shared by the desktop sidebar and mobile drawer. */
+.study-sidebar {
+  display: grid;
+  flex: none;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.study-sidebar[hidden],
+.study-side-card[hidden] { display: none; }
+.study-side-card {
+  --study-tone: var(--fc-plan);
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) 14px;
+  align-items: start;
+  gap: 9px;
+  padding: 10px;
+  border: 1px solid color-mix(in srgb, var(--study-tone) 36%, var(--border));
+  border-radius: var(--r-md);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--study-tone) 13%, var(--color-surface)), var(--color-surface-elevated));
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+.study-side-card--timer,
+.study-side-card--exam.is-urgent { --study-tone: var(--fc-timer); }
+.study-side-card--timer.is-break { --study-tone: var(--fc-gpa); }
+.study-side-card:hover { border-color: var(--study-tone); }
+.study-side-card:focus-visible { outline: 2px solid var(--accent2); outline-offset: -2px; }
+.study-side-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--r-sm);
+  color: var(--color-text-primary);
+  background: color-mix(in srgb, var(--study-tone) 20%, var(--color-surface));
+}
+.study-side-icon .ic { width: 18px; height: 18px; }
+.study-side-arrow { width: 14px; height: 14px; align-self: center; color: var(--color-text-secondary); }
+.study-side-content {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.study-side-content strong { font-size: var(--fs-base); line-height: 1.25; }
+.study-side-content .study-side-clock {
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.study-side-label { color: var(--color-text-primary); font-weight: 700; }
+.study-side-label, .study-side-detail {
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+}
+.study-side-detail { color: var(--color-text-secondary); }
+#timer-exam-title { scroll-margin-top: calc(var(--header-h) + var(--safe-top) + 12px); }

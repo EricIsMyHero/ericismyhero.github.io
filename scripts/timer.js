@@ -12,11 +12,25 @@
     long:       { key: 'timerLongBreak',  duration: 15 * 60, break: true },
   };
   const ico = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+  const template = document.getElementById('studySidebarTemplate');
+  const sidebars = Array.from(document.querySelectorAll('[data-study-sidebar]'), root => {
+    root.append(template.content.cloneNode(true));
+    return {
+      root,
+      timer: root.querySelector('[data-study-timer]'),
+      exam: root.querySelector('[data-study-exam]')
+    };
+  });
+
+  function syncSidebarVisibility() {
+    for (const { root, timer, exam } of sidebars) root.hidden = timer.hidden && exam.hidden;
+  }
 
   let pState = {
     mode: 'focus',
     remaining: MODES.focus.duration,
     running: false,
+    started: false,
     endAt: 0,
     sessionsToday: 0,
     totalToday: 0,
@@ -35,9 +49,22 @@
 
   // ── Pomodoro render ───────────────────────────────────────
   function renderPomodoro() {
+    const time = fmtTime(pState.remaining);
+    const mode = t(MODES[pState.mode].key);
+    for (const { timer } of sidebars) {
+      timer.hidden = !pState.started;
+      if (timer.hidden) continue;
+      timer.classList.toggle('is-break', MODES[pState.mode].break);
+      timer.querySelector('[data-study-time]').textContent = time;
+      const detail = pState.running ? mode : mode + ' · ' + t('sidebarTimerPaused');
+      const label = timer.querySelector('[data-study-mode]');
+      if (label.textContent !== detail) label.textContent = detail;
+    }
+    syncSidebarVisibility();
+
     const el = document.getElementById('pomodoro-time');
     if (!el) return;
-    el.textContent = fmtTime(pState.remaining);
+    el.textContent = time;
 
     // progress ring
     const total = MODES[pState.mode].duration;
@@ -51,7 +78,7 @@
 
     // label
     const lbl = document.getElementById('pomodoro-mode-label');
-    if (lbl) lbl.textContent = t(MODES[pState.mode].key);
+    if (lbl) lbl.textContent = mode;
 
     // play/pause icon
     const btn = document.getElementById('pomodoro-play-btn');
@@ -91,16 +118,22 @@
   // ── Pomodoro controls ─────────────────────────────────────
   // Qalan vaxt bitmə anından hesablanır — tab arxa fonda yavaşlasa da taymer düzgün qalır.
   function pomodoroTick() {
-    pState.remaining = Math.max(0, Math.ceil((pState.endAt - Date.now()) / 1000));
-    if (pState.remaining <= 0) pomodoroSessionEnd();
-    renderPomodoro();
+    const remaining = Math.max(0, Math.ceil((pState.endAt - Date.now()) / 1000));
+    if (!remaining) {
+      pomodoroSessionEnd();
+    } else if (remaining !== pState.remaining) {
+      pState.remaining = remaining;
+      renderPomodoro();
+    }
   }
 
   window.pomodoroToggle = function () {
     if (pState.running) {
+      pomodoroTick();
       clearInterval(pState.intervalId);
       pState.running = false;
     } else {
+      pState.started = true;
       pState.running = true;
       pState.endAt = Date.now() + pState.remaining * 1000;
       pState.intervalId = setInterval(pomodoroTick, 250);
@@ -108,13 +141,10 @@
     renderPomodoro();
   };
 
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && pState.running) pomodoroTick();
-  });
-
   window.pomodoroReset = function () {
     clearInterval(pState.intervalId);
     pState.running = false;
+    pState.started = false;
     pState.remaining = MODES[pState.mode].duration;
     renderPomodoro();
   };
@@ -122,6 +152,7 @@
   window.pomodoroSkip = function () {
     clearInterval(pState.intervalId);
     pState.running = false;
+    pState.started = false;
     // Skipping changes mode without recording time, awarding badges or notifying completion.
     pState.mode = MODES[pState.mode].break ? 'focus' : 'short';
     pState.remaining = MODES[pState.mode].duration;
@@ -131,6 +162,7 @@
   window.pomodoroSetMode = function (mode) {
     clearInterval(pState.intervalId);
     pState.running = false;
+    pState.started = false;
     pState.mode = mode;
     pState.remaining = MODES[mode].duration;
     renderPomodoro();
@@ -139,6 +171,7 @@
   function pomodoroSessionEnd() {
     clearInterval(pState.intervalId);
     pState.running = false;
+    pState.started = false;
 
     const wasFocus = !MODES[pState.mode].break;
     if (wasFocus) {
@@ -204,11 +237,17 @@
 
   // ── Exam Countdown ────────────────────────────────────────
   const EXAMS_KEY = 'exam_countdowns';
+  const DAY_MS = 86400000;
+  const bakuDate = new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'Asia/Baku', year: 'numeric', month: '2-digit', day: '2-digit'
+  });
+  let examDay = '';
 
   function loadExams() {
     try {
       const raw = window.UNECStudy.getItem(EXAMS_KEY);
-      return raw ? JSON.parse(raw) : [];
+      const exams = raw ? JSON.parse(raw) : [];
+      return Array.isArray(exams) ? exams : [];
     } catch (_) { return []; }
   }
 
@@ -247,12 +286,6 @@
     renderExams();
   };
 
-  function daysUntil(dateStr) {
-    const now  = new Date(); now.setHours(0,0,0,0);
-    const exam = new Date(dateStr + 'T00:00:00');
-    return Math.round((exam - now) / 86400000);
-  }
-
   function examClass(days) {
     if (days < 0)  return 'exam-past';
     if (days <= 3) return 'exam-urgent';
@@ -269,26 +302,53 @@
     return ['exam-badge-ok', txt];
   }
 
-  function renderExams() {
+  function renderSidebarExam(next, dateFormat) {
+    for (const { exam } of sidebars) {
+      exam.hidden = !next;
+      if (!next) {
+        exam.querySelector('[data-study-exam-name]').textContent = '';
+        exam.querySelector('[data-study-exam-left]').textContent = '';
+        const date = exam.querySelector('[data-study-exam-date]');
+        date.textContent = '';
+        date.removeAttribute('datetime');
+        continue;
+      }
+      exam.classList.toggle('is-urgent', next.days <= 3);
+      exam.querySelector('[data-study-exam-name]').textContent = next.name;
+      exam.querySelector('[data-study-exam-left]').textContent = examBadge(next.days)[1];
+      const date = exam.querySelector('[data-study-exam-date]');
+      date.dateTime = next.date;
+      date.textContent = dateFormat.format(Date.parse(next.date));
+    }
+    syncSidebarVisibility();
+  }
+
+  function renderExams(today = bakuDate.format(new Date())) {
+    examDay = today;
+    const todayMs = Date.parse(today);
+    const list = loadExams()
+      .filter(exam => exam && Number.isSafeInteger(exam.id) && /^\d{4}-\d{2}-\d{2}$/.test(exam.date))
+      .map(exam => ({ ...exam, days: (Date.parse(exam.date) - todayMs) / DAY_MS }))
+      .filter(exam => Number.isFinite(exam.days))
+      .sort((a, b) => a.days - b.days);
+    const dateFormat = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'az-AZ', {
+      timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric'
+    });
+    renderSidebarExam(list.find(exam => exam.days >= 0), dateFormat);
+
     const container = document.getElementById('exam-list');
     if (!container) return;
-    const list = loadExams();
-
     if (list.length === 0) {
       container.innerHTML = `<p class="exam-empty">${ico('calendar-days')}<span>${t('examEmptyText')}</span></p>`;
       return;
     }
 
-    // sort by date
-    list.sort((a, b) => new Date(a.date) - new Date(b.date));
-
     container.innerHTML = list.map(exam => {
-      const days = daysUntil(exam.date);
-      const cls  = examClass(days);
+      const { days } = exam;
+      const cls = examClass(days);
       const [bdgCls, bdgTxt] = examBadge(days);
-      const daysDisplay = days < 0 ? Math.abs(days) : days;
-      const dateFormatted = new Date(exam.date + 'T00:00:00')
-        .toLocaleDateString(lang === 'en' ? 'en-GB' : 'az-AZ', { day: 'numeric', month: 'long', year: 'numeric' });
+      const daysDisplay = Math.abs(days);
+      const dateFormatted = dateFormat.format(Date.parse(exam.date));
 
       return `
         <div class="exam-card ${cls}">
@@ -309,6 +369,19 @@
   function escHtml(str) {
     return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   }
+
+  function refreshExamDay() {
+    const today = bakuDate.format(new Date());
+    if (today !== examDay) renderExams(today);
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    if (pState.running) pomodoroTick();
+    refreshExamDay();
+  });
+  document.addEventListener('DOMContentLoaded', refreshExamDay);
+  setInterval(() => { if (!document.hidden) refreshExamDay(); }, 60000);
 
   // Dil dəyişəndə etiketləri yenilə
   window.addEventListener('unec:langchange', () => { renderPomodoro(); renderExams(); });

@@ -180,13 +180,13 @@ test('GPA includes all attempted credits and zero earned credits for failed subj
 
 test('skipping a Pomodoro never awards minutes or badges; finishing a full focus session does', () => {
   const nodes = new Map(), timers = new Map(); let nextId = 0, now = Date.now(), badges = 0;
-  const document = { addEventListener() {}, querySelector: () => null, getElementById(id) {
+  const document = { addEventListener() {}, querySelector: () => null, querySelectorAll: () => [], getElementById(id) {
     if (!nodes.has(id)) nodes.set(id, { textContent: '', innerHTML: '', style: {}, classList: { add() {}, toggle() {} }, setAttribute() {} });
     return nodes.get(id);
   } };
   class Clock extends Date { static now() { return now; } }
   const window = { addEventListener() {}, UNECStudy: { getItem: () => '[]' } };
-  const context = vm.createContext({ window, document, Date: Clock, t: key => key,
+  const context = vm.createContext({ window, document, Date: Clock, lang: 'az', t: key => key,
     localStorage: { getItem: () => null, setItem() {} }, badgeOnPomodoro: () => badges++,
     setInterval(fn) { timers.set(++nextId, fn); return nextId; }, clearInterval(id) { timers.delete(id); }
   });
