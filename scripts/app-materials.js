@@ -475,6 +475,29 @@
   let currentMaterial = null;
   let currentRelated = { subject: [], semester: [] };
 
+  function materialFacts(m) {
+    // Flat catalogue entries may have no year or several valid curriculum placements.
+    let year = courseNumber(m.course), term = m.semester;
+    if (!year && m.kind === 'pdf') {
+      const terms = materialSubjectSemesters(m.subject, m.subjObj, getSelectedMajor());
+      if (terms.length === 1) {
+        year = Math.ceil(terms[0] / 2);
+        term = terms[0] % 2 ? 1 : 2;
+      }
+    }
+    const course = year ? t('currYear' + year) : '';
+    const semester = semesterLabel(term);
+    const format = formatLabel(m.format);
+    return [
+      course && [t('mdCourse'), course],
+      semester && [t('mdSemester'), semester],
+      !course && m.subject && [t('mdSubject'), m.subject],
+      format && [t('mdFormat'), format],
+      m.code ? [t('mdCode'), m.code] : m.codes?.length ? [t('mdCurriculumCodes'), m.codes.join(' · ')] : null,
+      [t('mdFile'), m.file]
+    ].filter(Boolean);
+  }
+
   function relatedFor(m) {
     if (m.kind === 'extra') {
       return { subject: extraEntries(m.course).filter(x => x.file !== m.file), semester: [] };
@@ -506,6 +529,7 @@
     if (!box) return;
     const m = resolveEntry(r);
     currentMaterial = m;
+    requestAnimationFrame(protectFileActions);
     if (!m) {
       U.currentMaterialTitle = null;
       box.innerHTML = `
@@ -515,18 +539,12 @@
       return;
     }
     U.currentMaterialTitle = m.name;
-    const facts = [
-      m.kind === 'pdf' ? [t('mdSubject'), m.subject] : null,
-      m.kind === 'pdf' && m.format ? [t('mdFormat'), formatLabel(m.format)] : null,
-      m.code ? [t('mdCode'), m.code] : m.codes?.length ? [t('mdCurriculumCodes'), m.codes.join(' · ')] : null,
-      [t('mdFile'), m.file]
-    ].filter(Boolean);
+    const facts = materialFacts(m);
     currentRelated = relatedFor(m);
     box.innerHTML = `
       <div class="page-head">
         <button class="icon-btn" type="button" data-back aria-label="${esc(t('appBack'))}">${ic('arrow-left')}</button>
         <h1>${esc(t('mdPageTitle'))}</h1>
-        ${favBtnHTML(m)}
         <button class="icon-btn" type="button" id="mdMoreBtn" aria-label="${esc(t('appMoreActions'))}" aria-haspopup="dialog">${ic('ellipsis-v')}</button>
       </div>
       <div class="md-layout">
@@ -548,7 +566,7 @@
           </section>
           <div class="md-actions md-reader-actions">
             <button type="button" id="mdRead" class="btn btn--primary" aria-haspopup="dialog">${ic('book-open')}<span>${esc(t('readerOpen'))}</span></button>
-            ${fileBtnsHTML(m, 'secondary')}
+            ${fileBtnsHTML(m, 'secondary')}${favBtnHTML(m)}
           </div>
         </div>
         <aside class="md-related">
@@ -568,7 +586,25 @@
     });
   }
 
+  // The floating assistant must not intercept taps on the file or favorite buttons.
+  let actionObserver;
+  function protectFileActions() {
+    const assistant = $('#ai-button');
+    if (!assistant || !window.IntersectionObserver) return;
+    actionObserver?.disconnect();
+    assistant.classList.remove('over-file-actions');
+    const actions = $('#view-material .md-reader-actions');
+    if (!actions) return;
+    const r = assistant.getBoundingClientRect();
+    const margin = [-r.top, r.right - innerWidth, r.bottom - innerHeight, -r.left];
+    actionObserver = new IntersectionObserver(([entry]) => {
+      assistant.classList.toggle('over-file-actions', entry.isIntersecting);
+    }, { rootMargin: margin.map(v => Math.ceil(v) + 'px').join(' ') });
+    actionObserver.observe(actions);
+  }
+
   function bindDetail() {
+    window.addEventListener('resize', protectFileActions);
     document.addEventListener('click', e => {
       if (e.target.closest('#mdRead') && currentMaterial) {
         if (U.reader) U.reader.open(currentMaterial);

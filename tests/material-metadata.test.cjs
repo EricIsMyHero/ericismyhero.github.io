@@ -2,9 +2,9 @@ const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), vm = require('node:vm');
 const B = require('../scripts/test-bank.js');
 const review = JSON.parse(fs.readFileSync('data/material-metadata-review.json'));
-function load() {
+function load(detailBox = null) {
   const c = { window: { addEventListener() {} }, document: { addEventListener() {} }, getFavorites:()=>[] };
-  c.window.UNEC = { $:()=>null,$$:()=>[],esc:String,ic:()=>'',enc:encodeURIComponent,tr:s=>s,normAz:String };
+  c.window.UNEC = { $:selector=>selector === '#view-material' ? detailBox : null,$$:()=>[],esc:String,ic:()=>'',enc:encodeURIComponent,tr:s=>s,normAz:String };
   vm.createContext(c);
   for (const file of ['pdfs.js','data/material-identities.js','data/curriculum-pdf.js','scripts/curriculum-source.js','scripts/curriculum.js','scripts/ui.js','scripts/app-materials.js']) vm.runInContext(fs.readFileSync(file,'utf8'),c);
   vm.runInContext('this.catalog=data.Materiallar.subjects;this.identities=MATERIAL_IDENTITIES;this.plans=CURRICULUM_CODES;this.tests=UNECTestBank.catalog(data,BASE)',Object.assign(c,{UNECTestBank:B}));
@@ -77,4 +77,27 @@ test('multiple verified curriculum codes remain searchable without inventing a s
   assert(c.subjectMatchesMajor('Maliyyə risklərinin idarə edilməsi',c.catalog['Maliyyə risklərinin idarə edilməsi'],'tourism',3));
   assert.deepEqual(Array.from(c.materialSubjectSemesters('Maliyyə risklərinin idarə edilməsi',c.catalog['Maliyyə risklərinin idarə edilməsi'],'finance')),[4]);
   assert.deepEqual(Array.from(c.materialSubjectSemesters('Maliyyə risklərinin idarə edilməsi',c.catalog['Maliyyə risklərinin idarə edilməsi'],'tourism')),[5]);
+});
+
+test('summary goes straight to the cards, and the favorite follows Download for files and extras', () => {
+  const detail = {};
+  const c = load(detail);
+  Object.assign(c, {
+    t: key => key, goTo() {}, requestAnimationFrame() {}, getSelectedMajor: () => 'all',
+    getTypeBadgeHTML: () => '', getPdfTypeBadgeHTML: () => ''
+  });
+  const U = c.window.UNEC;
+  for (const file of ['iktQ26.pdf', 'adiaktest1.pdf', 'mrie1.pdf']) {
+    const item = U.getIndex().find(m => m.file === file);
+    U.showCoursesRoute({ view:'material', subject:item.subject, file, extra:item.kind === 'extra' });
+    const html = detail.innerHTML.split('<aside')[0];
+    assert.match(html, /<h3>mdShortInfo<\/h3>\s*<dl class="md-facts"/);
+    assert.doesNotMatch(html.split('class="md-actions')[0], /class="fav-btn/);
+    assert.match(html, /data-action="download"[^>]*>.*?<\/button>\s*<button [^>]*class="fav-btn/);
+    if (file === 'iktQ26.pdf') {
+      assert.match(html, /<dt>mdCourse<\/dt><dd>currYear1<\/dd>/);
+      assert.match(html, /<dt>mdSemester<\/dt><dd>semFall<\/dd>/);
+    }
+    if (file === 'mrie1.pdf') assert.match(html, /00528 · 00966/);
+  }
 });

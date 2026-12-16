@@ -75,3 +75,37 @@ test('a failed render releases its page and a subsequent request can succeed', a
   await s.close();
   assert.equal(await s.show(4, () => assert.fail('closed reader')), false);
 });
+
+test('continuous reading prioritizes the selected page, then visible pages and one neighbor per side', () => {
+  const { renderWindow } = load();
+  assert.deepEqual(Array.from(renderWindow(95, 2, 4, 3)), [3, 2, 4, 1, 5]);
+  assert.deepEqual(Array.from(renderWindow(95, 95, 95, 95)), [95, 94]);
+  assert.deepEqual(Array.from(renderWindow(1, 1, 1, 1)), [1]);
+  assert.deepEqual(Array.from(renderWindow(2000, 1500, 1500, 1500)), [1500, 1499, 1501]);
+});
+
+test('locates the visible page on either axis with mixed page sizes', () => {
+  const { pageAt } = load();
+  const offsets = [0, 640, 1720, 1940, 2300];
+  for (const [point, expected] of [[-2,1],[0,1],[639.99,1],[640,2],[1890,3],[2300,5],[3500,5]]) {
+    assert.equal(pageAt(offsets.length, i => offsets[i-1], point), expected);
+  }
+});
+
+test('changing orientation cancels an in-flight page without destroying the shared PDF', async () => {
+  const { session } = load();
+  let finish, stopped = 0, destroyed = 0;
+  const s = session({promise:Promise.resolve({getPage:async()=>({cleanup(){}})}), destroy(){destroyed++;}});
+  const pending=s.show(5,()=>({
+    promise:new Promise(resolve=>{finish=resolve;}),
+    cancel(){stopped++; finish();}
+  }));
+  await new Promise(resolve=>setImmediate(resolve));
+  s.cancel();
+  assert.equal(await pending,false);
+  assert.equal(stopped,1);
+  assert.equal(await s.show(5,()=>({promise:Promise.resolve()})),true);
+  assert.equal(destroyed,0);
+  await s.close();
+  assert.equal(destroyed,1);
+});
