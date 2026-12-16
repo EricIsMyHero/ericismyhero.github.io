@@ -1,0 +1,107 @@
+//! Order PDF.js fragments without copying PDF bytes or text into WebAssembly.
+use std::cell::RefCell;
+
+#[repr(C)]
+#[derive(Default, Clone, Copy)]
+struct Fragment {
+    x: f64,
+    y: f64,
+    width: f64,
+    height: f64,
+    utf16_len: f64,
+}
+
+#[derive(Default)]
+struct Page {
+    fragments: Vec<Fragment>,
+    order: Vec<u32>,
+}
+
+thread_local! {
+    static PAGE: RefCell<Page> = RefCell::default();
+}
+
+// The caller fills this buffer synchronously before calling layout. A zero
+// pointer means the page should stay on the JS path. Bound retained capacity.
+#[unsafe(no_mangle)]
+extern "C" fn prepare(count: usize) -> *mut Fragment {
+    if !(1..=16384).contains(&count) {
+        return std::ptr::null_mut();
+    }
+    PAGE.with_borrow_mut(|page| {
+        page.fragments.resize(count, Fragment::default());
+        page.fragments.as_mut_ptr()
+    })
+}
+
+// Return a view valid until the next page. Each word encodes the original
+// fragment index in the upper bits and a prefix (0 none, 1 space, 2 line).
+#[unsafe(no_mangle)]
+extern "C" fn layout(column_gap: f64, y_ratio: f64, word_ratio: f64) -> *const u32 {
+    PAGE.with_borrow_mut(|page| {
+        let Page { fragments, order } = page;
+        order.clear();
+        order.extend(0..fragments.len() as u32);
+        let at = |i: u32| &fragments[i as usize];
+        let by_x = |&a: &u32, &b: &u32| at(a).x.partial_cmp(&at(b).x).unwrap();
+
+        // Most quiz pages are single-column and already in reading order.
+        // No gap can exceed the full horizontal span of the starting points.
+        let (mut min_x, mut max_x) = (f64::INFINITY, f64::NEG_INFINITY);
+        for fragment in fragments.iter() {
+            min_x = min_x.min(fragment.x);
+            max_x = max_x.max(fragment.x);
+        }
+        let mut split = order.len();
+        if order.len() >= 6 && max_x - min_x > column_gap {
+            order.sort_by(by_x);
+            let mut widest = column_gap;
+            for i in 1..order.len() {
+                let gap = at(order[i]).x - at(order[i - 1]).x;
+                if gap > widest {
+                    widest = gap;
+                    split = i;
+                }
+            }
+        }
+
+        // Stable sorts preserve source order when fragments overlap.
+        let (left, right) = order.split_at_mut(split);
+        for column in [left, right] {
+            // Equal baselines use the leftmost height for line tolerance.
+            column.sort_by(|&a, &b| {
+                at(b)
+                    .y
+                    .partial_cmp(&at(a).y)
+                    .unwrap()
+                    .then_with(|| by_x(&a, &b))
+            });
+            let mut start = 0;
+            while start < column.len() {
+                let anchor = at(column[start]);
+                let tolerance = (anchor.height * y_ratio).max(3.0);
+                let mut end = start + 1;
+                while end < column.len() && (at(column[end]).y - anchor.y).abs() <= tolerance {
+                    end += 1;
+                }
+                let line = &mut column[start..end];
+                line.sort_by(by_x);
+                let mut prev = at(line[0]);
+                for (n, index) in line.iter_mut().enumerate() {
+                    let current = at(*index);
+                    let gap = current.x - (prev.x + prev.width);
+                    let threshold = (prev.width / prev.utf16_len * word_ratio).max(0.5);
+                    let prefix = if n == 0 {
+                        2
+                    } else {
+                        u32::from(gap > threshold)
+                    };
+                    *index = (*index << 2) | prefix;
+                    prev = current;
+                }
+                start = end;
+            }
+        }
+        order.as_ptr()
+    })
+}

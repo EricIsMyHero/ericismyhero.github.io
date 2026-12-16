@@ -86,6 +86,7 @@ for (const directory of ['images', 'images/student-offers']) {
     if (file.isFile() && /\.(png|svg|webp|ico)$/.test(file.name)) assets.add('/' + directory + '/' + file.name);
   }
 }
+assets.add('/scripts/pdf-layout.wasm');
 const sorted = [...assets].sort(), hash = crypto.createHash('sha256');
 for (const url of sorted) {
   const pathname = url.slice(1).split('?')[0];

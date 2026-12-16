@@ -51,17 +51,77 @@ function _mergeOrphanSymbols(lines) {
   return result;
 }
 
+// The optional module loads once during quiz extraction. Never hold up a page
+// while it downloads, and keep the original implementation for fallback.
+let pdfLayoutLoad;
+function _loadPdfLayout() {
+  if (!pdfLayoutLoad) pdfLayoutLoad = (async () => {
+    try {
+      if (typeof WebAssembly === 'undefined') return null;
+      const response = await fetch('/scripts/pdf-layout.wasm');
+      if (!response.ok) return null;
+      const { instance } = await WebAssembly.instantiate(await response.arrayBuffer());
+      const wasm = instance.exports;
+      return wasm.memory && wasm.prepare && wasm.layout ? wasm : null;
+    } catch (_) { return null; }
+  })();
+  return pdfLayoutLoad;
+}
+
+// Process each page synchronously. Only geometry and UTF-16 lengths cross
+// the boundary. The shared buffers may be reused by the next PDF immediately.
+function _wasmPageLines(valid, pageWidth, wasm) {
+  const ptr = wasm.prepare(valid.length);
+  if (!ptr) return null;
+  const input = new Float64Array(wasm.memory.buffer, ptr, valid.length * 5);
+  let pos = 0;
+  for (const it of valid) {
+    const x = it.transform[4], y = it.transform[5];
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+    input[pos++] = x;
+    input[pos++] = y;
+    input[pos++] = it.width || 0;
+    input[pos++] = it.height || Math.abs(it.transform[3]) || 10;
+    input[pos++] = it.str.length;
+  }
+  const cfg = PDF_PARSE_CONFIG;
+  const offset = wasm.layout(pageWidth ? pageWidth * cfg.columnGapRatio : Infinity, cfg.yToleranceRatio, cfg.wordGapRatio);
+  // layout may have grown memory, so acquire a fresh view.
+  const order = new Uint32Array(wasm.memory.buffer, offset, valid.length);
+  const lines = [];
+  let text = '';
+  for (let i = 0; i < order.length; i++) {
+    const code = order[i];
+    const str = valid[code >>> 2].str;
+    if (code & 2) {
+      if (text) lines.push(text.replace(/[ \t]+/g, ' ').trim());
+      text = '';
+    } else if ((code & 1) && !/\s$/.test(text) && !/^\s/.test(str)) text += ' ';
+    text += str;
+  }
+  if (text) lines.push(text.replace(/[ \t]+/g, ' ').trim());
+  return lines;
+}
+
 /**
  * Bir PDF səhifəsinin items massivindən sətirləri qayıdır.
  * Sütun aşkarlanırsa: sol → sağ sıra.
  *
  * @param {Array}  items
  * @param {number} pageWidth
+ * @param {WebAssembly.Exports|null} [wasm]
  * @returns {string[]}
  */
-function _rebuildPageLines(items, pageWidth) {
+function _rebuildPageLines(items, pageWidth, wasm = null) {
   const valid  = items.filter(it => it.str && it.str.trim());
   if (!valid.length) return [];
+
+  if (wasm) {
+    try {
+      const lines = _wasmPageLines(valid, pageWidth, wasm);
+      if (lines) return lines;
+    } catch (_) { /* A WASM trap must not lose a page. */ }
+  }
 
   const tagged = valid.map(it => ({
     str:   it.str,
@@ -153,6 +213,8 @@ async function extractPdfTextFromBuffer(buffer, onProgress) {
   return extractPdfText({ data: buffer }, { markImages: true }).then(text => { if (onProgress) onProgress(1); return text; });
 }
 async function _pdfToText(pdf, markImages) {
+  let layout = null;
+  if (markImages) _loadPdfLayout().then(wasm => { layout = wasm; });
   const pages = [];
   for (let n = 1; n <= pdf.numPages; n++) {
     const page = await pdf.getPage(n);
@@ -177,7 +239,7 @@ async function _pdfToText(pdf, markImages) {
       // Mark image-only formulas/diagrams instead of silently importing incomplete questions.
       // These markers travel with the text to the parser; they are never shown in a quiz.
       if (markImages) items.push(...await _pdfImageMarkers(page, operators));
-      pages.push(_mergeOrphanSymbols(_rebuildPageLines(items, width)).join('\n'));
+      pages.push(_mergeOrphanSymbols(_rebuildPageLines(items, width, layout)).join('\n'));
     } finally { page.cleanup(); }
     if (n % 5 === 0) await new Promise(resolve => setTimeout(resolve, 0));
   }
