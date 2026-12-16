@@ -203,10 +203,10 @@
     return `<button type="button" class="fav-btn${on ? ' active' : ''}" data-fav="${esc(m.favKey)}" aria-pressed="${on}" aria-label="${esc(t(on ? 'appFavRemove' : 'appFavAdd'))}" title="${esc(t(on ? 'appFavRemove' : 'appFavAdd'))}">${ic('star')}</button>`;
   }
 
-  function fileBtnsHTML(m) {
+  function fileBtnsHTML(m, openStyle = 'primary') {
     const attrs = `data-url="${esc(m.url)}" data-file="${esc(m.file)}" data-category="${esc(m.category)}"`;
     return `
-      <button type="button" class="btn btn--primary" data-action="open" ${attrs}>${ic('external-link')}<span>${esc(t('appOpen'))}</span></button>
+      <button type="button" class="btn btn--${openStyle}" data-action="open" ${attrs}>${ic('external-link')}<span>${esc(t('appOpen'))}</span></button>
       <button type="button" class="btn btn--secondary" data-action="download" ${attrs}>${ic('download')}<span>${esc(t('appDownload'))}</span></button>`;
   }
 
@@ -526,6 +526,7 @@
       <div class="page-head">
         <button class="icon-btn" type="button" data-back aria-label="${esc(t('appBack'))}">${ic('arrow-left')}</button>
         <h1>${esc(t('mdPageTitle'))}</h1>
+        ${favBtnHTML(m)}
         <button class="icon-btn" type="button" id="mdMoreBtn" aria-label="${esc(t('appMoreActions'))}" aria-haspopup="dialog">${ic('ellipsis-v')}</button>
       </div>
       <div class="md-layout">
@@ -545,7 +546,10 @@
               ${facts.map(([k, v]) => `<div class="md-fact"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}
             </dl>
           </section>
-          <div class="md-actions">${fileBtnsHTML(m).replace('btn btn--primary', 'btn btn--primary').trim()}${favBtnHTML(m)}</div>
+          <div class="md-actions md-reader-actions">
+            <button type="button" id="mdRead" class="btn btn--primary" aria-haspopup="dialog">${ic('book-open')}<span>${esc(t('readerOpen'))}</span></button>
+            ${fileBtnsHTML(m, 'secondary')}
+          </div>
         </div>
         <aside class="md-related">
           ${relatedSectionHTML('subject', t(m.kind === 'pdf' ? 'mdSameSubject' : 'mdSimilar'), currentRelated.subject)}
@@ -566,6 +570,11 @@
 
   function bindDetail() {
     document.addEventListener('click', e => {
+      if (e.target.closest('#mdRead') && currentMaterial) {
+        if (U.reader) U.reader.open(currentMaterial);
+        else openFileUrl(currentMaterial.url);
+        return;
+      }
       const more = e.target.closest('[data-related-toggle]');
       if (more) {
         const target = document.getElementById(more.getAttribute('aria-controls'));
