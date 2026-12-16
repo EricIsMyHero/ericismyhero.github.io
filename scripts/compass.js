@@ -120,9 +120,20 @@
     }
     return U.normAz(values.filter(Boolean).join(' '));
   }
+  let indexedArticles, searchIndex;
   function searchArticles(query) {
     const terms = U.normAz(query).split(' ').filter(Boolean);
-    return data().filter(article => terms.every(term => searchable(article).includes(term)));
+    const articles = data();
+    if (!terms.length) return articles.slice();
+    if (articles !== indexedArticles) {
+      indexedArticles = articles;
+      searchIndex = U.createSearchIndex?.(articles, searchable);
+    }
+    if (searchIndex) return searchIndex.find(terms);
+    return articles.filter(article => {
+      const text = searchable(article);
+      return terms.every(term => text.includes(term));
+    });
   }
   function saveButton(article, compact) {
     const saved = savedIds().has(article.id), label = l(saved ? 'unsave' : 'save');

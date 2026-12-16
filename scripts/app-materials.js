@@ -295,19 +295,22 @@
 
   function hasSheetFilter() { return S.format.size || S.ptype.size || S.major !== 'all'; }
 
+  let searchIndex;
   function filterMaterials() {
     let res = getIndex();
+    const q = normAz(S.q);
+    if (q) {
+      const terms = q.split(' ');
+      searchIndex ||= U.createSearchIndex?.(res, m => m.search);
+      res = searchIndex ? searchIndex.find(terms) : res.filter(m => terms.every(t => m.search.includes(t)));
+    }
     if (S.fav) { const f = new Set(getFavorites()); res = res.filter(m => f.has(m.favKey)); }
     if (S.format.size) res = res.filter(m => m.kind === 'pdf' && S.format.has(m.format));
     if (S.ptype.size)  res = res.filter(m => S.ptype.has(m.pdfType));
     if (S.major !== 'all') res = res.filter(m => m.kind === 'pdf' && (m.aliases || [m]).some(a => subjectMatchesMajor(a.subject, a.subjObj, S.major, null)));
-    const q = normAz(S.q);
-    if (q) {
-      const toks = q.split(' ');
-      res = res.filter(m => toks.every(tk => m.search.includes(tk)));
-    }
     return res;
   }
+  U.filterMaterials = filterMaterials;
 
   function renderChips() {
     const box = $('#matChips');

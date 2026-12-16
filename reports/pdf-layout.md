@@ -28,4 +28,4 @@ Chromium 156.0.8078.79 brauzerində 390 × 844 ölçülü pəncərə və dörd d
 
 Bu iki sənəddə sətir düzümü ümumi emal vaxtının 5 faizindən azını tutdu. Sınaqlar arasında ümumi vaxt dəyişdiyindən sürət artımının hamısını Rust ilə əlaqələndirmək olmur. Yaddaş sərfi və ən uzun tapşırıq müddəti bir qədər artdı. Real telefonda donmaların azaldığını göstərən nəticə hələ yoxdur.
 
-[Ölçməni təkrarlamaq üçün təlimat](../README.md#rust-page-layout-for-electronic-tests) · [Sınaq proqramı](../tools/pdf-layout/benchmark.py) · PDF.js 3.11.174 · Rust 1.91.1
+[Ölçməni təkrarlamaq üçün təlimat](../README.md#rust-page-layout-for-electronic-tests) · [Sınaq proqramı](../tools/wasm/benchmark.py) · PDF.js 3.11.174 · Rust 1.91.1

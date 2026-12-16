@@ -1,4 +1,5 @@
 // Server-owned PDF extraction. Browser-supplied questions/references are never trusted.
+import { readFileSync } from 'node:fs';
 import crypto from 'node:crypto';
 export const REFERENCE_MAX = 6500;
 const normalize = s => String(s || '').normalize('NFC').replace(/\u00ad/g, '').replace(/\s+/g, ' ').trim();
@@ -37,6 +38,82 @@ export function writtenQuestions(lines) {
   return {questions,detected:starts.length,skipped};
 }
 
+// Only numeric geometry enters WASM. Read the local bundle once per Node
+// process and finish each page synchronously before reusing its buffers.
+let layoutModule;
+function writtenLayout() {
+  if (layoutModule === undefined) {
+    try {
+      const bytes = readFileSync(new URL('./pdf-layout.wasm', import.meta.url));
+      layoutModule = new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports;
+    } catch { layoutModule = null; }
+  }
+  return layoutModule;
+}
+
+function writtenOrder(items, wasm) {
+  const ptr = wasm.prepare(items.length);
+  if (!ptr) return null;
+  const input = new Float64Array(wasm.memory.buffer, ptr, items.length * 5);
+  let i = 0;
+  for (const item of items) {
+    const t = item.transform;
+    if (!Number.isFinite(t[4]) || !Number.isFinite(t[5])) return null;
+    input[i++] = t[4];
+    input[i++] = t[5];
+    input[i++] = item.width;
+    input[i++] = Math.abs(t[3]) || item.height || 10;
+    input[i++] = item.str.length;
+  }
+  const offset = wasm.layout_written();
+  return new Uint32Array(wasm.memory.buffer, offset, items.length);
+}
+
+export function writtenPageLines(items, page, wasm = writtenLayout()) {
+  const lines = [];
+  let text = '', dominant;
+  function append(item, newLine, space) {
+    if (newLine && dominant) {
+      lines.push({text:normalize(text), page, size:Math.round(Math.abs(dominant.transform[3])*10)/10, font:dominant.fontName});
+      text = '';
+      dominant = null;
+    }
+    if (!item) return;
+    if (space && !/\s$/.test(text) && !/^\s/.test(item.str)) text += ' ';
+    text += item.str;
+    if (!dominant || item.str.length > dominant.str.length) dominant = item;
+  }
+
+  let order;
+  if (wasm) {
+    try { order = writtenOrder(items, wasm); } catch { /* Preserve JS extraction on a WASM trap. */ }
+  }
+  if (order) {
+    for (const code of order) append(items[code >>> 2], code & 2, code & 1);
+  } else {
+    const sorted = items.slice().sort((a,b) => b.transform[5]-a.transform[5] || a.transform[4]-b.transform[4]);
+    const grouped = [];
+    for (const item of sorted) {
+      const y = item.transform[5], h = Math.abs(item.transform[3]) || item.height || 10;
+      let line = grouped.at(-1);
+      if (!line || Math.abs(line.y-y) > Math.max(2,h*.4)) {
+        line = {y, items:[]};
+        grouped.push(line);
+      }
+      line.items.push(item);
+    }
+    for (const line of grouped) {
+      let prev;
+      for (const item of line.items.sort((a,b) => a.transform[4]-b.transform[4])) {
+        append(item, !prev, prev && item.transform[4] - (prev.transform[4]+prev.width) > 1);
+        prev = item;
+      }
+    }
+  }
+  append(null, true);
+  return lines;
+}
+
 export async function parseWrittenPdf(bytes, {includeText=false}={}) {
   const {getDocumentProxy,getResolvedPDFJS}=await import('unpdf');
   const ops=includeText?(await getResolvedPDFJS()).OPS:null;
@@ -47,20 +124,8 @@ export async function parseWrittenPdf(bytes, {includeText=false}={}) {
     for(let n=1;n<=pdf.numPages;n++) {
       if(Date.now()>deadline)throw new Error('source_timeout');
       const page=await pdf.getPage(n), viewport=page.getViewport({scale:1}), content=await page.getTextContent();
-      const items=content.items.filter(i=>i.str?.trim()&&i.transform[5]>40&&i.transform[5]<viewport.height-18).sort((a,b)=>b.transform[5]-a.transform[5]||a.transform[4]-b.transform[4]);
-      const grouped=[];
-      for(const item of items) {
-        const y=item.transform[5], h=Math.abs(item.transform[3])||item.height||10;
-        let line=grouped.at(-1);
-        if(!line||Math.abs(line.y-y)>Math.max(2,h*.4)){line={y,items:[]};grouped.push(line);}
-        line.items.push(item);
-      }
-      const pageLines=grouped.map(g=>{
-        const ordered=g.items.sort((a,b)=>a.transform[4]-b.transform[4]);let text='',prev;
-        for(const i of ordered){if(prev&&i.transform[4]-(prev.transform[4]+prev.width)>1&&!/\s$/.test(text)&&!/^\s/.test(i.str))text+=' ';text+=i.str;prev=i;}
-        const dominant=[...ordered].sort((a,b)=>b.str.length-a.str.length)[0];
-        return {text:normalize(text),page:n,size:Math.round(Math.abs(dominant.transform[3])*10)/10,font:dominant.fontName};
-      });
+      const items=content.items.filter(i=>i.str?.trim()&&i.transform[5]>40&&i.transform[5]<viewport.height-18);
+      const pageLines = writtenPageLines(items,n);
       const toc=pageLines.some(l=>/^(?:mündəricat|sual xəritəsi|contents|table of contents)/iu.test(l.text)) || pageLines.filter(l=>/(?:\.\s*){6,}/.test(l.text)).length>=3;
       lines.push(...pageLines.map(l=>({...l,toc})));
       if(includeText){

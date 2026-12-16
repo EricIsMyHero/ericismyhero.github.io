@@ -224,6 +224,7 @@
 <script>void window.UNECArenaRecords.connectStandalone();</script>
 <script src="../../scripts/game-progress.js?v=20261127-shop"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="../../scripts/particle-physics.js?v=1"></script>
 <script id="semester-balance">
 (() => {
   'use strict';
@@ -953,7 +954,8 @@
     batch.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     scene.add(batch);
   }
-  const projectiles=[], particles=[], papers=[], rings=[], grades=[], enemies=[], towers=[];
+  const particles=window.UNECParticles.create();
+  const projectiles=[], papers=[], rings=[], grades=[], enemies=[], towers=[];
   const rippleGeo = geometry([[0,0,0,.7,.026,.08,'#a2d6d7'],[.5,0,-.12,.22,.026,.05,'#b0e5db']]);
   const ripples = Array.from({length:26},(_,i)=>{
     const mesh=new THREE.Mesh(rippleGeo,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.42}));
@@ -1071,7 +1073,7 @@
     depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false});
 
   function dust(position,color,n=12,speed=4,size=.22,life=.6,lift=2,gravity=10,coin=false) {
-    const count=Math.min(n,460-particles.length);
+    const count=Math.min(n,window.UNECParticles.capacity-particles.sprites.length);
     for(let i=0;i<count;i++) particles.push({
       x:position.x,y:position.y,z:position.z,vx:rand(-speed,speed),vy:rand(0,lift),vz:rand(-speed,speed),
       size:rand(.55,1.7)*size,life:rand(.55,1.2)*life,age:0,g:gravity,color,spin:rand(-4,4),coin
@@ -1823,7 +1825,8 @@
     for(const fx of rings) {scene.remove(fx.mesh);fx.mesh.material.dispose();}
     for(const {mark} of grades) scene.remove(mark);
     for(const {node} of popups) node.remove();
-    for(const list of [enemies,towers,projectiles,rings,particles,papers,grades,pending,popups]) list.length=0;
+    particles.reset();
+    for(const list of [enemies,towers,projectiles,rings,papers,grades,pending,popups]) list.length=0;
     waveLedger.clear();waveEvents.clear();wavePortalCounts.clear();
     clearRoads();bossWins.clear();earnedRelics.clear();relicOffer=null;
     for(const id of Object.keys(relics)) relicRanks[id]=0;
@@ -1934,13 +1937,7 @@
     for(let i=zones.length-1;i>=0;i--) if(time>=zones[i].until) {
       zones[i].root.removeFromParent();zones.splice(i,1);
     }
-    for(let i=particles.length-1;i>=0;i--) {
-      const p=particles[i];
-      p.age+=dt;
-      if(p.age>=p.life) {particles.splice(i,1);continue;}
-      p.x+=p.vx*dt; p.y+=p.vy*dt; p.z+=p.vz*dt; p.vy-=p.g*dt;
-      if(p.y<.20&&p.g>0) {p.y=.2;p.vy=Math.max(.12,-p.vy*.33);p.vx*=.68;p.vz*=.68;}
-    }
+    particles.advance(dt);
     for(let i=papers.length-1;i>=0;i--) {
       papers[i].age+=dt;
       if(papers[i].age>=papers[i].life) papers.splice(i,1);
@@ -1983,10 +1980,11 @@
   function batchEffects() {
     const batch=supplies.particles, money=supplies.money;
     let pieces=0, coins=0;
-    for(let i=0;i<particles.length;i++){
-      const p=particles[i], f=p.age/p.life;
+    const {motion,sprites,stride}=particles;
+    for(let i=0;i<sprites.length;i++){
+      const p=sprites[i], offset=i*stride, f=motion[offset+6]/p.life;
       const size=p.size*(p.g<0?.55+1.03*f:1-f*.78);
-      dummy.position.set(p.x,p.y,p.z);dummy.rotation.set(p.spin*f,1.8*f,p.spin*.7*f);
+      dummy.position.set(motion[offset],motion[offset+1],motion[offset+2]);dummy.rotation.set(p.spin*f,1.8*f,p.spin*.7*f);
       dummy.scale.setScalar(size);
       dummy.updateMatrix();
       if(p.coin) {

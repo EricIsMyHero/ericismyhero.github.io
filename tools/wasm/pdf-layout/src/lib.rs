@@ -38,6 +38,17 @@ extern "C" fn prepare(count: usize) -> *mut Fragment {
 // fragment index in the upper bits and a prefix (0 none, 1 space, 2 line).
 #[unsafe(no_mangle)]
 extern "C" fn layout(column_gap: f64, y_ratio: f64, word_ratio: f64) -> *const u32 {
+    arrange(column_gap, y_ratio, word_ratio, false)
+}
+
+// The written-exam server has distinct layout rules. It reads a single column,
+// uses the incoming fragment's height for each comparison and a fixed word gap.
+#[unsafe(no_mangle)]
+extern "C" fn layout_written() -> *const u32 {
+    arrange(f64::INFINITY, 0.4, 0.0, true)
+}
+
+fn arrange(column_gap: f64, y_ratio: f64, word_ratio: f64, written: bool) -> *const u32 {
     PAGE.with_borrow_mut(|page| {
         let Page { fragments, order } = page;
         order.clear();
@@ -81,7 +92,16 @@ extern "C" fn layout(column_gap: f64, y_ratio: f64, word_ratio: f64) -> *const u
                 let anchor = at(column[start]);
                 let tolerance = (anchor.height * y_ratio).max(3.0);
                 let mut end = start + 1;
-                while end < column.len() && (at(column[end]).y - anchor.y).abs() <= tolerance {
+                while end < column.len() {
+                    let next = at(column[end]);
+                    let limit = if written {
+                        (next.height * y_ratio).max(2.0)
+                    } else {
+                        tolerance
+                    };
+                    if (next.y - anchor.y).abs() > limit {
+                        break;
+                    }
                     end += 1;
                 }
                 let line = &mut column[start..end];
@@ -90,7 +110,11 @@ extern "C" fn layout(column_gap: f64, y_ratio: f64, word_ratio: f64) -> *const u
                 for (n, index) in line.iter_mut().enumerate() {
                     let current = at(*index);
                     let gap = current.x - (prev.x + prev.width);
-                    let threshold = (prev.width / prev.utf16_len * word_ratio).max(0.5);
+                    let threshold = if written {
+                        1.0
+                    } else {
+                        (prev.width / prev.utf16_len * word_ratio).max(0.5)
+                    };
                     let prefix = if n == 0 {
                         2
                     } else {

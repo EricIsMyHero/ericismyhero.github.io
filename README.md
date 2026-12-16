@@ -434,16 +434,26 @@ Parser and loading regression checks: `node --test tests/test-bank.test.cjs`.
 
 #### Rust page layout for electronic tests
 
-For browser quiz imports, PDF.js extracts text fragments and drawing operators. The optional Rust module orders the fragments by column and line and locates word gaps. Only coordinates, dimensions and UTF-16 lengths enter WASM. JavaScript reconstructs the text, recognizes radio and image markers and applies the existing scoring rules. This leaves the shared server parser, private uploads and cache keys unchanged.
+For browser quiz imports, PDF.js extracts text fragments and drawing operators. The optional Rust module orders the fragments by column and line and locates word gaps. Only coordinates, dimensions and UTF-16 lengths enter WASM. JavaScript reconstructs the text, recognizes radio and image markers and applies the existing scoring rules. Quiz cache keys and answer validation remain unchanged.
 
 The site serves `scripts/pdf-layout.wasm` directly and includes it in the versioned offline shell. PDF.js and uncached catalogue PDFs still require network access. Quiz extraction continues in JavaScript while the module loads, if it fails or if a page exceeds 16,384 nonempty fragments. No Rust installation is required to serve the site.
 
-To rebuild after editing `tools/pdf-layout/src/lib.rs`, install rustup and run the following from the repository root. The crate pins its compiler and WASM target. Include the regenerated binary and offline manifest in the change. CI rebuilds and compares the binary with `tools/pdf-layout/build.sh --check`.
+The written-exam API uses the same binary from `ai-vercel/lib/pdf-layout.wasm` with a separate single-column layout rule. The Vercel function keeps the text, references, scoring and time limits on the server. It falls back to JavaScript if WASM is unavailable.
+
+#### Search and visual effects
+
+Material and Student Compass searches build separate indexes on first use. Rust narrows the candidates using three-character sequences. JavaScript checks every term against the normalized text to preserve exact results, input order and Azerbaijani spelling variants. During loading and on failure the browser checks all rows. The normalized Compass text is reused for subsequent queries.
+
+Semester Defense uses a shared buffer for up to 460 visual particles. Rust advances their motion and removes expired particles. Three.js draws the survivors. The JavaScript path handles startup and unavailable WASM. The module has no access to player accounts, scoring or saved games.
+
+#### Building and checking WASM
+
+Install rustup and run the following from the repository root. The workspace in `tools/wasm` pins its compiler and WASM target. Include the generated browser modules, server copy and offline manifest in the change. CI compares rebuilt binaries with `tools/wasm/build.sh --check`.
 
 ```sh
-tools/pdf-layout/build.sh
+tools/wasm/build.sh
 node tools/build-site.mjs
-node --test tests/pdf-layout.test.cjs tests/pdf-radio.test.cjs tests/test-bank.test.cjs
+node --test tests/pdf-layout.test.cjs tests/pdf-radio.test.cjs tests/test-bank.test.cjs tests/written-layout.test.mjs tests/search-wasm.test.cjs tests/particles.test.cjs
 ```
 
 To compare both paths locally, install Python Playwright and Chromium, then supply trusted local PDFs and the same PDF.js version used by the site. The benchmark routes requests to local files and checks the SHA-256 digest of the full text and parsed results on every run.
@@ -453,7 +463,7 @@ mkdir -p /tmp/unec-pdfjs
 for name in pdf.min.js pdf.worker.min.js; do
   curl -fsSL "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/$name" -o "/tmp/unec-pdfjs/$name"
 done
-python3 tools/pdf-layout/benchmark.py --pdfjs /tmp/unec-pdfjs --runs 3 --cpu 4 /path/to/quiz.pdf
+python3 tools/wasm/benchmark.py --pdfjs /tmp/unec-pdfjs --runs 3 --cpu 4 /path/to/quiz.pdf
 ```
 
 The benchmark alternates modes in fresh pages with a mobile viewport. `--cpu 4` simulates a fourfold CPU slowdown. Compare median layout time with total decode, extraction and parse time, which excludes the PDF download and question cache. Heap growth is sampled at page boundaries using Chromium's JS heap estimate. WASM memory is reported separately. Main-thread tasks of at least 50 ms are a responsiveness indicator. Results vary by device and PDF.
