@@ -10812,7 +10812,7 @@ window.addEventListener('unec:langchange', () => {
     if (S.cfgState === 'ready' && !force) return Promise.resolve(S.cfg);
     if (S.cfgState === 'loading' && S.cfgPromise) return S.cfgPromise;
     S.cfgState = 'loading';
-    S.cfgPromise = api('/api/payment-config', { timeout: 8000 }).then(r => {
+    S.cfgPromise = Promise.resolve({ok:true,json:{enabled:false}}).then(r => {
       if (!r.ok || typeof r.json.enabled !== 'boolean') throw new Error('bad_config');
       const c = r.json;
       S.cfg = {
@@ -20393,7 +20393,7 @@ window.UNEC_COMPASS_DATA = [
     failed = false;
     render();
     try {
-      const response = await fetch(endpoint, { signal: AbortSignal.timeout(12000) });
+      const response = { ok: true, json: async () => ({ opportunities: [] }) };
       if (!response.ok) throw new Error('career_unavailable');
       const data = await response.json();
       if (!Array.isArray(data.opportunities)) throw new Error('invalid_response');
