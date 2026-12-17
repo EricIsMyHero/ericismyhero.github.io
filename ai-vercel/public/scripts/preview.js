@@ -1252,7 +1252,7 @@ const MATERIAL_IDENTITIES = {
 // type: "test" or "yazili". Keep addedAt when moving or renaming an entry.
 // A PDF may override its subject's type/code when a subject has multiple formats or codes.
 
-const R2_BASE = "https://pub-2179773f096a4b76a772ec1317daec99.r2.dev/";
+const R2_BASE = location.origin + "/";
 const BASE = R2_BASE;
 const EXTRAS_BASE = R2_BASE + "pdf-extra/";
 

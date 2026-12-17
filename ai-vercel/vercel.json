@@ -15,5 +15,15 @@
         }
       ]
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/pdf/:file",
+      "destination": "https://pub-2179773f096a4b76a772ec1317daec99.r2.dev/pdf/:file"
+    },
+    {
+      "source": "/pdf-extra/:file",
+      "destination": "https://pub-2179773f096a4b76a772ec1317daec99.r2.dev/pdf-extra/:file"
+    }
   ]
 }
