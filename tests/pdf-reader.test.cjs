@@ -76,12 +76,15 @@ test('a failed render releases its page and a subsequent request can succeed', a
   assert.equal(await s.show(4, () => assert.fail('closed reader')), false);
 });
 
-test('continuous reading prioritizes the selected page, then visible pages and one neighbor per side', () => {
+test('the reader keeps all visible pages and preloads a single page in the direction of travel', () => {
   const { renderWindow } = load();
-  assert.deepEqual(Array.from(renderWindow(95, 2, 4, 3)), [3, 2, 4, 1, 5]);
+  assert.deepEqual(Array.from(renderWindow(95, 2, 4, 3)), [3, 2, 4, 5]);
+  assert.deepEqual(Array.from(renderWindow(95, 2, 4, 3, -1)), [3, 2, 4, 1]);
+  assert.deepEqual(Array.from(renderWindow(95, 1, 1, 1, -1)), [1, 2]);
+  assert.deepEqual(Array.from(renderWindow(95, 3, 4, 5)), [5, 3, 4]);
   assert.deepEqual(Array.from(renderWindow(95, 95, 95, 95)), [95, 94]);
   assert.deepEqual(Array.from(renderWindow(1, 1, 1, 1)), [1]);
-  assert.deepEqual(Array.from(renderWindow(2000, 1500, 1500, 1500)), [1500, 1499, 1501]);
+  assert.deepEqual(Array.from(renderWindow(2000, 1500, 1500, 1500)), [1500, 1501]);
 });
 
 test('locates the visible page on either axis with mixed page sizes', () => {

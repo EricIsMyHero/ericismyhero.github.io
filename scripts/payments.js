@@ -75,16 +75,15 @@
   // ── Şəbəkə ──────────────────────────────────────────────────
   async function api(path, opts) {
     opts = opts || {};
-    const ctrl = new AbortController();
-    const to = setTimeout(() => ctrl.abort(), opts.timeout || 12000);
-    try {
-      const init = { method: opts.body ? 'POST' : 'GET', signal: ctrl.signal, cache: 'no-store' };
-      if (opts.body) { init.headers = { 'Content-Type': 'application/json' }; init.body = JSON.stringify(opts.body); }
-      const res = await fetch(API + path, init);
-      let json = null;
-      try { json = await res.json(); } catch (e) { json = null; }
-      return { ok: res.ok, status: res.status, json: json || {} };
-    } finally { clearTimeout(to); }
+    const init = {
+      method: opts.body ? 'POST' : 'GET',
+      signal: AbortSignal.timeout(opts.timeout || 12000),
+      cache: 'no-store'
+    };
+    if (opts.body) { init.headers = { 'Content-Type': 'application/json' }; init.body = JSON.stringify(opts.body); }
+    const res = await fetch(API + path, init);
+    const json = await res.json().catch(() => null);
+    return { ok: res.ok, status: res.status, json: json || {} };
   }
   function user() { return (typeof getCurrentUser === 'function') ? getCurrentUser() : null; }
   async function idToken(force) {
@@ -495,7 +494,7 @@
     if (S.mineLoading) return;
     S.mineLoading = true;
     $('#sup-mine-summary').innerHTML = '<div class="skeleton sup-skel" style="width:100%"></div>';
-    $('#sup-mine-list').innerHTML = '';
+    $('#sup-mine-list').replaceChildren();
     try {
       let token = await idToken(false);
       let r = await api('/api/my-donations', { body: { idToken: token } });
@@ -512,13 +511,13 @@
     const m = S.mine;
     if (!m) return;
     if (m === 'error') {
-      sum.innerHTML = '';
+      sum.replaceChildren();
       list.innerHTML = `<li><p class="sup-empty sup-empty--error">${ic('info')}<span>${esc(tr('supMineError'))}</span>` +
         `<button class="btn btn--secondary btn--sm" type="button" data-act="sup-retry-mine">${esc(tr('appRetry'))}</button></p></li>`;
       return;
     }
     if (!m.donations.length) {
-      sum.innerHTML = '';
+      sum.replaceChildren();
       list.innerHTML = `<li><p class="sup-empty">${ic('heart')}<span>${esc(tr('supMineEmpty'))}</span></p></li>`;
       return;
     }

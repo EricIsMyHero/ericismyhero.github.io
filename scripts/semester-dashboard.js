@@ -206,7 +206,6 @@
     dialog.showModal();
   }
   get('open-semester-wardrobe').addEventListener('click', openWardrobe);
-  get('semester-wardrobe-close').addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => { editing = null; });
   tabs.addEventListener('click', event => {
     const tab = event.target.closest('[data-section]');

@@ -188,12 +188,12 @@ async function renderMaterialLeaderboard(courseName, subjectName, pdfFiles) {
   if (!wrap) return;
 
   if (!pdfFiles || pdfFiles.length === 0) {
-    wrap.innerHTML = '';
+    wrap.replaceChildren();
     return;
   }
 
   const db = typeof getDb === 'function' ? getDb() : null;
-  if (!db) { wrap.innerHTML = ''; return; }
+  if (!db) { wrap.replaceChildren(); return; }
 
   wrap.innerHTML = `<div class="leaderboard-loading">Reytinqlər yüklənir...</div>`;
 

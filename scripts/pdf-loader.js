@@ -157,7 +157,7 @@ function _itemsToLinesFromTagged(tagged) {
   if (!tagged.length) return [];
   const cfg = PDF_PARSE_CONFIG;
 
-  const sorted = [...tagged].sort((a, b) => (b.y - a.y) || (a.x - b.x));
+  const sorted = tagged.toSorted((a, b) => (b.y - a.y) || (a.x - b.x));
 
   const lineGroups = [];
   let group = [];
@@ -200,11 +200,46 @@ function _itemsToLinesFromTagged(tagged) {
   return lineGroups;
 }
 
+// PDF.js is only needed after an explicit read/import. Share concurrent loads,
+// and allow a fresh attempt after an offline or failed CDN request.
+let pdfLibraryLoad;
+function _loadPdfLibrary() {
+  if (!pdfLibraryLoad) {
+    const load = window.pdfjsLib ? Promise.resolve() : new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+      script.integrity = 'sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e';
+      script.crossOrigin = 'anonymous';
+      script.referrerPolicy = 'no-referrer';
+      const timer = setTimeout(fail, 20000);
+      function fail() {
+        clearTimeout(timer);
+        script.remove();
+        reject(new Error('pdf_library_unavailable'));
+      }
+      script.onload = () => { clearTimeout(timer); resolve(); };
+      script.onerror = fail;
+      document.head.append(script);
+    });
+    pdfLibraryLoad = load.then(() => {
+      const pdf = window.pdfjsLib;
+      if (!pdf?.getDocument) throw new Error('pdf_library_unavailable');
+      pdf.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      return pdf;
+    }).catch(error => {
+      pdfLibraryLoad = null;
+      throw error;
+    });
+  }
+  return pdfLibraryLoad;
+}
+
 // Shared with the AI material context. Keep page boundaries for question provenance.
 async function extractPdfText(input, { markImages = false } = {}) {
-  if (typeof pdfjsLib === 'undefined') throw new Error('pdf_library_unavailable');
-  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-  const task = pdfjsLib.getDocument(input);
+  const library = await _loadPdfLibrary();
+  const source = typeof input === 'string' ? {url:input} :
+    (ArrayBuffer.isView(input) || input instanceof ArrayBuffer) ? {data:input} : input;
+  const task = library.getDocument({ ...source, isEvalSupported:false });
   const timer = setTimeout(() => task.destroy(), 120000);
   try { return await _pdfToText(await task.promise, markImages); }
   finally { clearTimeout(timer); await task.destroy(); }
@@ -241,7 +276,10 @@ async function _pdfToText(pdf, markImages) {
       if (markImages) items.push(...await _pdfImageMarkers(page, operators));
       pages.push(_mergeOrphanSymbols(_rebuildPageLines(items, width, layout)).join('\n'));
     } finally { page.cleanup(); }
-    if (n % 5 === 0) await new Promise(resolve => setTimeout(resolve, 0));
+    if (n % 5 === 0 && n < pdf.numPages) {
+      if (globalThis.scheduler?.yield) await scheduler.yield();
+      else await new Promise(resolve => setTimeout(resolve, 0));
+    }
   }
   return pages.join('\n\f\n');
 }

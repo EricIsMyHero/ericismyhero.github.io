@@ -39,7 +39,7 @@ const thanksData = [
 function renderThanks() {
   const ul = document.getElementById('thanks-list');
   if (!ul) return;
-  ul.innerHTML = '';
+  ul.replaceChildren();
   const groups = [
     { key: 'code', label: '<span class="material-symbols-outlined msi">computer</span>Kod töhfəçiləri' },
     { key: 'pdf',  label: '<span class="material-symbols-outlined msi">description</span>PDF töhfəçiləri' }
@@ -118,6 +118,16 @@ function readableThemeText(preferred, text, backgrounds) {
   return themeCssRgb(text);
 }
 
+// Enter can confirm an IME candidate. Safari may end composition before
+// dispatching the confirming keydown, but still reports the process key.
+function onEnter(input, action) {
+  input.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229) return;
+    event.preventDefault();
+    action();
+  });
+}
+
 function applyTheme(name, btn) {
   if (!Object.hasOwn(themes, name)) return;
   const vars = themes[name];
@@ -134,13 +144,15 @@ function applyTheme(name, btn) {
   root.style.setProperty('--color-on-primary', useDarkInk ? '#000' : '#fff');
   root.style.setProperty('--color-primary-hover', themeCssRgb(mixThemeColor(accent, useDarkInk ? white : black, 0.14)));
   root.style.colorScheme = themeLuminance(surfaces[0]) > 0.5 ? 'light' : 'dark';
+  const scheme = document.querySelector('meta[name="color-scheme"]');
+  if (scheme) scheme.content = root.style.colorScheme;
   document.body.setAttribute('data-theme', name);
   localStorage.setItem('theme', name);
   document.querySelectorAll('.theme-opt, .sidebar-theme-opt').forEach(b => b.classList.remove('active'));
   if (!btn) btn = document.querySelector('.sidebar-theme-opt[data-theme="' + name + '"]');
   if (btn) btn.classList.add('active');
   // brauzer üst zolağı (mobil) tema fonuna uyğunlaşsın
-  const meta = document.querySelector('meta[name="theme-color"]');
+  const meta = document.querySelector('meta[name="theme-color"]:not(#sp-theme)');
   if (meta && vars['--bg']) meta.setAttribute('content', vars['--bg']);
 }
 

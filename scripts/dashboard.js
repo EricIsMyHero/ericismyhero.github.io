@@ -36,7 +36,7 @@ function renderProfileChoices(profile) {
     const known = choices.find(item => normalize(item.value) === normalize(value) || normalize(item.label) === normalize(value));
     const selected = known?.value || value || '';
     // A previous free-text value stays selectable until the user replaces it.
-    const options = [...choices].sort((a, b) => a.label.localeCompare(b.label, lang === 'en' ? 'en' : 'az'));
+    const options = choices.toSorted((a, b) => a.label.localeCompare(b.label, lang === 'en' ? 'en' : 'az'));
     if (selected && !known) options.unshift({ value: selected, label: selected + ' (' + t('dashPreviouslySaved') + ')' });
     select.innerHTML = `<option value="">${_dashEsc(t(placeholder))}</option>` + options.map(item => `<option value="${_dashEsc(item.value)}">${_dashEsc(item.label)}</option>`).join('');
     select.value = selected;

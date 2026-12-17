@@ -74,7 +74,7 @@
   function render() {
     const s = state();
     $$('[data-push-box]').forEach(box => {
-      if (s === 'unsupported') { box.hidden = true; box.innerHTML = ''; return; }
+      if (s === 'unsupported') { box.hidden = true; box.replaceChildren(); return; }
       let title, desc, btn = '';
       if (s === 'on') {
         title = tr('pushOnTitle'); desc = tr('pushOnDesc');

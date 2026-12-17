@@ -229,7 +229,7 @@ function gpaRenderPredictor() {
   const remCr     = parseFloat(document.getElementById('gpa-pred-credits')?.value);
 
   if (isNaN(targetVal) || isNaN(remCr) || remCr <= 0) {
-    resultEl.innerHTML = '';
+    resultEl.replaceChildren();
     return;
   }
 
@@ -454,7 +454,7 @@ function gpaRenderSmartMessage() {
   const el = document.getElementById('gpa-smart-msg');
   if (!el) return;
   const g = parseFloat(calculateGPA(gpaSubjects));
-  if (g === 0) { el.innerHTML = ''; return; }
+  if (g === 0) { el.replaceChildren(); return; }
   const msg = GPA_MESSAGES.find(m => g >= m.min && g < m.max) || GPA_MESSAGES[GPA_MESSAGES.length-1];
   el.innerHTML = `<div class="gpa-smart-msg-inner ${msg.cls}">
     <span class="gpa-msg-emoji"><span class="material-symbols-outlined">${msg.emoji}</span></span>

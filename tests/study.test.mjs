@@ -88,7 +88,7 @@ function device(db, initial = {}) {
     const body = JSON.parse(options.body), result = await studyAction(body.action, body, {}, services(db));
     return { ok: result.status < 400, json: async () => copy(result.json) };
   };
-  const context = vm.createContext({ window, document, navigator, CustomEvent, AbortController, console,
+  const context = vm.createContext({ window, document, navigator, CustomEvent, AbortController, structuredClone, console,
     localStorage: { getItem: key => local.get(key) ?? null, setItem: (key, value) => local.set(key, value), removeItem: key => local.delete(key) },
     setTimeout: () => 1, clearTimeout() {}, setInterval: () => 1,
     fetch: (...args) => transport(...args)

@@ -16,7 +16,7 @@
   const EXTRA_COLOR = '#f59e0b';
 
   // Eyni tarixli materiallar kataloq sırasını saxlayır; tarixsizlər sonda qalır.
-  const newestFirst = entries => entries.slice().sort((a, b) =>
+  const newestFirst = entries => entries.toSorted((a, b) =>
     (Date.parse(b.addedAt) || 0) - (Date.parse(a.addedAt) || 0));
 
   const identities=(kind,file)=>typeof MATERIAL_IDENTITIES!=='undefined'?(MATERIAL_IDENTITIES[kind+'/'+file]||[]):[];
@@ -394,7 +394,7 @@
         clearTimeout(timer);
         timer = setTimeout(() => { S.q = input.value.trim(); S.shown = PAGE; renderMaterials(); }, 120);
       });
-      input.addEventListener('keydown', e => { if (e.key === 'Enter') input.blur(); });
+      onEnter(input, () => input.blur());
     }
     if (clear) clear.addEventListener('click', () => {
       input.value = ''; if (box) box.classList.remove('has-value');
@@ -460,10 +460,7 @@
     if (sizeCache.has(url)) return sizeCache.get(url);
     let v = null;
     try {
-      const ctl = new AbortController();
-      const to = setTimeout(() => ctl.abort(), 6000);
-      const res = await fetch(url, { method: 'HEAD', signal: ctl.signal });
-      clearTimeout(to);
+      const res = await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(6000) });
       const len = Number(res.headers.get('content-length'));
       if (res.ok && len > 0) v = len;
     } catch (e) { /* CORS / şəbəkə — ölçü göstərilmir */ }

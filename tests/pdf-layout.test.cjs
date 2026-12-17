@@ -116,3 +116,40 @@ test('WASM matches JS across shuffled fragments, equal gaps and changing page si
     }
   }
 });
+
+test('the reader and quiz share one lazy PDF library request and a failed download is retryable', async () => {
+  const c = loader(), scripts = [];
+  delete c.pdfjsLib;
+  c.document = {head:{append(el){scripts.push(el);}}, createElement:()=>({remove(){}})};
+  assert.doesNotMatch(fs.readFileSync('index.html','utf8'), /<script[^>]+src="[^"]*pdf\.min\.js/);
+  const first = c._loadPdfLibrary(), second = c._loadPdfLibrary();
+  assert.equal(scripts.length, 1);
+  scripts[0].onerror();
+  for (const promise of [first, second]) await assert.rejects(promise, /pdf_library_unavailable/);
+  const retry = c._loadPdfLibrary();
+  assert.equal(scripts.length, 2);
+  assert.match(scripts[1].integrity, /^sha384-/);
+  c.pdfjsLib = {GlobalWorkerOptions:{},getDocument(){}};
+  scripts[1].onload();
+  assert.equal(await retry, c.pdfjsLib);
+  assert.match(c.pdfjsLib.GlobalWorkerOptions.workerSrc, /pdf\.worker\.min\.js$/);
+  assert.equal(await c._loadPdfLibrary(), c.pdfjsLib);
+  assert.equal(scripts.length, 2);
+});
+
+test('text extraction disables PDF evaluation, yields between batches and disposes the worker', async () => {
+  const c = loader();
+  let yields = 0, destroys = 0;
+  c.scheduler = {async yield(){yields++;}};
+  const doc = {...documentOf(columns), numPages:6};
+  c.pdfjsLib.GlobalWorkerOptions = {};
+  c.pdfjsLib.getDocument = input => {
+    assert.equal(input.url, '/exam.pdf');
+    assert.equal(input.isEvalSupported, false);
+    return {promise:Promise.resolve(doc),destroy(){destroys++;}};
+  };
+  const text = await c.extractPdfText('/exam.pdf');
+  assert.equal(text.split('\n\f\n').length, 6);
+  assert.equal(yields, 1);
+  assert.equal(destroys, 1);
+});

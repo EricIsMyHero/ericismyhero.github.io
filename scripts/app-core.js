@@ -439,7 +439,7 @@
     ['sideProgress', 'drawerProgress'].forEach(id => {
       const el = document.getElementById(id);
       if (!el) return;
-      if (!logged || !profile) { el.hidden = true; el.innerHTML = ''; return; }
+      if (!logged || !profile) { el.hidden = true; el.replaceChildren(); return; }
       const xp = (profile.progress && profile.progress.xp) || 0;
       const info = (typeof getRankInfo === 'function') ? getRankInfo(xp) : null;
       const pct = info ? info.progress : 0;

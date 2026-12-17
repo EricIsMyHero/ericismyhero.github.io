@@ -4,7 +4,6 @@
   const KEYS = ['favorites', 'unec_compass_saved', 'unec_gpa_subjects', 'unec_gpa_history', 'exam_countdowns'];
   const PREFIX = 'unec_study_v1:';
   const endpoint = 'https://ericismyhero-github-io.vercel.app/api/push';
-  const clone = value => JSON.parse(JSON.stringify(value));
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const empty = () => Object.fromEntries(KEYS.map(key => [key, []]));
   const storageKey = scope => PREFIX + encodeURIComponent(scope);
@@ -77,7 +76,7 @@
     if (navigator.onLine === false) { setStatus('pending'); return; }
     const owner = user, version = generation, controller = new AbortController();
     active = controller;
-    const sent = clone(state.values), bases = clone(state.bases), sentDirty = [...state.dirty];
+    const sent = structuredClone(state.values), bases = structuredClone(state.bases), sentDirty = [...state.dirty];
     setStatus('syncing');
     const timeout = setTimeout(() => controller.abort(), 15000);
     try {
@@ -100,7 +99,7 @@
           state.values[key] = remote;
           state.dirty = state.dirty.filter(value => value !== key);
         }
-        state.bases[key] = clone(remote);
+        state.bases[key] = structuredClone(remote);
         if (!same(before, state.values[key])) updated.push(key);
       }
       persist(); retry = 1000;

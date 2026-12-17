@@ -115,9 +115,7 @@ function refreshChatAuthState() {
   });
 
   const input = document.getElementById('chat-input');
-  input.addEventListener('keydown', e => {
-    if (e.key === 'Enter') sendChatMessage();
-  });
+  onEnter(input, sendChatMessage);
 }
 
 function _toggleChatTag(btn, key) {

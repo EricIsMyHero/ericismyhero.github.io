@@ -250,8 +250,21 @@ body.in-quiz[data-route="tests"] #ai-button { opacity: 0; visibility: hidden; po
 }
 @keyframes urgentPulse { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-danger) 22%, transparent); } }
 
-.test-progress-bar-wrap { height: 6px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--border) 80%, transparent); overflow: hidden; }
-.test-progress-bar-fill { height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--color-accent)); transition: width 300ms var(--ease); }
+.test-progress-bar {
+  --fill: linear-gradient(90deg, var(--accent), var(--color-accent));
+  display: block; appearance: none; width: 100%; height: 6px;
+  border: 0; border-radius: var(--r-pill); overflow: clip;
+  background: color-mix(in srgb, var(--border) 80%, transparent);
+}
+.test-progress-bar::-webkit-progress-bar { background: transparent; }
+.test-progress-bar::-webkit-progress-value {
+  background: var(--fill); border-radius: var(--r-pill);
+  transition: inline-size var(--progress-speed, 0s) var(--ease);
+}
+.test-progress-bar::-moz-progress-bar { background: var(--fill); border-radius: var(--r-pill); }
+@media (prefers-reduced-motion: no-preference) {
+  .test-progress-bar { --progress-speed: 300ms; }
+}
 
 .test-question-card {
   margin-top: 16px;

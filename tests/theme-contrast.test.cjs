@@ -21,10 +21,10 @@ function contrast(text, background) {
 }
 
 test('all selectable palettes keep filled controls and secondary text readable', () => {
-  const values = new Map();
+  const values = new Map(), scheme = {};
   const document = {
     addEventListener() {},
-    querySelector() { return null; },
+    querySelector(selector) { return selector === 'meta[name="color-scheme"]' ? scheme : null; },
     querySelectorAll() { return []; },
     body: { setAttribute() {} },
     documentElement: { style: { setProperty: (key, value) => values.set(key, value) } },
@@ -35,6 +35,7 @@ test('all selectable palettes keep filled controls and secondary text readable',
   assert.ok(names.includes('midnight'));
   for (const name of names) {
     context.applyTheme(name);
+    assert.equal(scheme.content, document.documentElement.style.colorScheme, name);
     for (const background of ['--accent', '--color-primary-hover']) {
       assert.ok(contrast(values.get('--color-on-primary'), values.get(background)) >= 4.5, `${name} ${background}`);
     }

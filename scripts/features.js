@@ -134,7 +134,7 @@ async function refreshAiAuthState() {
   const input   = document.getElementById('ai-input');
   const sendBtn = document.getElementById('ai-send-btn');
 
-  input.addEventListener('keydown', e => { if (e.key === 'Enter') sendMessage(); });
+  onEnter(input, sendMessage);
   input.addEventListener('input', () => {
     document.getElementById('ai-char-count').textContent = `${input.value.length}/${charLimit}`;
   });
@@ -709,7 +709,7 @@ async function selectSubject(subject, btn, refresh = false, sourceUrl) {
   _renderTestConfig();
 
   config.style.display = '';
-  document.getElementById('testSources').innerHTML = '';
+  document.getElementById('testSources').replaceChildren();
   const load = document.getElementById('testLoadState');
   load.hidden = false;
   document.getElementById('testLoadSub').textContent = subject;
@@ -782,6 +782,17 @@ function selectCount(btn) {
 }
 
 // ── Testi Başlat ──────────────────────────────────────────────
+// Partial Fisher-Yates, without reordering the source catalogue.
+function sampleQuestions(pool, count) {
+  const copy = pool.slice();
+  const size = Math.min(count, copy.length);
+  for (let i = 0; i < size; i++) {
+    const j = i + Math.floor(Math.random() * (copy.length - i));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy.slice(0, size);
+}
+
 async function startTest() {
   const owner=typeof getCurrentUser==='function'?getCurrentUser():null;
   if(!owner){openAuthModal('login');return;}
@@ -794,7 +805,7 @@ async function startTest() {
   const range = document.getElementById('testRangeMode').checked;
   const selected = range
     ? _testRangeSelection(pool).questions
-    : [...pool].sort(() => Math.random() - 0.5).slice(0, testState.selectedCount);
+    : sampleQuestions(pool, testState.selectedCount);
   const count = selected?.length || 0;
   if (!count || count > TEST_MAX_QUESTIONS) return;
   const file=testState.selectedFile,request=testState.startRequest=(testState.startRequest||0)+1;testState.starting=true;_renderTestConfig();_renderTestPdfPicker();
@@ -806,8 +817,7 @@ async function startTest() {
 
   // Variantları hər sual üçün bir dəfə qarışdır, cavab indeksini yenilə
   testState.currentQuiz = selected.map(q => {
-    const optionsWithIndex = q.options.map((opt, i) => ({ opt, i }));
-    optionsWithIndex.sort(() => Math.random() - 0.5);
+    const optionsWithIndex = sampleQuestions(q.options.map((opt, i) => ({ opt, i })), q.options.length);
     return {
       question: q.question,
       options:  optionsWithIndex.map(o => o.opt),
@@ -877,16 +887,15 @@ function renderQuizQuestion() {
 
   document.getElementById('qCurrentNum').textContent = idx + 1;
 
-  const pct = ((idx + 1) / total) * 100;
-  document.getElementById('testProgressFill').style.width = pct + '%';
   const bar = document.getElementById('testProgressBar');
-  if (bar) { bar.setAttribute('aria-valuenow', String(idx + 1)); bar.setAttribute('aria-valuemax', String(total)); }
+  bar.max = total;
+  bar.value = idx + 1;
 
   document.getElementById('testQNumber').textContent = `${t('testQuestionWord')} ${idx + 1}`;
   document.getElementById('testQText').textContent   = q.question;
 
   const optContainer = document.getElementById('testOptions');
-  optContainer.innerHTML = '';
+  optContainer.replaceChildren();
   const letters = ['A', 'B', 'C', 'D', 'E'];
 
   q.options.forEach((opt, i) => {
@@ -1028,7 +1037,7 @@ function _paintResult() {
 // ── İcmalı Göstər ─────────────────────────────────────────────
 function renderReview() {
   const list    = document.getElementById('testReviewList');
-  list.innerHTML = '';
+  list.replaceChildren();
   const letters = ['A', 'B', 'C', 'D', 'E'];
   const counts  = { all: 0, wrong: 0, skip: 0 };
 

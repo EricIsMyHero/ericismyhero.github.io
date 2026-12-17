@@ -20,13 +20,13 @@
 (function () {
   'use strict';
 
-  var W = window, D = document, H = D.documentElement;
+  const W = window, D = document, H = D.documentElement;
   if (W.__unecSplashStarted) return;                         // təkrar splash olmasın
-  var mode = H.getAttribute('data-splash');
+  const mode = H.getAttribute('data-splash');
   if (mode !== 'full' && mode !== 'short') return;           // 'none' → head skripti artıq təmizləyib
   W.__unecSplashStarted = true;
 
-  var CFG = {
+  const CFG = {
     slowAt: 5000,       // bu müddətdən sonra "hələ yüklənir" statusu
     failAt: 15000,      // bu müddətdən sonra xəta/retry ekranı
     authCap: 1800,      // auth-u gözləmə tavanı (controller başlanğıcından)
@@ -35,7 +35,7 @@
     leaveMs: mode === 'short' ? 350 : 450
   };
 
-  var TXT = {
+  const TXT = {
     az: {
       loading: 'UNEC Students Hub yüklənir',
       slow: 'Hələ yüklənir… bir az gözləyin',
@@ -51,28 +51,27 @@
       cont: 'Continue anyway'
     }
   };
-  var lang = 'az';
+  let lang = 'az';
   try { if (W.localStorage.getItem('lang') === 'en') lang = 'en'; } catch (e) {}
-  var T = TXT[lang];
+  const T = TXT[lang];
 
-  var root = null, clockAnim = null, state = 'init';
-  var t0 = 0;
-  var timers = [];
-  var sig = { clock: false, dom: false, fonts: false, auth: false };
-  var inerted = [];
-  var cleaners = [];
-  var authOff = null;
-  var completedNormally = false;
+  let root = null, clockAnim = null, state = 'init';
+  let t0 = 0;
+  const timers = [];
+  const sig = { clock: false, dom: false, fonts: false, auth: false };
+  const inerted = [];
+  const lifetime = new AbortController();
+  let authOff = null;
+  let completedNormally = false;
 
-  function now() { return (W.performance && performance.now) ? performance.now() : Date.now(); }
-  function later(fn, ms) { var id = setTimeout(fn, Math.max(0, ms)); timers.push(id); return id; }
+  const now = () => performance.now();
+  function later(fn, ms) { const id = setTimeout(fn, Math.max(0, ms)); timers.push(id); return id; }
   function at(ms, fn) { return later(fn, t0 + ms - now()); }      // controller-in başlanğıcına görə
-  function on(target, type, fn, opts) {
-    target.addEventListener(type, fn, opts);
-    cleaners.push(function () { target.removeEventListener(type, fn, opts); });
+  function on(target, type, fn, options) {
+    target.addEventListener(type, fn, { ...options, signal: lifetime.signal });
   }
   function q(sel) { return root.querySelector(sel); }
-  function setSR(txt) { var el = q('.sp-sr'); if (el) el.textContent = txt; }
+  function setSR(txt) { const el = q('.sp-sr'); if (el) el.textContent = txt; }
 
   /* ── Hazırlıq siqnalları ────────────────────────────────────────── */
   function check() {
@@ -82,17 +81,14 @@
   }
 
   function watchClock() {
-    var anim = clockAnim;
-    if (anim && anim.finished) {
-      var ok = function () { sig.clock = true; check(); };
-      anim.finished.then(ok, ok);
-    } else {
-      later(function () { sig.clock = true; check(); }, mode === 'full' ? 2200 : 924);
-    }
+    const anim = clockAnim;
+    const ready = () => { sig.clock = true; check(); };
+    if (anim?.finished) anim.finished.then(ready, ready);
+    else later(ready, mode === 'full' ? 2200 : 924);
   }
 
   function watchDom() {
-    var fired = false;
+    let fired = false;
     function mark() {
       if (fired) return; fired = true;
       sig.dom = true;
@@ -104,19 +100,19 @@
       if (W.requestAnimationFrame) requestAnimationFrame(function () { later(mark, 0); });
       later(mark, 300);                                       // gizli tab-da rAF dayanır
     }
-    if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', after, { once: true });
+    if (D.readyState === 'loading') on(D, 'DOMContentLoaded', after, { once: true });
     else after();
   }
 
   function watchFonts() {
-    var settled = false;
+    let settled = false;
     function ok() { if (settled) return; settled = true; sig.fonts = true; check(); }
     later(ok, CFG.fontCap);
     (function wait() {
       if (settled) return;
       // qeyri-bloklayıcı Google Fonts CSS-i (index.html-də data-sp-font) gəlib-gəlməyib
       if (D.querySelector('link[data-sp-font]:not([data-loaded])')) { later(wait, 80); return; }
-      var go = function () {
+      const go = function () {
         if (D.fonts && D.fonts.ready) D.fonts.ready.then(ok, ok); else ok();
       };
       if (W.requestAnimationFrame) requestAnimationFrame(function () { requestAnimationFrame(go); }); else go();
@@ -124,7 +120,7 @@
   }
 
   function watchAuth() {
-    var done = false;
+    let done = false;
     function fin() {
       if (done) return; done = true; sig.auth = true;
       try { if (typeof authOff === 'function') authOff(); } catch (e) {}
@@ -134,8 +130,8 @@
     (function poll(n) {
       if (done || state === 'done') return;
       try {
-        var fb = W.firebase;
-        if (fb && fb.apps && fb.apps.length) {
+        const fb = W.firebase;
+        if (fb?.apps?.length) {
           authOff = fb.auth().onAuthStateChanged(fin, fin);
           return;
         }
@@ -156,7 +152,7 @@
     state = 'failed';
     root.setAttribute('data-sp-state', 'fail');
     setSR(T.fail);
-    var btn = q('.sp-retry');
+    const btn = q('.sp-retry');
     try { if (btn) btn.focus({ preventScroll: true }); } catch (e) {}
   }
 
@@ -166,7 +162,7 @@
     state = 'leaving';
     root.removeAttribute('data-sp-state');
     root.classList.add('is-leaving');
-    var finished = false;
+    let finished = false;
     function fin() { if (finished) return; finished = true; finish(); }
     on(root, 'transitionend', function (e) { if (e.target === root && e.propertyName === 'opacity') fin(); });
     later(fin, CFG.leaveMs + 150);
@@ -178,7 +174,7 @@
     sig.clock = true; sig.auth = true; sig.fonts = sig.fonts || sig.dom;
     try {
       root.getAnimations({ subtree: true }).forEach(function (a) {
-        var t = a.effect && a.effect.getComputedTiming && a.effect.getComputedTiming();
+        const t = a.effect && a.effect.getComputedTiming && a.effect.getComputedTiming();
         if (t && isFinite(t.endTime)) a.finish();
       });
     } catch (e) {}
@@ -188,21 +184,22 @@
   function finish() {
     if (state === 'done') return;
     state = 'done';
-    timers.forEach(clearTimeout); timers = [];
-    cleaners.forEach(function (fn) { try { fn(); } catch (e) {} }); cleaners = [];
+    timers.forEach(clearTimeout); timers.length = 0;
+    lifetime.abort();
     try { if (typeof authOff === 'function') authOff(); } catch (e) {}
     inerted.forEach(function (el) { try { el.inert = false; } catch (e) {} });
-    inerted = [];
+    inerted.length = 0;
     if (completedNormally) {
       try { sessionStorage.setItem('unecSplash', '1'); } catch (e) {}
       try {
-        var ts = String(Date.now());
+        const ts = String(Date.now());
         localStorage.setItem('unecSplashSeen', ts);
         if (mode === 'full') localStorage.setItem('unecSplashFull', ts);
       } catch (e) {}
     }
     if (W.__spCleanup) W.__spCleanup();                       // DOM, data-splash, theme-color, preload
-    else if (root.parentNode) root.parentNode.removeChild(root);
+    else root.remove();
+    root = clockAnim = authOff = null;
     try { W.dispatchEvent(new CustomEvent('unec:splash-done', { detail: { mode: mode, ok: completedNormally } })); } catch (e) {}
   }
 
@@ -210,43 +207,44 @@
   function start() {
     root = D.getElementById('splash');
     if (!root || getComputedStyle(root).display === 'none') {  // splash.css gəlməyib → heç göstərmə
-      if (W.__spCleanup) W.__spCleanup();
+      state = 'done';
+      lifetime.abort();
+      W.__spCleanup?.();
       return;
     }
     state = 'running';
 
-    var clock = q('.sp-clock');
-    try { clockAnim = clock && clock.getAnimations && clock.getAnimations()[0] || null; } catch (e) { clockAnim = null; }
+    clockAnim = q('.sp-clock')?.getAnimations?.()[0] ?? null;
     t0 = now();                                               // slow/fail/skip hesabı controller-in başlanğıcından
 
     // arxa plan: splash açıqkən fokuslanmasın/oxunmasın (fokus tələsi yoxdur: Esc/toxunuş keçir, bitəndə hamısı qaytarılır).
     // Markup-dan dərhal sonra başladığımız üçün sonradan parse olunan elementləri də MutationObserver ilə tuturuq.
     if ('inert' in H) {
-      var SKIP = { SCRIPT: 1, STYLE: 1, LINK: 1, NOSCRIPT: 1, TEMPLATE: 1, META: 1 };
-      var lock = function (el) {
+      const SKIP = { SCRIPT: 1, STYLE: 1, LINK: 1, NOSCRIPT: 1, TEMPLATE: 1, META: 1 };
+      const lock = function (el) {
         if (!el || el.nodeType !== 1 || el === root || SKIP[el.tagName] || el.inert) return;
         el.inert = true; inerted.push(el);
       };
-      for (var i = 0; i < D.body.children.length; i++) lock(D.body.children[i]);
+      for (const child of D.body.children) lock(child);
       if (W.MutationObserver) {
-        var mo = new MutationObserver(function (recs) {
-          recs.forEach(function (r) { for (var j = 0; j < r.addedNodes.length; j++) lock(r.addedNodes[j]); });
+        const mo = new MutationObserver(function (recs) {
+          for (const record of recs) for (const node of record.addedNodes) lock(node);
         });
         mo.observe(D.body, { childList: true });
-        cleaners.push(function () { mo.disconnect(); });
+        lifetime.signal.addEventListener('abort', () => mo.disconnect(), { once: true });
       }
     }
 
     // oxu-oxu: yalnız bir elan
     setSR(T.loading);
-    var slowTxt = q('.sp-note-t'); if (slowTxt) slowTxt.textContent = T.slow;
-    var f = q('.sp-fail-t'); if (f) f.textContent = T.fail;
-    var r = q('.sp-retry'); if (r) r.textContent = T.retry;
-    var c = q('.sp-cont'); if (c) c.textContent = T.cont;
+    const slowTxt = q('.sp-note-t'); if (slowTxt) slowTxt.textContent = T.slow;
+    const f = q('.sp-fail-t'); if (f) f.textContent = T.fail;
+    const r = q('.sp-retry'); if (r) r.textContent = T.retry;
+    const c = q('.sp-cont'); if (c) c.textContent = T.cont;
 
     on(root, 'pointerdown', function (e) { if (!e.target.closest || !e.target.closest('.sp-fail')) skip(); });
     on(D, 'keydown', function (e) {
-      if (state !== 'running') return;
+      if (state !== 'running' || e.isComposing || e.keyCode === 229) return;
       if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') skip();
     });
     on(root.querySelector('.sp-retry'), 'click', function () { W.location.reload(); });
@@ -255,9 +253,9 @@
     // əsas skript yüklənməyibsə → xəta (üçüncü tərəf/async skriptlər sayılmır)
     if (W.__spErr && W.__spErr.length) fail();
     on(W, 'error', function (e) {
-      var t = e.target;
-      if (t && t.tagName === 'SCRIPT' && t.src && t.src.indexOf(W.location.origin) === 0 && !t.async) fail();
-    }, true);
+      const t = e.target;
+      if (t && t.tagName === 'SCRIPT' && t.src && t.src.startsWith(W.location.origin + '/') && !t.async) fail();
+    }, { capture: true });
 
     at(CFG.slowAt, onSlow);
     at(CFG.failAt, fail);
@@ -267,7 +265,7 @@
     watchAuth();
 
     completedNormally = true;                                 // 'Yenə də davam et' bunu söndürür; yarımçıq bağlanma heç nə yazmır
-    W.UNECSplash = { state: function () { return state; }, skip: skip, mode: mode };
+    W.UNECSplash = { state: () => state, skip, mode };
   }
 
   // başlanğıc siqnalı: index.html-də splash markup-ından dərhal sonra gələn inline skript (sp:markup).

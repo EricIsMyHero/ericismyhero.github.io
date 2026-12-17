@@ -52,13 +52,13 @@ function goTo(view) {
   if (view !== 'pdfs') {
     // köhnə fənnin kartlarını (və onlara bağlı reytinq dinləyicilərini) saxlama
     const items = document.getElementById('pdf-items');
-    if (items) items.innerHTML = '';
+    if (items) items.replaceChildren();
     if (typeof unsubscribeSubjectChat === 'function') unsubscribeSubjectChat();
     if (typeof unsubscribePdfRatings  === 'function') unsubscribePdfRatings();
   }
   if (view !== 'material') {
     const md = document.getElementById('view-material');
-    if (md) md.innerHTML = '';
+    if (md) md.replaceChildren();
   }
 }
 
@@ -490,7 +490,7 @@ function materialSubjectSemesters(name,subj,majorKey) {
 function renderSubjects(courseName) {
   const t    = translations[lang];
   const grid = document.getElementById('subjects-grid');
-  grid.innerHTML = '';
+  grid.replaceChildren();
   renderMajorFilter();
 
   const majorKey   = getSelectedMajor(),year=parseInt(currentCourse||courseName||'1',10);

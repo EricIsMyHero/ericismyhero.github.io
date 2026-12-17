@@ -59,7 +59,7 @@
     quick.hidden = !fullView;
     if (fullView) {
       const counts = usage();
-      quickList.innerHTML = [...allIds].sort((a, b) => counts[b] - counts[a]).slice(0, 4).map(card).join('');
+      quickList.innerHTML = allIds.toSorted((a, b) => counts[b] - counts[a]).slice(0, 4).map(card).join('');
     }
 
     list.innerHTML = groups.map(group => {

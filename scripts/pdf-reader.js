@@ -49,8 +49,8 @@
     };
   }
 
-  // Page slots stay in the document. Only visible pages and the next/previous
-  // page have a bitmap. Use actual offsets for mixed formats and reflowed text.
+  // Keep page slots for scrolling, but only retain bitmaps for visible pages
+  // and one neighbor. Use actual offsets for mixed formats and reflowed text.
   function pageAt(count, offset, point) {
     let low = 1, high = count;
     while (low < high) {
@@ -61,11 +61,13 @@
     return low;
   }
 
-  function renderWindow(count, first, last, current) {
+  function renderWindow(count, first, last, current, direction = 1) {
     const result = [current];
     for (let n = first; n <= last; n++) if (n !== current) result.push(n);
-    if (first > 1) result.push(first - 1);
-    if (last < count) result.push(last + 1);
+    const ahead = direction > 0 ? last + 1 : first - 1;
+    const behind = direction > 0 ? first - 1 : last + 1;
+    const neighbor = ahead >= 1 && ahead <= count ? ahead : behind;
+    if (neighbor >= 1 && neighbor <= count && neighbor !== current) result.push(neighbor);
     return result;
   }
 
@@ -80,7 +82,7 @@
     dialog.innerHTML = `
       <div class="reader-head">
         <div class="reader-document">
-          ${button('close','arrow-left','readerClose')}
+          <form method="dialog"><button type="submit" data-control="close" title="${label('readerClose')}" aria-label="${label('readerClose')}">${ic('arrow-left')}</button></form>
           <h2 id="reader-title" title="${esc(material.name)}">${esc(material.name)}</h2>
         </div>
         <div class="reader-direction" role="group" aria-label="${label('readerDirection')}">
@@ -119,7 +121,7 @@
   }
 
   async function open(material) {
-    if (!window.pdfjsLib || !window.HTMLDialogElement?.prototype.showModal) {
+    if (!window.HTMLDialogElement?.prototype.showModal) {
       openFileUrl(material.url);
       return;
     }
@@ -130,12 +132,15 @@
     const input = find('input[type=number]'), seek = find('.reader-seek');
     const view = find('.reader-view'), sheet = find('.reader-sheet'), status = find('[role=status]');
     const key = 'unec-reader:' + material.favKey + ':' + (material.addedAt || '');
-    const slots = [], drawn = new Set();
+    const slots = [], drawn = new Set(), measured = new Set();
+    const lifetime = new AbortController();
+    const { signal } = lifetime;
+    const nativeScrollEnd = 'onscrollend' in view;
     let doc, count = 0, current = 1, zoom = 1, rotation = 0, textMode = false;
     let horizontal = U.LS.get('unec-reader-direction') === 'horizontal';
     let fitPage = horizontal, aspect = 1 / Math.SQRT2, width, height;
-    let drawing = 0, frame, resizeTimer, timeout, counted = false, layout, pinned;
-    let moving = false, settleTimer;
+    let drawing = 0, frame, seekFrame, resizeTimer, timeout, counted = false, layout, pinned;
+    let moving = false, scrolling = false, settleTimer, travel = 1;
     const slot = n => slots[n - 1];
     const offset = n => horizontal ? slot(n).offsetLeft : slot(n).offsetTop;
     const position = () => horizontal ? view.scrollLeft : view.scrollTop;
@@ -188,7 +193,10 @@
       const paper = slot(n).firstElementChild;
       const canvas = paper.querySelector('canvas');
       if (canvas) canvas.width = canvas.height = 0;
-      if (paper.querySelector('.reader-text')) paper.style.height = paper.offsetHeight + 'px';
+      if (paper.querySelector('.reader-text')) {
+        paper.style.height = paper.offsetHeight + 'px';
+        measured.add(n);
+      }
       paper.replaceChildren();
       drawn.delete(n);
     }
@@ -203,13 +211,17 @@
           content.textContent = lines.join('\n') || t('readerNoText');
         }) };
       }
-      anchor(n, () => { paper.style.aspectRatio = String(base.width / base.height); });
+      const ratio = base.width / base.height;
+      if (ratio !== (rotation % 180 ? 1 / aspect : aspect)) {
+        anchor(n, () => { paper.style.aspectRatio = String(ratio); });
+        measured.add(n);
+      }
       const viewport = page.getViewport({ scale: paper.clientWidth / base.width, rotation: base.rotation });
       const size = canvasSize(viewport.width, viewport.height, window.devicePixelRatio || 1);
       content.width = size.width;
       content.height = size.height;
       content.setAttribute('aria-label', pageLabel(n));
-      return page.render({ canvasContext: content.getContext('2d'), viewport,
+      return page.render({ canvasContext: content.getContext('2d', { alpha: false }), viewport,
         transform: [size.width / viewport.width, 0, 0, size.height / viewport.height, 0, 0] });
     }
 
@@ -224,10 +236,19 @@
 
     async function draw(n) {
       drawing = n;
+      const paper = slot(n).firstElementChild;
+      paper.setAttribute('aria-busy', 'true');
       let content = document.createElement(textMode ? 'div' : 'canvas');
+      function discard() {
+        if (content instanceof HTMLCanvasElement) content.width = content.height = 0;
+      }
       try {
-        if (!await doc.show(n, page => paint(page, n, content)) || !dialog.open) return;
+        if (!await doc.show(n, page => paint(page, n, content)) || !dialog.open) {
+          discard();
+          return;
+        }
       } catch {
+        discard();
         if (!dialog.open) return;
         content = document.createElement('div');
         content.className = 'reader-failure';
@@ -237,7 +258,7 @@
         retry.onclick = () => { release(n); schedule(); };
         content.append(retry);
       }
-      const paper = slot(n).firstElementChild;
+      paper.removeAttribute('aria-busy');
       anchor(n, () => {
         paper.style.height = '';
         paper.replaceChildren(content);
@@ -252,6 +273,7 @@
     }
 
     function stop() {
+      if (drawing) slot(drawing).firstElementChild.removeAttribute('aria-busy');
       doc?.cancel();
       drawing = 0;
     }
@@ -270,41 +292,53 @@
         const atEnd = !horizontal && start > 0 && start + extent >= view.scrollHeight - 1;
         const active = atEnd ? count : pageAt(count, offset, start + extent * (horizontal ? .5 : .35));
         if (current !== active) {
+          travel = Math.sign(active - current);
           current = active;
           update();
           remember();
         }
       }
-      const wanted = renderWindow(count, first, last, current);
+      const wanted = renderWindow(count, first, last, current, travel);
       for (const n of drawn) if (!wanted.includes(n)) release(n);
-      if (drawing && !wanted.includes(drawing)) stop();
-      const missing = wanted.find(n => !drawn.has(n));
-      if (!drawing && missing) draw(missing);
+      // A requested page takes priority over a speculative render, even if
+      // the latter is still in view during a smooth transition.
+      if (drawing && (!wanted.includes(drawing) || (drawing !== current && !drawn.has(current)))) stop();
+      if (drawing) return;
+      const missing = wanted.find(n => !drawn.has(n) &&
+        (n === current || (!moving && (!scrolling || (n >= first && n <= last)))));
+      if (missing) draw(missing);
     }
 
     function schedule() {
       if (!frame) frame = requestAnimationFrame(refresh);
     }
 
-    function waitForScroll() {
-      clearTimeout(settleTimer);
-      settleTimer = setTimeout(() => { moving = false; schedule(); }, 180);
+    function settled() {
+      moving = scrolling = false;
+      schedule();
     }
 
     function jump(n, smooth = false) {
       if (!count) return;
       const target = Number.isInteger(n) ? clamp(n) : current;
       const nearby = Math.abs(target - current) === 1;
+      if (target !== current) travel = Math.sign(target - current);
       current = target;
       const point = offset(current);
       moving = smooth && nearby && !moving && Math.abs(position() - point) < 2 * (horizontal ? view.clientWidth : view.clientHeight)
         && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (moving) waitForScroll();
       if (horizontal) slot(current).scrollTop = 0;
       pinned = Math.min(point, horizontal ? view.scrollWidth - view.clientWidth : view.scrollHeight - view.clientHeight);
       view.scrollTo({ [horizontal ? 'left' : 'top']: point, behavior: moving ? 'smooth' : 'instant' });
       update();
       remember();
+      // Fetch the target immediately. Batch measurements of the rest of the
+      // viewport in the next frame, after the navigation controls update.
+      if (drawing !== current && !drawn.has(current)) {
+        if (drawing) stop();
+        if (!nearby) for (const page of drawn) release(page);
+        draw(current);
+      }
       schedule();
     }
 
@@ -335,10 +369,10 @@
       sheet.style.setProperty('--page-ratio', String(ratio));
       sheet.style.setProperty('--font-size', zoom + 'rem');
       sheet.style.setProperty('--gutter', gutter + 'px');
-      for (const page of slots) {
-        page.firstElementChild.removeAttribute('style');
-        page.scrollTop = 0;
-      }
+      // Uniform pages use inherited CSS dimensions. Only mixed-format or
+      // previously measured text pages have a per-page size to reset.
+      for (const n of measured) slot(n).firstElementChild.removeAttribute('style');
+      measured.clear();
       const left = (horizontal ? row.offsetLeft : 0) + Math.max(0, center * row.offsetWidth - view.clientWidth / 2);
       view.scrollTo({ left, top: horizontal ? 0 : row.offsetTop + fraction * row.scrollHeight, behavior: 'instant' });
       if (horizontal) row.scrollTop = fraction * row.scrollHeight;
@@ -362,15 +396,22 @@
     controls.fit.onclick = () => arrange({ scale: 1, fit: false });
     controls.size.onclick = () => arrange({ scale: 1, fit: !fitPage });
     controls.rotate.onclick = () => arrange({ turn: (rotation + 90) % 360 });
-    controls.text.onclick = () => arrange({ text: !textMode, scale: 1 });
-    controls.close.onclick = () => dialog.close();
+    controls.text.onclick = () => {
+      if (!textMode && !layout) _loadPdfLayout().then(module => { layout = module; });
+      arrange({ text: !textMode, scale: 1 });
+    };
     input.onfocus = () => input.select();
     input.onchange = () => {
       jump(input.valueAsNumber);
       input.value = current;
     };
-    seek.oninput = () => jump(seek.valueAsNumber);
+    seek.oninput = () => {
+      const target = seek.valueAsNumber;
+      cancelAnimationFrame(seekFrame);
+      seekFrame = requestAnimationFrame(() => jump(target));
+    };
     dialog.onkeydown = event => {
+      if (event.isComposing || event.keyCode === 229) return;
       if (event.target === input) {
         if (event.key === 'Enter') view.focus();
         return;
@@ -389,7 +430,6 @@
       event.preventDefault();
     };
     view.addEventListener('scroll', () => {
-      if (moving) waitForScroll();
       schedule();
     }, { passive: true });
     let wheelTime = -Infinity;
@@ -402,7 +442,7 @@
         jump(current + step, true);
       }
       wheelTime = event.timeStamp;
-    }, { passive: false });
+    }, { passive: false, signal });
     function resize() {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
@@ -415,9 +455,8 @@
       clearTimeout(resizeTimer);
       clearTimeout(settleTimer);
       cancelAnimationFrame(frame);
-      window.removeEventListener('resize', resize);
-      window.removeEventListener('hashchange', leave);
-      window.removeEventListener('pagehide', leave);
+      cancelAnimationFrame(seekFrame);
+      lifetime.abort();
       doc?.close().catch(() => {});
       for (const n of drawn) release(n);
       dialog.remove();
@@ -425,13 +464,13 @@
     document.body.append(dialog);
     update();
     dialog.showModal();
-    window.addEventListener('resize', resize);
-    window.addEventListener('hashchange', leave);
-    window.addEventListener('pagehide', leave);
-    _loadPdfLayout().then(module => { layout = module; });
+    window.addEventListener('resize', resize, { signal });
+    window.addEventListener('hashchange', leave, { signal });
+    window.addEventListener('pagehide', leave, { signal });
     try {
-      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-      doc = session(pdfjsLib.getDocument({ url:material.url, isEvalSupported:false, disableAutoFetch:true,
+      const library = await _loadPdfLibrary();
+      if (!dialog.open) return;
+      doc = session(library.getDocument({ url:material.url, isEvalSupported:false, disableAutoFetch:true,
         disableStream:true, rangeChunkSize:131072 }));
       timeout = setTimeout(() => { doc.close().catch(() => {}); status.textContent = t('readerError'); }, 45000);
       const pdf = await doc.ready;
@@ -461,6 +500,7 @@
       sheet.append(pages);
       arrange();
     } catch {
+      doc?.close().catch(() => {});
       if (dialog.open) status.textContent = t('readerError');
     } finally { clearTimeout(timeout); }
   }
