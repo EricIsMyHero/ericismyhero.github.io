@@ -406,11 +406,23 @@
       <div id="main-home" class="main-tab" data-route="home">
         <div class="container screen study-home">
           <section class="welcome" aria-labelledby="hero-title">
-            <picture>
-              <source media="(max-width: 740px)" srcset="images/baku-dusk-small.webp">
-              <img src="images/baku-dusk.webp" alt="" fetchpriority="high" width="1620" height="540">
-            </picture>
+            <div class="panorama" aria-hidden="true">
+              <picture>
+                <source media="(max-width: 740px)" srcset="images/baku-dusk-small.webp">
+                <img src="images/baku-dusk.webp" alt="" fetchpriority="high" width="1620" height="540">
+              </picture>
+            </div>
             <h1 id="hero-title" onclick="easterEggClick()">Xoş gəldin!</h1>
+            <div class="panorama-controls">
+              <button id="nextPanorama" type="button">
+                <svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg>
+                <span id="panoramaName">Bakı</span>
+                <svg class="ic" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+              </button>
+              <button id="togglePanorama" type="button" aria-label="Panoramanı dayandır">
+                <svg class="ic" aria-hidden="true"><use href="#i-pause"/></svg>
+              </button>
+            </div>
             <button id="homeWhy" type="button" aria-haspopup="dialog" aria-controls="sheet-why">
               <span data-i18n="homeWhy">Niyə UNEC Students Hub?</span>
               <svg class="ic" aria-hidden="true"><use href="#i-forward"/></svg>
