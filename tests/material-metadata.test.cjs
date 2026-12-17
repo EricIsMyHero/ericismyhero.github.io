@@ -101,3 +101,22 @@ test('summary goes straight to the cards, and the favorite follows Download for 
     if (file === 'mrie1.pdf') assert.match(html, /00528 · 00966/);
   }
 });
+
+test('semester lookups reuse each plan and prefer exact names over shared codes per major', () => {
+  const c = load();
+  vm.runInContext(`
+    CURRICULUM_DATA.testOne = {semester1:[{name:'Dil A1',code:'same'}],semester2:[{name:'Dil A2',code:'same'}]};
+    CURRICULUM_DATA.testTwo = {semester4:[{name:'Digər dil',codes:['same']}]};
+    CURRICULUM_CODES.testTwo = {majorElectives:[{semester:5, subjects:[{name:'Başqa dil',codes:['second']}]}]};
+  `, c);
+  const subject = {code:'same',pdfs:[{code:'second'}]};
+  const terms = major => Array.from(c.materialSubjectSemesters('Dil A1', subject, major));
+  assert.deepEqual(terms('testOne'), [1]);
+  assert.deepEqual(terms('testTwo'), [4,5]);
+  assert.deepEqual(terms('all'), [1,4,5]);
+  const canon = c.canonSubjectName;
+  const names = [];
+  c.canonSubjectName = name => { names.push(name); return canon(name); };
+  assert.deepEqual(terms('all'), [1,4,5]);
+  assert(names.every(name => name === 'Dil A1'), 'cached plans should not be normalized again');
+});

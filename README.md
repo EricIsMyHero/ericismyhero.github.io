@@ -440,7 +440,7 @@ For browser quiz imports, PDF.js extracts text fragments and drawing operators. 
 
 The site serves `scripts/pdf-layout.wasm` directly and includes it in the versioned offline shell. PDF.js and uncached catalogue PDFs still require network access. Quiz extraction continues in JavaScript while the module loads, if it fails or if a page exceeds 16,384 nonempty fragments. No Rust installation is required to serve the site.
 
-The written-exam API uses the same binary from `ai-vercel/lib/pdf-layout.wasm` with a separate single-column layout rule. The Vercel function keeps the text, references, scoring and time limits on the server. It falls back to JavaScript if WASM is unavailable.
+The written-exam API builds `ai-vercel/lib/pdf-layout.wasm` with the Rust `server` feature. It orders single-column pages and identifies question headings from font sizes, style IDs, numbers, pages and flags. Rust ranks styles by distinct numbers and pages and checks for nearby answer markers. The Vercel function retains the PDF text, reference answers, scoring and time limits. It uses JavaScript for heading detection when the module fails or a document exceeds 32,768 visible lines. The browser build omits this server code.
 
 #### Search and visual effects
 
@@ -450,10 +450,11 @@ Semester Defense uses a shared buffer for up to 460 visual particles. Rust advan
 
 #### Building and checking WASM
 
-Install rustup and run the following from the repository root. The workspace in `tools/wasm` pins its compiler and WASM target. Include the generated browser modules, server copy and offline manifest in the change. CI compares rebuilt binaries with `tools/wasm/build.sh --check`.
+Install rustup and run the following from the repository root. The workspace in `tools/wasm` pins its compiler and WASM target. Include the generated browser modules, server binary and offline manifest in the change. CI compares rebuilt binaries with `tools/wasm/build.sh --check`.
 
 ```sh
 tools/wasm/build.sh
+(cd tools/wasm && cargo test --workspace --all-features --locked)
 node tools/build-site.mjs
 node --test tests/pdf-layout.test.cjs tests/pdf-radio.test.cjs tests/test-bank.test.cjs tests/written-layout.test.mjs tests/search-wasm.test.cjs tests/particles.test.cjs
 ```
@@ -472,7 +473,7 @@ The benchmark alternates modes in fresh pages with a mobile viewport. `--cpu 4` 
 
 ### Unified material catalogue
 
-Materials open at `#/materials` as one alphabetical subject list. Each subject (`#/subject/<name>`) includes all its PDFs, deduplicated by file, regardless of the historical storage course. `#/materials/all` provides the newest-first material list; extras and favourites are global. A PDF shared by several subjects appears once in the global list while remaining available under every relevant subject. Major matching considers all semesters in that major's plan. Material cards, details and public landing pages do not assign one course/semester to a PDF.
+Materials open at `#/materials` as one alphabetical subject list. Each subject (`#/subject/<name>`) includes all its PDFs, deduplicated by file, regardless of the historical storage course. `#/materials/all` provides the newest-first material list; extras and favourites are global. A PDF shared by several subjects appears once in the global list while remaining available under every relevant subject. The subject list indexes each major's curriculum once. It looks up semesters by canonical subject name first and falls back to course codes within each major. Material cards, details and public landing pages do not assign one course/semester to a PDF.
 
 Course containers in `pdfs.js` remain historical compatibility metadata for existing ratings, chats and old links. They do not determine browsing or curricular placement. Existing `#/courses`, `#/m/<course>/<subject>/<file>` and `#/x/<course>/<file>` links remain supported; old rating document IDs and favourite keys are unchanged. New material links omit the course. The student's year and the major-specific semester schedule remain in their profile/curriculum.
 

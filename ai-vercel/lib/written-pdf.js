@@ -1,44 +1,111 @@
 // Server-owned PDF extraction. Browser-supplied questions/references are never trusted.
 import { readFileSync } from 'node:fs';
 import crypto from 'node:crypto';
+import { setImmediate as yieldToEventLoop } from 'node:timers/promises';
 export const REFERENCE_MAX = 6500;
 const normalize = s => String(s || '').normalize('NFC').replace(/\u00ad/g, '').replace(/\s+/g, ' ').trim();
 const numbered = s => /^\s*\*?(?:Sual\s*)?(\d{1,3})[.)]\s*(.+)$/iu.exec(s);
 const directive = /(?:izah edin|əsaslandırın|açıqlayın|fərqləndirin|sadalayın|hesablayın|nədir|hansıdır|\?|\(\d+\s*bal\))/iu;
-export function writtenQuestions(lines) {
-  const visible = lines.filter(l => l.text && !l.toc && !/^(?:\d+(?:\s*\/\s*\d+)?|Mövzu\s*\d+\s*\/\s*Sual\s*\d+.*)$/iu.test(l.text));
-  const sizes = visible.filter(l => l.text.length > 60).map(l => l.size).sort((a,b)=>a-b);
-  const bodySize = sizes[Math.floor(sizes.length/2)] || 11;
+const answer = /^(?:cavab|answer)\s*:/iu;
+const leader = /(?:\.\s*){4,}/;
+
+function wasmHeadings(lines, matches, wasm) {
+  const ptr = wasm.prepare_headings(lines.length);
+  if (!ptr) return null;
+  // Mirrors Line in headings.rs. Keep PDF text and font names in JS.
+  const input = new Float64Array(wasm.memory.buffer, ptr, lines.length * 5);
   const styles = new Map();
-  for (const line of visible) if (numbered(line.text)) {
-    const key = line.font + ':' + line.size;
-    if (!styles.has(key)) styles.set(key, { nums: new Set(), pages: new Set(), size: line.size });
-    const group = styles.get(key);group.nums.add(Number(numbered(line.text)[1]));group.pages.add(line.page);
+  let offset = 0, lastNumber = -Infinity;
+  for (let i = 0; i < lines.length; i++) {
+    const {size, font, text, page} = lines[i], match = matches[i];
+    if (!Number.isFinite(size) || !Number.isInteger(page) || page < 1 || page > 250) return null;
+    let style = 0, flags = text.length > 60 ? 1 : 0;
+    if (match) {
+      lastNumber = i;
+      const key = font + ':' + size;
+      if (!styles.has(key)) styles.set(key, styles.size + 1);
+      style = styles.get(key);
+      if (leader.test(text)) flags |= 2;
+      else if (directive.test(match[2])) flags |= 4;
+    } else if (i - lastNumber <= 4 && answer.test(text)) flags |= 8;
+    input[offset++] = size;
+    input[offset++] = style;
+    input[offset++] = match ? Number(match[1]) : 0;
+    input[offset++] = page;
+    input[offset++] = flags;
   }
-  const ranked = [...styles].filter(([,g])=>g.nums.size>=3).sort((a,b)=>(b[1].nums.size*2+b[1].pages.size*2+b[1].size)-(a[1].nums.size*2+a[1].pages.size*2+a[1].size));
-  const primary = ranked[0]?.[0];
+  const result = wasm.select_headings();
+  if (!result) return null;
+  const mask = new Uint8Array(wasm.memory.buffer, result, lines.length);
   const starts = [];
-  for (let i=0;i<visible.length;i++) {
-    const line=visible[i], match=numbered(line.text);if(!match || /(?:\.\s*){4,}/.test(line.text))continue;
-    let answerSoon=false;
-    for(const next of visible.slice(i+1,i+5)){if(numbered(next.text))break;if(/^(?:cavab|answer)\s*:/iu.test(next.text)){answerSoon=true;break;}}
-    if (line.font+':'+line.size===primary || line.size>=Math.max(12,bodySize*1.25) || answerSoon || directive.test(match[2])) starts.push(i);
+  for (let i = 0; i < mask.length; i++) if (mask[i]) starts.push(i);
+  return starts;
+}
+
+function jsHeadings(lines, matches) {
+  const sizes = lines.filter(l => l.text.length > 60).map(l => l.size).sort((a,b) => a-b);
+  const bodySize = sizes[Math.floor(sizes.length / 2)] || 11;
+  const styles = new Map();
+  for (let i = 0; i < lines.length; i++) {
+    if (!matches[i]) continue;
+    const line = lines[i], key = line.font + ':' + line.size;
+    if (!styles.has(key)) styles.set(key, {nums: new Set(), pages: new Set(), size: line.size});
+    const group = styles.get(key);
+    group.nums.add(Number(matches[i][1]));
+    group.pages.add(line.page);
   }
+  let primary, best = -Infinity;
+  for (const [key, group] of styles) {
+    const score = 2 * (group.nums.size + group.pages.size) + group.size;
+    if (group.nums.size >= 3 && score > best) {
+      primary = key;
+      best = score;
+    }
+  }
+  const starts = [];
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i], match = matches[i];
+    if (!match || leader.test(line.text)) continue;
+    let answerSoon = false;
+    for (let j = i + 1; j < Math.min(i + 5, lines.length) && !matches[j]; j++) {
+      if (answer.test(lines[j].text)) { answerSoon = true; break; }
+    }
+    if (line.font + ':' + line.size === primary || line.size >= Math.max(12, bodySize * 1.25) ||
+        answerSoon || directive.test(match[2])) starts.push(i);
+  }
+  return starts;
+}
+
+// Stop at the acceptance threshold instead of allocating every letter of a long answer.
+function enoughLetters(text) {
+  const letter = /\p{L}/gu;
+  for (let i = 0; i < 80; i++) if (!letter.test(text)) return false;
+  return true;
+}
+
+export function writtenQuestions(lines, wasm = writtenLayout()) {
+  const visible = lines.filter(l => l.text && !l.toc && !/^(?:\d+(?:\s*\/\s*\d+)?|Mövzu\s*\d+\s*\/\s*Sual\s*\d+.*)$/iu.test(l.text));
+  const matches = visible.map(line => numbered(line.text));
+  let starts;
+  if (wasm) {
+    try { starts = wasmHeadings(visible, matches, wasm); } catch { /* Fall back on a WASM trap. */ }
+  }
+  starts ??= jsHeadings(visible, matches);
   const questions=[], seen=new Set();let skipped=0;
   for(let n=0;n<starts.length;n++) {
-    const start=starts[n], end=starts[n+1]??visible.length, first=visible[start], match=numbered(first.text);
+    const start=starts[n], end=starts[n+1]??visible.length, first=visible[start], match=matches[start];
     let title=match[2], cursor=start+1;
-    while(cursor<end && visible[cursor].size>=first.size*.95 && visible[cursor].font===first.font && !/^(?:cavab|answer)\s*:/iu.test(visible[cursor].text) && title.length<500)title+=' '+visible[cursor++].text;
-    const reference=normalize(visible.slice(cursor,end).map(l=>l.text).join('\n').replace(/^(?:cavab|answer)\s*:/iu,''));
+    while(cursor<end && visible[cursor].size>=first.size*.95 && visible[cursor].font===first.font && !answer.test(visible[cursor].text) && title.length<500)title+=' '+visible[cursor++].text;
+    const reference=normalize(visible.slice(cursor,end).map(l=>l.text).join('\n').replace(answer,''));
     title=normalize(title);
-    if(title.length<5 || title.length>600 || reference.length<140 || reference.length>REFERENCE_MAX || (reference.match(/\p{L}/gu)||[]).length<80 || /(?:qrafiki|şəkli|sxemi)\s*(?:çəkin|qurun)/iu.test(title)){skipped++;continue;}
+    if(title.length<5 || title.length>600 || reference.length<140 || reference.length>REFERENCE_MAX || !enoughLetters(reference) || /(?:qrafiki|şəkli|sxemi)\s*(?:çəkin|qurun)/iu.test(title)){skipped++;continue;}
     const key=title.toLocaleLowerCase('az');if(seen.has(key))continue;seen.add(key);
     questions.push({id:crypto.createHash('sha256').update(title+'\n'+reference).digest('hex').slice(0,24),number:Number(match[1]),title,reference,page:first.page});
   }
   return {questions,detected:starts.length,skipped};
 }
 
-// Only numeric geometry enters WASM. Read the local bundle once per Node
+// Only numeric line metadata and geometry enter WASM. Read the local bundle once per Node
 // process and finish each page synchronously before reusing its buffers.
 let layoutModule;
 function writtenLayout() {
@@ -127,14 +194,14 @@ export async function parseWrittenPdf(bytes, {includeText=false}={}) {
       const items=content.items.filter(i=>i.str?.trim()&&i.transform[5]>40&&i.transform[5]<viewport.height-18);
       const pageLines = writtenPageLines(items,n);
       const toc=pageLines.some(l=>/^(?:mündəricat|sual xəritəsi|contents|table of contents)/iu.test(l.text)) || pageLines.filter(l=>/(?:\.\s*){6,}/.test(l.text)).length>=3;
-      lines.push(...pageLines.map(l=>({...l,toc})));
+      for (const line of pageLines) { line.toc = toc; lines.push(line); }
       if(includeText){
         const operators=await page.getOperatorList();
         const images=operators.fnArray.some(op=>[ops.paintImageXObject,ops.paintInlineImageXObject,ops.paintImageMaskXObject,ops.paintImageXObjectRepeat,ops.paintInlineImageXObjectGroup].includes(op));
         textPages.push(images?'[UNEC_PDF_IMAGE]':pageLines.map(l=>l.text).join('\n'));
       }
       page.cleanup();
-      if(n%5===0)await new Promise(r=>setTimeout(r,0));
+      if (n % 5 === 0) await yieldToEventLoop();
     }
     return {...writtenQuestions(lines),...(includeText?{text:textPages.join('\n\f\n')}:{}),pages:pdf.numPages,sha:crypto.createHash('sha256').update(bytes).digest('hex')};
   } finally {await pdf.loadingTask.destroy();}

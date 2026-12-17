@@ -315,34 +315,42 @@ function canonSubjectName(raw) {
   return _aliasNorm[n] || n;
 }
 
-const _majorIndexCache = {};
+const _majorIndexCache = Object.create(null);
 
 // İxtisasın kurs üzrə şifr və fənn adı indeksi: { codes: {1..4: Set}, names: {1..4: Set} }
 function getMajorIndex(majorKey) {
   if (_majorIndexCache[majorKey]) return _majorIndexCache[majorKey];
   const mk  = () => ({ 1: new Set(), 2: new Set(), 3: new Set(), 4: new Set() });
-  const idx = { codes: mk(), names: mk() };
-  const courseOf = sem => Math.min(4, Math.max(1, Math.ceil(sem / 2)));
-  const addCode  = (sem, c) => { if (c) idx.codes[courseOf(sem)].add(String(c).trim()); };
-  const addName  = (sem, n) => { if (n) idx.names[courseOf(sem)].add(canonSubjectName(n)); };
-
-  const major = (typeof CURRICULUM_DATA !== 'undefined') ? CURRICULUM_DATA[majorKey] : null;
-  if (major) {
-    for (let sem = 1; sem <= 8; sem++) {
-      (major['semester' + sem] || []).forEach(e => {
-        addName(sem, e.name);
-        addCode(sem, e.code);
-        (e.codes || []).forEach(c => addCode(sem, c));
-      });
+  const idx = { codes: mk(), names: mk(), semestersByName: new Map(), semestersByCode: new Map() };
+  const record = (map, key, sem) => {
+    if (!map.has(key)) map.set(key, new Set());
+    if (sem >= 1 && sem <= 8) map.get(key).add(sem);
+  };
+  function addRow(row, sem, fromPlan) {
+    const course = Math.min(4, Math.max(1, Math.ceil(sem / 2)));
+    const name = canonSubjectName(row.name);
+    record(idx.semestersByName, name, sem);
+    if (row.name) idx.names[course].add(name);
+    for (const code of [row.code, ...(row.codes || [])]) {
+      if (!code) continue;
+      record(idx.semestersByCode, String(code), sem);
+      // Only the study plan uses alternate codes for the course filter.
+      if (fromPlan || code === row.code) idx.codes[course].add(String(code).trim());
     }
   }
-  const src = (typeof CURRICULUM_CODES !== 'undefined') ? CURRICULUM_CODES[majorKey] : null;
-  if (src) {
-    ['general', 'major', 'practice'].forEach(k => (src[k] || []).forEach(x => {
-      addName(x.semester, x.name); addCode(x.semester, x.code);
-    }));
-    ['generalElectives', 'majorElectives'].forEach(k => (src[k] || []).forEach(g =>
-      (g.subjects || []).forEach(x => { addName(g.semester, x.name); addCode(g.semester, x.code); })));
+
+  const major = typeof CURRICULUM_DATA !== 'undefined' ? CURRICULUM_DATA[majorKey] : null;
+  for (let sem = 1; sem <= 8; sem++) {
+    for (const row of major?.['semester' + sem] || []) addRow(row, sem, true);
+  }
+  const src = typeof CURRICULUM_CODES !== 'undefined' ? CURRICULUM_CODES[majorKey] : null;
+  for (const key of ['general', 'major', 'practice']) {
+    for (const row of src?.[key] || []) addRow(row, row.semester, false);
+  }
+  for (const key of ['generalElectives', 'majorElectives']) {
+    for (const block of src?.[key] || []) {
+      for (const row of block.subjects || []) addRow(row, block.semester, false);
+    }
   }
   return (_majorIndexCache[majorKey] = idx);
 }
@@ -372,17 +380,24 @@ function isValidMajorKey(key) {
     (typeof CURRICULUM_DATA !== 'undefined' && !!CURRICULUM_DATA[key]);
 }
 
-function subjectMatchesMajor(subjectName, subj, majorKey, courseNo) {
+// Prepare the comparison once when checking a subject against every major.
+function subjectMajorFilter(subjectName, subj) {
   const tudifak = isTudifakSubject(subjectName, subj);
-  if (majorKey === TUDIFAK_KEY) return tudifak;   // Tudifak çipi: yalnız Tudifak fənləri
-  if (!majorKey || majorKey === 'all') return true;
-  if (tudifak) return false;
-  if (Array.isArray(subj.majors) && subj.majors.includes(majorKey)) return true;
-  const idx     = getMajorIndex(majorKey);
-  const courses = courseNo ? [courseNo] : [1, 2, 3, 4];
-  const codes   = [getSubjectCode(subj), ...(subj.codes || []), ...(subj.pdfs || []).map(pdf => pdf.code)].filter(Boolean).map(String);
-  const name    = canonSubjectName(subjectName);
-  return courses.some(c => codes.some(code => idx.codes[c].has(code)) || idx.names[c].has(name));
+  const codes = [getSubjectCode(subj), ...(subj.codes || []), ...(subj.pdfs || []).map(pdf => pdf.code)].filter(Boolean).map(String);
+  const name = canonSubjectName(subjectName);
+  return (majorKey, courseNo) => {
+    if (majorKey === TUDIFAK_KEY) return tudifak;
+    if (!majorKey || majorKey === 'all') return true;
+    if (tudifak) return false;
+    if (Array.isArray(subj.majors) && subj.majors.includes(majorKey)) return true;
+    const idx = getMajorIndex(majorKey);
+    const courses = courseNo ? [courseNo] : [1, 2, 3, 4];
+    return courses.some(c => idx.names[c].has(name) || codes.some(code => idx.codes[c].has(code)));
+  };
+}
+
+function subjectMatchesMajor(subjectName, subj, majorKey, courseNo) {
+  return subjectMajorFilter(subjectName, subj)(majorKey, courseNo);
 }
 
 function codeBadgeHTML(code) {
@@ -455,17 +470,16 @@ function materialSubjectSemesters(name,subj,majorKey) {
   const keys=majorKey==='all'?(typeof CURRICULUM_DATA==='undefined'?[]:Object.keys(CURRICULUM_DATA)):[majorKey];
   const result=new Set(),normalized=canonSubjectName(name);
   const codes=new Set([getSubjectCode(subj),...(subj.codes||[]),...(subj.pdfs||[]).map(p=>p.code)].filter(Boolean).map(String));
-  for(const key of keys){
-    const rows=[],plan=typeof CURRICULUM_DATA==='undefined'?null:CURRICULUM_DATA[key];
-    for(let sem=1;sem<=8;sem++)for(const row of plan?.['semester'+sem]||[])rows.push({...row,semester:sem});
-    const index=typeof CURRICULUM_CODES==='undefined'?null:CURRICULUM_CODES[key];
-    if(index){
-      for(const group of ['general','major','practice'])rows.push(...(index[group]||[]));
-      for(const group of ['generalElectives','majorElectives'])for(const block of index[group]||[])for(const row of block.subjects||[])rows.push({...row,semester:block.semester});
+  for (const key of keys) {
+    const {semestersByName, semestersByCode} = getMajorIndex(key);
+    const exact = semestersByName.get(normalized);
+    if (exact) {
+      for (const sem of exact) result.add(sem);
+    } else {
+      for (const code of codes) {
+        for (const sem of semestersByCode.get(code) || []) result.add(sem);
+      }
     }
-    const exact=rows.filter(row=>canonSubjectName(row.name)===normalized);
-    const matches=exact.length?exact:rows.filter(row=>[row.code,...(row.codes||[])].some(code=>codes.has(String(code||''))));
-    for(const row of matches)if(row.semester>=1&&row.semester<=8)result.add(row.semester);
   }
   if(!result.size&&(majorKey==='all'||majorKey===TUDIFAK_KEY)&&typeof MATERIAL_IDENTITIES!=='undefined'){
     for(const pdf of subj.pdfs||[])for(const old of MATERIAL_IDENTITIES['pdf/'+pdf.file]||[]){const year=parseInt(old.course,10);if(year&&old.semester)result.add((year-1)*2+old.semester);}
@@ -489,16 +503,27 @@ function renderSubjects(courseName) {
   }).join('')+'</div>';
 
   if(yearFocused)years.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+  const semesters = new Map(), counts = new Map();
+  const majorKeys = typeof CURRICULUM_DATA === 'undefined' ? [] : Object.keys(CURRICULUM_DATA);
   const allEntries = Object.entries(UNEC.getSubjectCatalog())
-    .filter(([name, subj]) => UNEC.entriesForSubject(currentCourse,name).length>0)
+    .filter(([name, subj]) => {
+      const count = majorKey === 'all' ? subj.entries.length : UNEC.entriesForSubject(currentCourse, name).length;
+      counts.set(name, count);
+      return count > 0;
+    })
     .filter(([name, subj]) => {
       if(majorKey!=='all')return subjectMatchesMajor(name,subj,majorKey,year);
       if(typeof MATERIAL_IDENTITIES==='undefined')return true;
-      const majors=typeof CURRICULUM_DATA==='undefined'?[]:Object.keys(CURRICULUM_DATA).filter(key=>subjectMatchesMajor(name,subj,key,null));
-      if(majors.length)return majors.some(key=>subjectMatchesMajor(name,subj,key,year));
+      const matches = subjectMajorFilter(name, subj);
+      if (majorKeys.some(key => matches(key, year))) return true;
+      if (majorKeys.some(key => matches(key, null))) return false;
       return subj.pdfs.some(p=>!(MATERIAL_IDENTITIES['pdf/'+p.file]||[]).length||(MATERIAL_IDENTITIES['pdf/'+p.file]||[]).some(old=>parseInt(old.course,10)===year));
     })
-    .filter(([name,subj])=>{const sems=materialSubjectSemesters(name,subj,majorKey);return !sems.length||sems.some(sem=>Math.ceil(sem/2)===year);})
+    .filter(([name, subj]) => {
+      const sems = materialSubjectSemesters(name, subj, majorKey);
+      semesters.set(name, sems);
+      return !sems.length || sems.some(sem => Math.ceil(sem / 2) === year);
+    })
     .sort(([a], [b]) => a.localeCompare(b, 'az'));
 
   if (allEntries.length === 0) {
@@ -527,7 +552,7 @@ function renderSubjects(courseName) {
           <div class="pdf-count">
             ${subjCodes.map(codeBadgeHTML).join('')}
             ${[...new Set(subj.pdfs.map(p=>p.type||subj.type))].map(getTypeBadgeHTML).join('')}
-            <span class="pdf-badge">PDF ${UNEC.entriesForSubject(currentCourse,subjectName).length}</span>
+            <span class="pdf-badge">PDF ${counts.get(subjectName)}</span>
           </div>
         </div>
         ${IC_SVG('chevron-right')}
@@ -537,7 +562,6 @@ function renderSubjects(courseName) {
     });
   }
 
-  const semesters=new Map(allEntries.map(([name,subj])=>[name,materialSubjectSemesters(name,subj,majorKey)]));
   renderGroup(allEntries.filter(([name])=>semesters.get(name).includes(year*2-1)),t.semesterFall);
   renderGroup(allEntries.filter(([name])=>semesters.get(name).includes(year*2)),t.semesterSpring);
   renderGroup(allEntries.filter(([name])=>!semesters.get(name).length),lang==='en'?'Semester not specified':'Semestr məlumatı yoxdur');

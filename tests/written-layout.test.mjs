@@ -35,3 +35,58 @@ test('a failed module never drops written questions or changes tie order', () =>
     assert.deepEqual(written.writtenPageLines([],7,mod),[]);
   }
 });
+
+function serverHeadings() {
+  const bytes = fs.readFileSync('ai-vercel/lib/pdf-layout.wasm');
+  const wasm = new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports;
+  assert.equal(typeof wasm.select_headings, 'function');
+  assert.equal(wasm.prepare_headings(0), 0);
+  assert.equal(wasm.prepare_headings(32769), 0);
+  return wasm;
+}
+
+const row = (text, size = 11, font = 'body', page = 1) => ({text, size, font, page});
+const body = 'İqtisadi göstəricilər müxtəlif dövrlərdə müqayisə olunur. '.repeat(4);
+
+test('server WASM selects headings by distinct numbers and pages and preserves the first style on ties', () => {
+  const wasm = serverHeadings();
+  let calls = 0;
+  const tracking = {...wasm, select_headings() { calls++; return wasm.select_headings(); }};
+  const lines = [{...row('8. Mündəricat?', 20), toc:true}];
+  for (let n = 1; n <= 3; n++) {
+    lines.push(row(n + '. Birinci mövzu ' + n, 11, 'a', n), row(body),
+      row(n + ') İkinci mövzu ' + n, 11, 'b', n), row(body));
+  }
+  lines.push(row('1. Təkrar nömrə', 11, 'b', 1), row(body));
+  const expected = written.writtenQuestions(lines, null);
+  assert.deepEqual(expected.questions.map(q => q.title), ['Birinci mövzu 1','Birinci mövzu 2','Birinci mövzu 3']);
+  assert.deepEqual(written.writtenQuestions(lines, tracking), expected);
+  assert.equal(calls, 1);
+  lines.push(row('1. Başqa səhifə', 11, 'b', 4), row(body));
+  const changed = written.writtenQuestions(lines, wasm);
+  assert.equal(changed.questions[0].title, 'İkinci mövzu 1');
+  assert.deepEqual(changed, written.writtenQuestions(lines, null));
+});
+
+test('answer window, directives, body median, contents leaders and module failures preserve question IDs', () => {
+  const wasm = serverHeadings();
+  const lines = [
+    row('1. Alt başlıq', 11, 'a'), row('2. Giriş', 11, 'a'), row('3 / 4'),
+    row('giriş'), row('misal'), row('fəsil'), row('Answer: ' + body),
+    row('3. Vergi nədir?', 10, 'b'), row(body),
+    row('4. Siyahı . . . . 12', 20, 'c'), row('5. Hesabat', 13.7, 'c'), row(body),
+    row('6. İqtisadi tarix', 13.8, 'c'), row(body),
+  ];
+  const expected = written.writtenQuestions(lines, null);
+  assert.deepEqual(expected.questions.map(q => q.number), [2, 3, 6]);
+  for (const mod of [wasm, undefined, {prepare_headings:()=>0},
+    {...wasm, select_headings(){throw new WebAssembly.RuntimeError();}}]) {
+    assert.deepEqual(written.writtenQuestions(lines, mod), expected);
+  }
+});
+
+test('the reference threshold counts Unicode letters, including supplementary characters', () => {
+  const parse = n => written.writtenQuestions([row('1. Vergi nədir?', 16), row('𐐀'.repeat(n) + ' 1234 '.repeat(12))]);
+  assert.equal(parse(79).skipped, 1);
+  assert.equal(parse(80).questions.length, 1);
+});

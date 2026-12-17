@@ -2,7 +2,11 @@
 set -eu
 cd "$(dirname "$0")"
 # Page and search buffers live on the heap.
-RUSTFLAGS="-C link-arg=-zstack-size=65536" cargo build --workspace --locked --release --target wasm32-unknown-unknown --target-dir target
+export RUSTFLAGS="-C link-arg=-zstack-size=65536"
+build() {
+  cargo build --locked --release --target wasm32-unknown-unknown --target-dir target "$@"
+}
+build --workspace
 mode=${1:-}
 publish() {
   artifact=target/wasm32-unknown-unknown/release/$1.wasm
@@ -13,6 +17,9 @@ publish() {
   fi
 }
 publish pdf_layout ../../scripts/pdf-layout.wasm
-publish pdf_layout ../../ai-vercel/lib/pdf-layout.wasm
 publish search ../../scripts/search.wasm
 publish particles ../../scripts/particles.wasm
+
+# Keep server-only written exam detection out of the browser download.
+build -p pdf-layout --features server
+publish pdf_layout ../../ai-vercel/lib/pdf-layout.wasm

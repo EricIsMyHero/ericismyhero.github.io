@@ -129,3 +129,6 @@ fn arrange(column_gap: f64, y_ratio: f64, word_ratio: f64, written: bool) -> *co
         order.as_ptr()
     })
 }
+
+#[cfg(feature = "server")]
+mod headings;
