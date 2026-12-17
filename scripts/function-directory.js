@@ -53,14 +53,18 @@
     return Object.fromEntries(allIds.map(id => [id, Number.isSafeInteger(counts[id]) && counts[id] > 0 ? counts[id] : 0]));
   }
 
+  function quickCards(preferred = defaults) {
+    const counts = usage();
+    const order = [...new Set([...preferred, ...allIds])];
+    return order.toSorted((a, b) => counts[b] - counts[a]).slice(0, 4).map(card).join('');
+  }
+  U.quickCards = quickCards;
+
   function render() {
     const terms = normAz(search.value).split(' ').filter(Boolean);
     const fullView = !category && !terms.length;
     quick.hidden = !fullView;
-    if (fullView) {
-      const counts = usage();
-      quickList.innerHTML = allIds.toSorted((a, b) => counts[b] - counts[a]).slice(0, 4).map(card).join('');
-    }
+    if (fullView) quickList.innerHTML = quickCards();
 
     list.innerHTML = groups.map(group => {
       const cards = group.items.filter(([id, tags]) => {
@@ -84,7 +88,7 @@
     filters.forEach(filter => filter.setAttribute('aria-pressed', String(filter === button)));
     render();
   }));
-  root.addEventListener('click', event => {
+  function recordClick(event) {
     const card = event.target.closest('[data-function-id]');
     if (card && event.button === 0 && !event.defaultPrevented) {
       const id = card.dataset.functionId;
@@ -92,7 +96,9 @@
       counts[id] = Math.min(counts[id] + 1, Number.MAX_SAFE_INTEGER);
       LS.setJSON(usageKey, counts);
     }
-  });
+  }
+  root.addEventListener('click', recordClick);
+  $('#homeShortcuts').addEventListener('click', recordClick);
   window.addEventListener('unec:langchange', () => {
     if (U.route?.tab === 'functions') render();
   });

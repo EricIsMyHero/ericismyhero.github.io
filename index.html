@@ -139,7 +139,7 @@
   <link rel="stylesheet" href="styles/ratings.css?v=20261122-contrast">
   <link rel="stylesheet" href="styles/tokens.css?v=20261202-function-tones">
   <link rel="stylesheet" href="styles/shell.css?v=20261203-sidebar-study">
-  <link rel="stylesheet" href="styles/screens.css?v=course-layout-1">
+  <link rel="stylesheet" href="styles/screens.css?v=study-1">
   <link rel="stylesheet" href="styles/pdf-reader.css?v=web-reader-3">
   <link rel="stylesheet" href="styles/tools.css?v=web-reader-3">
   <link rel="stylesheet" href="styles/written.css?v=20261202-test-range">
@@ -147,12 +147,14 @@
   <link rel="stylesheet" href="styles/legacy.css?v=20261106-3">
   <link rel="stylesheet" href="styles/compass.css?v=20261122-routes">
   <link rel="stylesheet" href="styles/career.css?v=20261119-function-pages">
-  <link rel="stylesheet" href="styles/function-directory.css?v=course-layout-1">
+  <link rel="stylesheet" href="styles/function-directory.css?v=study-1">
   <link rel="stylesheet" href="styles/function-pages.css?v=course-layout-1">
 
   <link rel="stylesheet" href="styles/games.css?v=20261202-unepoly">
   <link rel="stylesheet" href="styles/game-progress.css?v=20261127-tactics">
   <link rel="stylesheet" href="styles/student-plus.css?v=20261122-cards">
+
+  <link rel="stylesheet" href="styles/study-home.css?v=study-1">
 
   <!-- ═══ Analytics & Ads ═══════════════════════════════════════ -->
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4095192858738222" crossorigin="anonymous"></script>
@@ -240,6 +242,8 @@
     <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
     <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
     <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16m7-11-3 3 3 3"/></symbol>
+    <symbol id="i-forward" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
     <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
     <symbol id="i-filter" viewBox="0 0 24 24"><path d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z"/></symbol>
     <symbol id="i-file-text" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
@@ -357,7 +361,7 @@
   <aside class="app-sidebar" id="appSidebar" aria-label="Əsas naviqasiya" data-i18n-aria="appMainNav">
     <a class="brand" href="#/home" aria-label="UNEC Students Hub — Ana səhifə" data-i18n-aria="appHomeLabel">
       <img class="brand-mark" src="images/icon-192.png?v=20261202-brand" alt="" width="38" height="38">
-      <span class="brand-text"><b>UNEC</b><small>Students Hub</small></span>
+      <span class="brand-text"><b>UNEC</b> <small>Students Hub</small></span>
     </a>
     <nav aria-label="Əsas bölmələr" data-i18n-aria="appMainNav"><ul class="nav-list" id="sideNav"></ul></nav>
     <div class="study-sidebar" data-study-sidebar hidden></div>
@@ -370,9 +374,14 @@
     <header class="app-header" id="appHeader">
       <a class="brand brand--header only-mobile" href="#/home" aria-label="UNEC Students Hub — Ana səhifə" data-i18n-aria="appHomeLabel">
         <img class="brand-mark" src="images/icon-192.png?v=20261202-brand" alt="" width="38" height="38">
-        <span class="brand-text"><b>UNEC</b><small>Students Hub</small></span>
+        <span class="brand-text"><b>UNEC</b> <small>Students Hub</small></span>
       </a>
-      <p class="header-tagline only-desktop"><span data-i18n="appTagline1">Daha yaxşı nəticələr</span><i>•</i><span data-i18n="appTagline2">Daha böyük imkanlar</span></p>
+      <div class="desktop-heading only-desktop flex">
+        <button class="icon-btn" id="sidebarToggle" type="button" aria-controls="appSidebar" aria-expanded="true" aria-label="Menyunu yığ">
+          <svg class="ic" aria-hidden="true"><use href="#i-panel"/></svg>
+        </button>
+        <time id="today"></time>
+      </div>
       <span class="header-spacer"></span>
       <div class="header-actions">
         <div class="header-desktop-tools only-desktop flex" style="align-items:center;gap:8px;margin-right:4px">
@@ -382,6 +391,9 @@
           </div>
           <button class="icon-btn icon-btn--filled" id="themeToggle" type="button" aria-label="Açıq / tünd rejim" data-i18n-aria="appThemeToggle" title="Açıq / tünd rejim" data-i18n-title="appThemeToggle"><svg class="ic"><use href="#i-contrast"/></svg></button>
         </div>
+        <button class="icon-btn" id="homeAssistant" type="button" onclick="toggleAI()" aria-label="AI Köməkçi" data-i18n-aria="aiHeaderTitle" data-i18n-title="aiHeaderTitle">
+          <svg class="ic" aria-hidden="true"><use href="#i-sparkles"/></svg>
+        </button>
         <button class="icon-btn" id="notifBtn" type="button" aria-label="Yeniliklər" data-i18n-aria="appNews" aria-haspopup="dialog">
           <svg class="ic"><use href="#i-bell"/></svg><span class="dot" id="notifDot" hidden></span>
         </button>
@@ -393,38 +405,80 @@
     <main id="app-main" class="app-main" tabindex="-1">
       <!-- ── ANA SƏHİFƏ ─────────────────────────────────────────── -->
       <div id="main-home" class="main-tab" data-route="home">
-        <div class="container screen">
-
-          <section class="hero-card" aria-labelledby="hero-title">
-            <div class="hero-art" aria-hidden="true">
-              <svg viewBox="0 0 300 200"><path d="M30 76 150 18l120 58Z"/><path d="M36 86h228"/><path d="M26 76h248"/><path d="M62 96v62M100 96v62M138 96v62M176 96v62M214 96v62M252 96v62" stroke-width="1.6"/><path d="M54 96h16M92 96h16M130 96h16M168 96h16M206 96h16M244 96h16"/><path d="M30 158h240M20 168h260M10 178h280"/><circle cx="150" cy="58" r="9"/></svg>
-            </div>
-            <h1 class="hero-title" id="hero-title" data-i18n-html="homeWhyTitle" onclick="easterEggClick()">Niyə <span>UNEC Students Hub</span>?</h1>
-            <p class="hero-sub" data-i18n="homeWhySub">Tələbə həyatını asanlaşdıran bütün resurslar bir yerdə.</p>
-            <a class="btn btn--primary home-functions-link" href="#/functions">
-              <svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg>
-              <span data-i18n="homeBrowseFunctions">Bütün funksiyalara bax</span>
-              <svg class="ic" aria-hidden="true"><use href="#i-chevron-right"/></svg>
-            </a>
+        <div class="container screen study-home">
+          <section class="welcome" aria-labelledby="hero-title">
+            <picture>
+              <source media="(max-width: 740px)" srcset="images/baku-dusk-small.webp">
+              <img src="images/baku-dusk.webp" alt="" fetchpriority="high" width="1620" height="540">
+            </picture>
+            <h1 id="hero-title" onclick="easterEggClick()">Xoş gəldin!</h1>
+            <p id="homeSummary"></p>
+            <form id="homeSearchForm" role="search">
+              <label for="homeSearch" class="sr-only" data-i18n="homeSearch">Fənn və material axtar</label>
+              <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+              <input id="homeSearch" type="search" autocomplete="off" maxlength="120" enterkeyhint="search" data-i18n-placeholder="homeSearch" placeholder="Fənn və material axtar">
+              <kbd aria-hidden="true">Ctrl K</kbd>
+              <button type="submit" aria-label="Axtar" data-i18n-aria="homeSubmit"><svg class="ic" aria-hidden="true"><use href="#i-forward"/></svg></button>
+            </form>
           </section>
 
           <div id="homeBody">
-            <div class="stat-row" aria-label="Statistika">
-              <div class="stat-tile"><b id="sc-students">—</b><span data-i18n="statActiveStudents">Aktiv Tələbə</span></div>
-              <div class="stat-tile"><b id="sc-materials">0</b><span data-i18n="statMaterialCard">Material</span></div>
-              <div class="stat-tile"><b id="sc-subjects">0</b><span data-i18n="statSubjectCard">Fənn</span></div>
-            </div>
-            <!-- köhnə stat elementlər — JS hələ bunlara baxır -->
             <div hidden>
-              <div id="stat-courses">4</div><div id="stat-subjects">43</div><div id="stat-pdfs">72</div><div id="stat-monthly-visitors">—</div>
+              <span id="stat-courses"></span><span id="stat-subjects"></span><span id="stat-pdfs"></span><span id="stat-monthly-visitors"></span>
             </div>
-
-            <section aria-labelledby="newsTitle">
-              <div class="section-head">
-                <h2 id="newsTitle" data-i18n="homeNewsTitle">Son yeniliklər</h2>
+            <section aria-labelledby="quickTitle" class="home-tools">
+              <div class="home-heading">
+                <h2 id="quickTitle" data-i18n="homeQuick">Sürətli keçidlər</h2>
+                <a href="#/functions"><span data-i18n="homeBrowseFunctions">Bütün funksiyalar</span><svg class="ic" aria-hidden="true"><use href="#i-forward"/></svg></a>
               </div>
-              <div class="news-list" id="homeNews"></div>
+              <div id="homeShortcuts"></div>
             </section>
+
+            <div class="home-columns">
+              <section class="home-library" aria-labelledby="libraryTitle">
+                <div class="home-heading">
+                  <h2 id="libraryTitle" data-i18n="homeMaterials">Materiallar</h2>
+                  <a id="homeAll" href="#/materials/all"><span data-i18n="homeAll">Hamısına bax</span><svg class="ic" aria-hidden="true"><use href="#i-forward"/></svg></a>
+                </div>
+                <div class="library-tabs" role="group" aria-labelledby="libraryTitle">
+                  <button type="button" data-library="new" aria-pressed="true" data-i18n="homeNew">Ən yeni</button>
+                  <button type="button" data-library="recent" aria-pressed="false" data-i18n="homeRecent">Son baxılanlar</button>
+                  <button type="button" data-library="favorites" aria-pressed="false" data-i18n="moreFavorites">Seçilmişlər</button>
+                </div>
+                <div id="homeItems"></div>
+              </section>
+              <div class="home-side">
+                <section class="home-focus" aria-labelledby="focusTitle">
+                  <div class="home-heading">
+                    <h2 id="focusTitle" data-i18n="homeFocus">Fokus taymeri</h2>
+                    <a href="#/timer" aria-label="Taymer və imtahan" data-i18n-aria="navTimer"><svg class="ic" aria-hidden="true"><use href="#i-forward"/></svg></a>
+                  </div>
+                  <div class="focus-body">
+                    <div class="focus-dial">
+                      <svg viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="52"/><circle id="homeRing" cx="56" cy="56" r="52" pathLength="100" stroke-dasharray="100"/></svg>
+                      <strong id="homeTime" role="timer">25:00</strong>
+                      <span id="homeMode" data-i18n="timerFocus">Fokus</span>
+                    </div>
+                    <div class="focus-tools">
+                      <button type="button" id="homePlay" onclick="pomodoroToggle()">
+                        <svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>
+                        <span data-i18n="timerStart">Başlat</span>
+                      </button>
+                      <button type="button" id="homeReset" onclick="pomodoroReset()">
+                        <svg class="ic" aria-hidden="true"><use href="#i-rotate"/></svg>
+                        <span data-i18n="timerReset">Sıfırla</span>
+                      </button>
+                    </div>
+                  </div>
+                </section>
+                <section class="home-updates" aria-labelledby="newsTitle">
+                  <div class="home-heading">
+                    <h2 id="newsTitle" data-i18n="homeNewsTitle">Son yeniliklər</h2>
+                  </div>
+                  <div class="news-list" id="homeNews"></div>
+                </section>
+              </div>
+            </div>
 
             <div class="home-footer-block">
               <p class="home-footer-note" id="footer-text" data-i18n="footer">UNEC Students Hub müstəqil tələbə təşəbbüsüdür. Platforma UNEC tərəfindən idarə olunmur, universitetlə rəsmi əlaqəsi yoxdur və universiteti rəsmi şəkildə təmsil etmir.</p>
@@ -1883,7 +1937,7 @@
   <div class="drawer-head">
     <span class="brand">
       <img class="brand-mark" src="images/icon-192.png?v=20261202-brand" alt="" width="38" height="38">
-      <span class="brand-text"><b id="drawerTitle">UNEC</b><small>Students Hub</small></span>
+      <span class="brand-text"><b id="drawerTitle">UNEC</b> <small>Students Hub</small></span>
     </span>
     <button class="icon-btn" id="drawerClose" type="button" aria-label="Menyunu bağla" data-i18n-aria="appMenuClose"><svg class="ic"><use href="#i-x"/></svg></button>
   </div>
@@ -2348,8 +2402,8 @@
 <script src="data/material-identities.js?v=20261114-catalog"></script>
 <script src="pdfs.js?v=20261114-majors"></script>
 <script src="scripts/i18n.js?v=course-layout-1"></script>
-<script src="scripts/i18n-app.js?v=course-layout-1"></script>
-<script src="scripts/data-utils.js?v=web-reader-3"></script>
+<script src="scripts/i18n-app.js?v=study-1"></script>
+<script src="scripts/data-utils.js?v=study-1"></script>
 <script src="scripts/study-data.js?v=web-reader-3"></script>
 <script src="scripts/ui.js?v=course-layout-1"></script>
 <script src="scripts/features.js?v=web-reader-3"></script>
@@ -2372,15 +2426,15 @@
 <script src="scripts/curriculum-source.js?v=20261114-majors"></script>
 <script src="scripts/curriculum.js?v=20261114-curriculum-clean"></script>
 <script src="scripts/badges.js?v=20261106-3"></script>
-<script src="scripts/timer.js?v=20261203-sidebar-study"></script>
+<script src="scripts/timer.js?v=study-1"></script>
 <script src="scripts/app-core.js?v=course-layout-1"></script>
 <script src="scripts/search-index.js?v=1"></script>
 <script src="scripts/pdf-reader.js?v=web-reader-3"></script>
-<script src="scripts/app-materials.js?v=web-reader-3"></script>
+<script src="scripts/app-materials.js?v=study-1"></script>
 <script src="data/compass-catalog.js?v=20261122-routes"></script>
 <script src="scripts/compass.js?v=search-1"></script>
 <script src="scripts/career.js?v=20261122-contrast"></script>
-<script src="scripts/function-directory.js?v=web-reader-3"></script>
+<script src="scripts/function-directory.js?v=study-1"></script>
 <script src="data/student-offers.js?v=20261122-offers"></script>
 <script src="data/student-offers-catalog.js?v=20261122-offers"></script>
 <script src="data/student-offer-details.js?v=20261122-offers"></script>
@@ -2388,8 +2442,9 @@
 <script src="scripts/tower-scene.js?v=20261127-records"></script>
 <script src="scripts/tower-descent.js?v=20261127-records"></script>
 <script src="scripts/games.js?v=20261202-unepoly"></script>
-<script src="scripts/student-plus.js?v=20261122-cards"></script>
-<script src="scripts/app-screens.js?v=20261123-profile"></script>
+<script src="scripts/student-plus.js?v=study-1"></script>
+<script src="scripts/study-home.js?v=study-1"></script>
+<script src="scripts/app-screens.js?v=study-1"></script>
 <script src="scripts/push.js?v=web-reader-3"></script>
 <script src="scripts/auth-dialog.js?v=20261112"></script>
 <script src="scripts/site-enhancements.js?v=20261120-policies"></script>

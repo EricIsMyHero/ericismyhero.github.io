@@ -1,11 +1,3 @@
-.home-functions-link {
-  margin-top: 20px;
-  padding-inline: 14px;
-  min-height: 48px;
-  font-size: var(--fs-base);
-  white-space: normal;
-}
-
 .functions-screen {
   container-type: inline-size;
 }

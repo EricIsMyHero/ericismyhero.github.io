@@ -162,7 +162,7 @@
     const method = offerMethod(offer);
     const logo = logos.has(offer.id) ? `images/student-offers/${offer.id}.svg` : '';
     return `<article class="offer-card" data-category="${offer.category}">
-      <a class="offer-details-link" href="#${path}/${offer.id}" aria-label="${esc(`${label('show')} · ${offer.name}`)}">
+      <a class="offer-details-link" href="#${path}/${offer.id}">
         <div class="offer-brand" aria-hidden="true">
           <span class="offer-brand-mark">${ic(categoryIcons[offer.category])}${esc(offer.initials)}</span>
           ${logo ? `<img class="offer-brand-image" src="${logo}" alt="" loading="lazy" decoding="async">` : ''}

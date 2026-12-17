@@ -99,8 +99,14 @@
   function getSubjectCatalog() {
     if (subjects) return subjects;
     subjects = {};
+    const firstCourse = new Map();
+    if (typeof MATERIAL_IDENTITIES !== 'undefined') {
+      for (const rows of Object.values(MATERIAL_IDENTITIES)) {
+        for (const row of rows) if (!firstCourse.has(row.subject)) firstCourse.set(row.subject, row.course);
+      }
+    }
     for (const [course, entry] of Object.entries(data)) for (const [name, subj] of Object.entries(entry.subjects)) {
-      if (!subjects[name]) subjects[name] = { ...subj, legacyCourse: typeof MATERIAL_IDENTITIES==='undefined'?course:(Object.values(MATERIAL_IDENTITIES).flat().find(old=>old.subject===name)?.course||course), pdfs: [], entries: [] };
+      if (!subjects[name]) subjects[name] = { ...subj, legacyCourse: firstCourse.get(name) || course, pdfs: [], entries: [] };
       for (const pdf of subj.pdfs) if (!subjects[name].pdfs.some(p => p.file === pdf.file)) {
         subjects[name].pdfs.push(pdf); subjects[name].entries.push(makeEntry(course, name, subj, pdf));
       }
@@ -671,6 +677,7 @@
       case 'material':
         goTo('material');
         renderMaterialDetail(r);
+        if (currentMaterial) U.rememberMaterial?.(currentMaterial);
         break;
       case 'home':
         showSubjects(r.course);

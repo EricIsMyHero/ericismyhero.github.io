@@ -138,6 +138,7 @@
   }
 
   U.renderHome = function () {
+    U.renderStudyHome();
     renderNews();
     loadNews();
     loadTelegram();
@@ -229,6 +230,7 @@
     loadNews(true);
     const r = U.route;
     if (r && r.tab === 'more') U.renderMore();
+    if (r && r.tab === 'home') U.renderStudyHome();
     if (r && r.tab === 'dashboard') {
       const logged = isLogged();
       const g = $('#dash-guest-view'), u = $('#dash-user-view');

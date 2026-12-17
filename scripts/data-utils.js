@@ -164,28 +164,6 @@ function computeStats() {
   if (legacyCourseCounter) legacyCourseCounter.textContent = '';
   document.getElementById('stat-subjects').textContent = totalSubjects;
   document.getElementById('stat-pdfs').textContent     = totalPdfs;
-
-  // Yeni böyük stat kartları — real hesablanmış dəyərlərlə yenilə + counter işə sal
-  const scMat  = document.getElementById('sc-materials');
-  const scSubj = document.getElementById('sc-subjects');
-  if (scMat)  { scMat.setAttribute('data-target',  totalPdfs);      _runCounter(scMat,  totalPdfs); }
-  if (scSubj) { scSubj.setAttribute('data-target', totalSubjects);  _runCounter(scSubj, totalSubjects); }
-
-  function _runCounter(el, target) {
-    let startTime = null;
-    const delay = parseInt(el.getAttribute('data-delay') || '0', 10);
-    setTimeout(function() {
-      function step(ts) {
-        if (!startTime) startTime = ts;
-        const p = Math.min((ts - startTime) / 1800, 1);
-        const ease = p === 1 ? 1 : 1 - Math.pow(2, -10 * p);
-        el.textContent = Math.floor(ease * target).toLocaleString('az-AZ');
-        if (p < 1) requestAnimationFrame(step);
-        else el.textContent = target.toLocaleString('az-AZ') + '+';
-      }
-      requestAnimationFrame(step);
-    }, delay);
-  }
 }
 
 // ── Tema genişlənmə ──────────────────────────────────────────
