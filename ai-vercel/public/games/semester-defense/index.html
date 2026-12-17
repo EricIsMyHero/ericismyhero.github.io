@@ -1,0 +1,3276 @@
+<!doctype html>
+<html lang="az">
+<head><meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob: data:; form-action 'none'">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>UNEC · Semestr müdafiəsi</title>
+<link rel="icon" href="../../images/favicon.svg">
+<link rel="stylesheet" href="../../styles/arena-identity.css?v=20261127-arena">
+<link rel="stylesheet" href="../../styles/game-progress.css?v=20261127-tactics">
+<style>
+  :root { color-scheme:dark; --glass:#102022ed; --border:#b9dfd33d; --mint:#9be6cb; --gold:#f4cc77; --text:#fff7e6; --soft:#bbd2cb }
+  * { box-sizing:border-box }
+  [hidden] { display:none!important }
+  html,body { width:100%; height:100%; margin:0; overflow:hidden; background:#89abb8; color:var(--text); font:500 14px/1.35 system-ui,sans-serif }
+  canvas { display:block; position:fixed; inset:0; width:100%;height:100%;touch-action:none;cursor:grab }
+  canvas:active { cursor:grabbing }
+  canvas.targeting:not(:active) { cursor:crosshair }
+  button,.games-return { border:1px solid var(--border); border-radius:9px; background:#233a3a; color:var(--text); min-height:40px; padding:7px 12px; font:inherit; font-weight:700; cursor:pointer }
+  button:hover:not(:disabled),.games-return:hover { background:#34544d }
+  button:focus-visible,select:focus-visible,.games-return:focus-visible { outline:2px solid var(--mint); outline-offset:2px }
+  button:disabled { opacity:.52;cursor:default }
+  button.primary { background:#a7e4cc; color:#142d2a;border-color:#b3f4dc }
+  button.primary:hover:not(:disabled) { background:#c6f5e1 }
+  button[data-on="true"],button[aria-pressed="true"] { border-color:var(--mint);color:var(--mint);background:#254b43 }
+  .panel { background:var(--glass);border:1px solid var(--border); border-radius:14px;box-shadow:0 8px 40px #13282a46;backdrop-filter:blur(12px) }
+  .games-return { display:inline-flex;gap:4px;align-items:center;text-decoration:none;white-space:nowrap }
+  body > .games-return { position:fixed; top:max(6px,env(safe-area-inset-top)); right:max(8px,env(safe-area-inset-right)); z-index:5; min-height:44px }
+  #topbar { position:fixed; top:max(12px,env(safe-area-inset-top)); left:max(12px,env(safe-area-inset-left)); display:flex;flex-wrap:wrap;gap:6px 10px;padding:9px;z-index:2;max-width:calc(100% - 24px); align-items:center }
+  #hud { display:flex;flex-wrap:wrap;gap:6px 13px;align-items:center;margin:0;padding:0 4px }
+  #hud div { display:grid;gap:1px }
+  dt,.muted { color:var(--soft);font-size:.77rem }
+  dd { margin:0;color:var(--text);font-size:.99rem;font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:.02em }
+  #gold { color:var(--gold) }
+  #health.danger, #toast.warning { color:#ffd2c5 }
+  .top-actions { display:flex;flex-wrap:wrap;gap:4px }
+  .sound-actions { display:flex;gap:4px }
+  .top-actions :is(button,.games-return) { min-height:36px;padding:5px 9px;font-size:.78rem }
+  #next { color:#feebb2 }
+  #controls { position:fixed; bottom:max(10px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%); width:min(680px,calc(100% - 20px)); z-index:2;display:grid;gap:7px;pointer-events:none}
+  #controls > * { pointer-events:auto }
+  #dock { display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) minmax(0,1.12fr); gap:5px;padding:6px;align-items:stretch }
+  #dock button { display:grid;justify-items:center;align-content:center;text-align:center;gap:2px;padding:5px 2px;min-height:60px;font-size:.77rem }
+  #dock button b { font-size:.75rem;font-weight:750;color:var(--gold) }
+  #dock .icon { width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round }
+  #abilities { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:5px }
+  #abilities button { display:grid;align-content:center;gap:2px;min-height:44px;padding:3px 5px;font-size:.73rem;line-height:1.15 }
+  #abilities small { color:var(--gold);font-size:.68rem }
+  #road-actions { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:5px }
+  #road-actions button { display:grid;align-content:center;gap:2px;min-height:40px;padding:3px 4px;font-size:.72rem;line-height:1.1 }
+  #road-actions small { color:var(--gold);font-size:.69rem }
+  #daily-note, #ticket-hud { color:var(--mint);font-size:.78rem }
+  #wave-event { flex:0 0 100%;color:var(--gold);font-weight:700;font-size:.76rem;line-height:1.15 }
+  #tower-card { justify-self:center; width:min(480px,100%);max-height:39dvh;overflow:auto;padding:10px 12px;display:grid;gap:7px; }
+  .spec-options { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px }
+  .spec-options button { text-align:left;display:grid;gap:2px;align-content:start;font-size:.75rem }
+  .spec-options small { font-size:.69rem;font-weight:500 }
+  .tile-bonus { color:var(--buff-color);font-size:.76rem }
+  .card-head,.card-actions,.stats { display:flex;align-items:center;flex-wrap:wrap;gap:6px }
+  .card-head { justify-content:space-between }
+  .card-head button { min-height:28px;padding:2px 9px }
+  .card-head strong { font-size:.98rem }
+  .stats { justify-content:space-between;gap:3px 10px;color:var(--soft);font-size:.76rem }
+  .stats b { color:var(--text) }
+  .card-actions button { min-height:34px;font-size:.77rem }
+  .priorities { display:flex;flex-wrap:wrap;gap:4px }
+  .priorities button { min-height:30px;padding:3px 8px;font-size:.73rem }
+  #toast { position:fixed;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 190px);left:50%; max-width:90%;transform:translateX(-50%); background:#122a2af0;border-radius:8px;color:#ebf9e9;padding:6px 11px;pointer-events:none;z-index:3;text-align:center;font-size:.79rem;white-space:normal }
+  #controls:has(#tower-card:not([hidden])) + #toast { bottom:auto;top:136px }
+  .overlay { position:fixed; inset:0; padding:18px; display:grid; place-items:center;z-index:4; background:#132f3666 }
+  .sheet { width:min(480px,100%);padding:clamp(15px,5vw,30px); max-height:100%;overflow:auto }
+  h1,h2,p { margin:0 0 10px }
+  h1,h2 { font-size:clamp(1.55rem,4.8vw,2.35rem);line-height:1.05;letter-spacing:-.035em }
+  .sheet p { color:#c3d7ce;font-size:.88rem }
+  #semester-account-note { color:var(--gold); }
+  #semester-account-note a { color:var(--mint); }
+  .sheet fieldset { border:0;padding:0;margin:10px 0 12px;display:flex;flex-wrap:wrap;gap:5px }
+  .sheet legend { padding:0 0 5px;color:var(--soft);font-size:.79rem }
+  .sheet label { display:flex;align-items:center;gap:6px;min-height:37px;padding:4px 9px;border:1px solid var(--border);border-radius:8px;background:#203732 }
+  .sheet label:has(:checked) { color:var(--mint);border-color:var(--mint) }
+  input { accent-color:#9ce6cb }
+  .sheet footer { display:flex;gap:6px;flex-wrap:wrap }
+  #expansion { align-items:end; background:#132f3624 }
+  #expansion .sheet { width:min(790px,100%); padding:clamp(12px,2.5vw,22px) }
+  #expansion h2 { font-size:clamp(1.25rem,4vw,1.8rem); margin-bottom:5px }
+  #expansion-options { display:grid; grid-template-columns:repeat(var(--choices,3),minmax(0,1fr)); gap:8px }
+  .expansion-option { min-width:0; padding:10px; text-align:left; display:grid; align-content:start; gap:4px; background:#1d3436; border-top:2px solid var(--route-accent) }
+  .expansion-option strong { font-size:.97rem }
+  .expansion-option span { color:var(--soft);font-size:.78rem; font-weight:500 }
+  .expansion-option small { color:var(--route-accent);font-size:.73rem }
+  .expansion-option .tile-bonus { color:var(--buff-color) }
+  .reference-tabs, #relic-options { display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 }
+  #relic-options button { flex:1 1 150px;display:grid;gap:6px;align-content:start;text-align:left;min-height:89px }
+  .reference-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));gap:8px;margin:10px 0 0 }
+  .reference-item { display:grid;align-content:start;gap:5px;border:1px solid var(--border);border-radius:9px;padding:9px;background:#142831 }
+  .reference-item p, .reference-item dl { margin:0;color:var(--soft);font-size:.78rem }
+  .reference-item dl { display:flex;gap:5px 10px;flex-wrap:wrap }
+  .reference-item dd { font-size:.82rem }
+  #popups { z-index:1;position:fixed;inset:0;overflow:hidden;pointer-events:none }
+  #portal-signals { position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1 }
+  .portal-signal { position:absolute;top:0;left:0; padding:3px 6px; border:1px solid currentColor; border-radius:5px;
+    color:var(--portal-color); background:#172a34ee; font:700 .69rem/1.2 system-ui,sans-serif;white-space:nowrap }
+  .portal-signal.elite { color:#ffe0a2 }
+  .portal-signal.boss { color:#ffd1c6;background:#6a2b3a;z-index:1 }
+  .pop { position:absolute;top:0;left:0;text-shadow:0 1px 3px #122123,0 0 5px #182b2c; font:800 14px/1 system-ui,sans-serif;white-space:nowrap; color:#f8c9a5 }
+  .pop.azn { color:#ffdc84 }
+  @media(max-width:520px) {
+    #topbar { left:6px;top:max(6px,env(safe-area-inset-top));max-width:calc(100% - 12px);gap:4px;padding:5px }
+    #hud { gap:5px 10px }
+    dt { font-size:.67rem }
+    dd { font-size:.82rem }
+    .top-actions :is(button,.games-return) { font-size:.68rem;min-height:33px;padding:3px 6px }
+    #controls { width:calc(100% - 12px);bottom:max(6px,env(safe-area-inset-bottom)) }
+    #dock { gap:3px;padding:4px }
+    #dock button { padding:3px 1px; font-size:.68rem; min-height:53px;line-height:1.06 }
+    #dock button b { font-size:.63rem }
+    #dock .icon { width:16px;height:16px }
+    #controls:has(#tower-card:not([hidden])) + #toast { top:115px }
+    #expansion { padding:8px 8px max(8px,env(safe-area-inset-bottom)) }
+    #expansion .sheet { max-height: min(65dvh,100%) }
+    #expansion-options { grid-template-columns:1fr; gap:5px }
+    .expansion-option { padding:7px 9px; gap:2px }
+  }
+  @media(max-width:370px) {
+    .top-actions :is(button,.games-return) { font-size:.66rem;padding-inline:4px }
+  }
+  @media(max-aspect-ratio:4/5) and (min-height:620px) {
+    #start { align-items:end; padding-bottom:max(18px,env(safe-area-inset-bottom)) }
+  }
+</style>
+</head>
+<body>
+<a id="games-return" class="games-return" href="../../#/games"><span aria-hidden="true">←</span> Oyunlar</a>
+<header id="topbar" class="panel" hidden>
+  <dl id="hud" lang="az" aria-label="Oyun göstəriciləri">
+    <div><dt>Həftə</dt><dd id="wave">1 / 15</dd></div>
+    <div><dt>Təqaüd · AZN</dt><dd id="gold">100</dd></div>
+    <div><dt>UNEC · Bina canı</dt><dd id="health">100% · 20</dd></div>
+    <div><dt>Qalan imtahan</dt><dd id="remaining">0</dd></div>
+  </dl>
+  <div class="top-actions">
+    <button type="button" data-speed="0">Fasilə</button><button type="button" data-speed="1" aria-pressed="true">1×</button><button type="button" data-speed="2">2×</button>
+    <button type="button" id="next">Növbəti dalğa</button>
+    <button type="button" id="camera-reset" title="Kameranı sıfırla (R)" aria-label="Kameranı sıfırla">Kamera</button>
+    <button type="button" data-open-reference>Statistika</button>
+    <div class="sound-actions"><button type="button" id="sound" aria-pressed="false">Səs</button></div>
+  </div>
+  <div id="wave-event" role="status" hidden></div>
+  <div id="ticket-hud" hidden></div>
+</header>
+<div id="popups" aria-hidden="true"></div>
+<div id="portal-signals" aria-hidden="true"></div>
+<div id="controls" hidden>
+  <section id="tower-card" class="panel" aria-label="Müdafiəçi" hidden></section>
+  <section id="abilities" class="panel" aria-label="Təcili müdaxilə"></section>
+  <section id="road-actions" class="panel" aria-label="Yol müdafiəsi"></section>
+  <nav id="dock" class="panel" aria-label="Tələbə müdafiəçiləri"></nav>
+</div>
+<p id="toast" role="status" hidden></p>
+<div id="start" class="overlay">
+  <form id="start-form" class="sheet panel">
+    <h1>UNEC · Semestr müdafiəsi</h1>
+    <p>Müdafiəni qurmaq üçün 100 AZN və 20 saniyən var. Tələbələri yol kənarındakı xanalara yerləşdir və imtahanları binaya buraxma.</p>
+    <p>Kameranı sürüşdürərək döndər, çarxla və ya iki barmağı aralayaraq yaxınlaşdır. Görünüşü daşımaq üçün Shift düyməsini saxla və ya iki barmaqla sürüşdür.</p>
+    <p id="semester-account-note" hidden></p>
+    <fieldset id="difficulty-field"><legend>Çətinlik</legend>
+      <label><input name="difficulty" type="radio" value="easy">Asan</label>
+      <label><input name="difficulty" type="radio" value="normal" checked>Normal</label>
+      <label><input name="difficulty" type="radio" value="hard">Çətin</label>
+    </fieldset>
+    <fieldset><legend>Rejim</legend>
+      <label><input name="mode" type="radio" value="campaign" checked>15 həftə</label>
+      <label><input name="mode" type="radio" value="endless">Sonsuz</label>
+      <label><input name="mode" type="radio" value="daily">Gündəlik İmtahan Bileti</label>
+    </fieldset>
+    <p id="daily-note" hidden></p>
+    <footer><button class="primary" type="submit" disabled>Oyuna Başla</button><button type="button" data-open-meta disabled>Necə oynanılır və rekordlar</button><button type="button" data-open-reference>Statistika</button></footer>
+  </form>
+  <section id="load-error" class="sheet panel" hidden>
+    <h1>Oyun açıla bilmədi</h1>
+    <p id="load-error-message" role="alert"></p>
+  </section>
+</div>
+<div id="expansion" class="overlay" hidden>
+  <section class="sheet panel" aria-labelledby="expansion-title" role="dialog" aria-modal="true">
+    <h2 id="expansion-title">Kampusu genişləndir</h2>
+    <p id="expansion-week"></p>
+    <div id="expansion-options"></div>
+  </section>
+</div>
+<div id="relic-offer" class="overlay" hidden>
+  <section class="sheet panel" aria-labelledby="relic-title" role="dialog" aria-modal="true">
+    <h2 id="relic-title">Tələbə əşyasını seç</h2>
+    <p id="relic-note"></p>
+    <div id="relic-options"></div>
+  </section>
+</div>
+<div id="summary" class="overlay" hidden>
+  <section class="sheet panel" aria-labelledby="summary-title" role="dialog" aria-modal="true">
+    <h2 id="summary-title"></h2>
+    <p id="summary-stats"></p>
+    <p id="summary-points" hidden></p>
+    <p id="summary-semester" hidden></p>
+    <footer><button class="primary" type="button" id="replay">Yenidən oyna</button><button type="button" id="continue">Sonsuz rejimə keç</button>
+      <button type="button" data-open-meta disabled>Arena rekordları</button><button type="button" data-open-reference>Statistika</button><a class="games-return" href="../../#/dashboard">Dashboard</a></footer>
+  </section>
+</div>
+<dialog id="game-meta-dialog" class="game-meta-dialog" aria-labelledby="game-meta-title">
+  <header><h2 id="game-meta-title">Semestr müdafiəsi</h2><button type="button" id="close-game-meta">Bağla</button></header>
+  <div id="game-meta-content"></div>
+</dialog>
+<dialog id="battle-reference" class="game-meta-dialog" aria-labelledby="battle-reference-title">
+  <header><h2 id="battle-reference-title">Döyüş statistikası</h2><button type="button" id="close-reference">Bağla</button></header>
+  <div class="reference-tabs" role="group" aria-label="Statistika bölməsi">
+    <button type="button" data-reference="students">Tələbələr</button>
+    <button type="button" data-reference="exams">İmtahanlar</button>
+    <button type="button" data-reference="items">Tələbə çantası</button>
+  </div>
+  <div id="reference-content"></div>
+</dialog>
+<script src="../../scripts/wardrobe-collection.js?v=20261127-shop"></script>
+<script src="../../scripts/student-wardrobe.js?v=20261127-character"></script>
+<script src="../../scripts/semester-profile.js?v=20261127-shop"></script>
+<script src="../../scripts/arena-records.js?v=20261127-tactics"></script>
+<script>void window.UNECArenaRecords.connectStandalone();</script>
+<script src="../../scripts/game-progress.js?v=20261127-shop"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="../../scripts/particle-physics.js?v=1"></script>
+<script id="semester-balance">
+(() => {
+  'use strict';
+
+  const towerCosts={arrow:40,cannon:75,frost:100,flame:125,storm:150};
+  const expansion={extension:4,branch:10,newestPercent:30};
+  const events={
+    session:{name:'İmtahan Sessiyası Başladı',maxHp:1.25,reward:1.25,detail:'+25% maksimum can · +25% AZN'},
+    late:{name:'Müəllim Gecikir',speed:.90,duration:20,detail:'İlk 20 saniyə −10% sürət'},
+    blackout:{name:'İşıqlar Söndü',damage:2,range:.90,detail:'Bütün qüllələrdə 2× zərər · −10% məsafə'}
+  };
+  const abilities={
+    strike:{name:'Şparqalka Yağışı',cooldown:75,area:5.2,damage:125,
+      hint:'Xəritədə kağızların yağacağı yeri seç. Sahədəki imtahanlara ani zərər vurur.'},
+    appeal:{name:'Apellyasiya',cooldown:100,duration:6,armorReduction:.25,
+      hint:'Bütün imtahanları 6 saniyə dondurur və boss zirehini 25% azaldır.'},
+    boost:{name:'Enerji İçkisi',cooldown:60,duration:12,rate:2,
+      hint:'Atış sürətini 12 saniyəlik 2 qat artırmaq üçün bir müdafiəçi seç.'}
+  };
+
+  function portalCounts(total, count) {
+    if(count===1) return [total];
+    const newest=count<=3?Math.ceil(total/count):Math.ceil(total*expansion.newestPercent/100);
+    const oldCount=count-1, remaining=total-newest;
+    const base=Math.floor(remaining/oldCount), remainder=remaining%oldCount;
+    return [...Array.from({length:oldCount},(_,i)=>base+Number(i>=oldCount-remainder)),newest];
+  }
+
+  function assignPortals(entries,fronts) {
+    const counts=portalCounts(entries.length,fronts.length);
+    const portals=fronts.map((front,i)=>({front,count:counts[i],unassigned:counts[i],boss:0,elite:0}));
+    const byThreat=[...portals].sort((a,b)=>b.count-a.count||b.front.id-a.front.id);
+    // Bosses have first claim on the busiest route, followed by armored finals.
+    for(const kind of ['boss','brute']) for(const entry of entries) {
+      if(entry.kind!==kind) continue;
+      const portal=byThreat.find(p=>p.unassigned>0);
+      portal.unassigned--;
+      portal[kind==='boss'?'boss':'elite']++;
+      entry.front=portal.front;
+    }
+    const regular=entries.filter(entry=>!entry.front);
+    for(const p of portals) {p.regular=p.unassigned;p.sent=0;}
+    for(const [i,entry] of regular.entries()) {
+      let selected,best=-Infinity;
+      for(const p of byThreat) {
+        if(!p.unassigned) continue;
+        const deficit=p.regular*(i+1)/regular.length-p.sent;
+        if(deficit>best) {best=deficit;selected=p;}
+      }
+      selected.unassigned--;selected.sent++;
+      entry.front=selected.front;
+    }
+    return portals;
+  }
+
+  const speedDuring=(kind,elapsed)=>kind==='late'&&elapsed<events.late.duration?events.late.speed:1;
+  const armorFactor=(reduction=0)=>1-.52*(1-reduction);
+  const upgradePrice=(base,level)=>Math.round(base*(level===1?.68:1.05));
+  const refund=invested=>Math.round(invested*75)/100;
+  window.UNECSemesterBalance={towerCosts,expansion,events,abilities,portalCounts,assignPortals,speedDuring,armorFactor,upgradePrice,refund};
+})();
+</script>
+<script>
+(() => {
+  'use strict';
+
+  function showLoadError(message) {
+    document.getElementById('start-form').hidden = true;
+    document.getElementById('load-error').hidden = false;
+    document.getElementById('load-error-message').textContent = message;
+  }
+  if (!window.THREE) {
+    showLoadError('Oyunu yükləmək üçün internet bağlantını yoxla və səhifəni yenilə.');
+    return;
+  }
+
+  const V = (x=0,y=0,z=0) => new THREE.Vector3(x,y,z);
+  const progress=window.UNECGameProgress;
+  const semester=window.UNECSemesterProfile;
+  const arena=window.UNECArenaRecords;
+  const {towerCosts,expansion:expansionBalance,events:weeklyEvents,abilities:abilityRules,
+    assignPortals,speedDuring,armorFactor,upgradePrice,refund}=window.UNECSemesterBalance;
+  const rand = (min,max) => min + Math.random()*(max-min);
+  const clamp = (value,min,max) => Math.max(min,Math.min(max,value));
+  const choose = items => items[Math.floor(Math.random()*items.length)];
+  function seeded(label) {
+    let state=2166136261;
+    for(const char of label) state=Math.imul(state^char.charCodeAt(0),16777619);
+    return ()=>{
+      state=(state+0x6D2B79F5)|0;
+      let value=Math.imul(state^(state>>>15),state|1);
+      value^=value+Math.imul(value^(value>>>7),value|61);
+      return ((value^(value>>>14))>>>0)/4294967296;
+    };
+  }
+  const pickFrom=(items,random)=>items[Math.floor(random()*items.length)];
+  const scaled=(min,max,random)=>min+random()*(max-min);
+  const campusRandom=seeded('unec-campus-road-v1');
+  let ticketDay=null;
+  const examRandom=label=>ticketDay?seeded(ticketDay+':'+label):Math.random;
+  const mix = THREE.MathUtils.lerp;
+  const waveCount = 15;
+  const startingGold = 100;
+  const setupSeconds = 20;
+  const roundAzn = amount => Math.round(amount*100)/100;
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({antialias:true, alpha:false, powerPreference:'high-performance'});
+  } catch {
+    showLoadError('Bu oyunu açmaq üçün brauzerdə WebGL dəstəyi lazımdır.');
+    return;
+  }
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate = false;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.18;
+  renderer.domElement.setAttribute('aria-hidden','true');
+  document.body.prepend(renderer.domElement);
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#96bec6');
+  scene.fog = new THREE.Fog('#96bec6', 72, 184);
+  const ambient = new THREE.HemisphereLight('#ccf3ff','#4b493b',2.0);
+  scene.add(ambient);
+  const sun = new THREE.DirectionalLight('#fff1cb',2.5);
+  sun.position.set(-28,47,19);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1536,1536);
+  Object.assign(sun.shadow.camera,{left:-45,right:45,top:40,bottom:-40,near:2,far:110});
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.normalBias = .04;
+  sun.shadow.bias = -.00016;
+  scene.add(sun,sun.target);
+  const camera = new THREE.PerspectiveCamera(37, 1, .15, 230);
+  let clipScale=1;
+  const cube = new THREE.BoxGeometry(1,1,1);
+  const plate = new THREE.PlaneGeometry(1,1);
+  const dummy = new THREE.Object3D();
+  const tint = new THREE.Color();
+  const solids = [];
+  const campusBlocks = [];
+  const hud = Object.fromEntries(['wave','gold','health','remaining'].map(id=>[id,document.getElementById(id)]));
+  function resize() {
+    camera.aspect = innerWidth / Math.max(1,innerHeight);
+    camera.far = 230 * Math.max(1,.84 / camera.aspect)*clipScale;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth,innerHeight);
+  }
+  addEventListener('resize',resize,{passive:true});
+  resize();
+
+  // All campus roads and land parcels share the original voxel grid.
+  const tile=1.5;
+  const cellKey=({x,z})=>x+','+z;
+  const pointCell=(x,z)=>({x:Math.round(x/tile+20.5),z:Math.round(z/tile+15.5)});
+  const cellPoint=({x,z})=>V((x-20.5)*tile,0,(z-15.5)*tile);
+  const shiftCell=(p,dx,dz,n=1)=>({x:p.x+dx*n,z:p.z+dz*n});
+  const terrainCells=new Set(), baseObstacles=new Set(), elevatedPaving=new Set();
+  function roadCells(turns) {
+    const cells=[turns[0]];
+    for(const end of turns.slice(1)) {
+      let p=cells.at(-1);
+      const dx=Math.sign(end.x-p.x), dz=Math.sign(end.z-p.z);
+      const distance=Math.abs(end.x-p.x)+Math.abs(end.z-p.z);
+      for(let n=0;n<distance;n++) {
+        p=shiftCell(p,dx,dz);
+        cells.push(p);
+      }
+    }
+    return cells;
+  }
+  const makeRoad=cells=>({cells,totalLength:(cells.length-1)*tile});
+  const turns = [
+    [-31,13],[-20,13],[-20,6],[-25,6],[-25,-9],[-12,-9],[-12,-3],
+    [-5,-3],[-5,3.8],[8,3.8],[8,12],[19,12],[19,3],[13,3],[13,-7],[23,-7],[23,-11.6]
+  ];
+  const mainRoad=makeRoad(roadCells(turns.map(([x,z])=>pointCell(x,z))));
+  const lane=mainRoad.cells.map(cellPoint);
+  function distanceToRoad(x,z,points) {
+    let gap = Infinity;
+    for (const p of points) gap = Math.min(gap,(p.x-x)**2+(p.z-z)**2);
+    return Math.sqrt(gap);
+  }
+  const nearLane = (x,z) => distanceToRoad(x,z,lane);
+  const fronts=[];
+  const waterX = z => 2 + 1.1*Math.sin((z-3.8)*.17);
+  function roadHeight(cell) {
+    const x=(cell.x-20.5)*tile,z=(cell.z-15.5)*tile;
+    if(Math.abs(x-waterX(z))<3.6 && Math.abs(z-3.8)<2.1) return .64;
+    return elevatedPaving.has(cellKey(cell))?.42:.15;
+  }
+  function lanePoint(progress, side=0, road=mainRoad) {
+    const {cells}=road;
+    const travel=clamp(progress/tile,0,cells.length-1);
+    const index=Math.min(Math.floor(travel),cells.length-2), fraction=travel-index;
+    const a=cells[index], b=cells[index+1];
+    const p=cellPoint(a).lerp(cellPoint(b),fraction);
+    if(side) {
+      const dx=b.x-a.x,dz=b.z-a.z, prev=cells[index-1], next=cells[index+2];
+      if(prev&&(a.x-prev.x!==dx||a.z-prev.z!==dz)) side*=Math.min(1,fraction*3);
+      if(next&&(next.x-b.x!==dx||next.z-b.z!==dz)) side*=Math.min(1,(1-fraction)*3);
+      p.x-=dz*side;p.z+=dx*side;
+    }
+    p.y=mix(roadHeight(a),roadHeight(b),fraction);
+    return p;
+  }
+  const grass = ['#507e55','#5b8a5a','#629460','#58845b','#699865','#719a65','#537f59','#78a06b'];
+  const pathCols = ['#bda16d','#c8ad76','#b19867','#c5a679','#d3b784','#ba9b6f'];
+  const stone = ['#829098','#9da6a4','#aab0a9','#748891','#bec1ad'];
+  const river = ['#3e9cad','#4dacc2','#58b7c5','#459ab5','#3f8ea9'];
+  const spruce = ['#2d634f','#34775d','#3b8768','#428565','#78a278'];
+  const pad = (x,y,z,w,h,d,color) => solids.push([x,y,z,w,h,d,color]);
+  const campus = (...args) => campusBlocks.push(args);
+  function blockList(items, material, receive=true, cast=true, parent=scene) {
+    const mesh = new THREE.InstancedMesh(cube,material,items.length);
+    items.forEach(([x,y,z,w,h,d,col],i)=>{
+      dummy.position.set(x,y,z); dummy.scale.set(w,h,d); dummy.rotation.set(0,0,0); dummy.updateMatrix();
+      mesh.setMatrixAt(i,dummy.matrix); mesh.setColorAt(i,tint.set(col));
+    });
+    mesh.receiveShadow=receive; mesh.castShadow=cast;
+    parent.add(mesh);
+    return mesh;
+  }
+  const dirtMaterial = new THREE.MeshStandardMaterial({roughness:.93});
+  const waterMaterial = new THREE.MeshStandardMaterial({roughness:.31,metalness:.15,emissive:'#154359',emissiveIntensity:.31});
+  const terrain = [], water = [];
+  const baseCells=new Set();
+  for(let ix=0;ix<42;ix++) for(let iz=0;iz<32;iz++) {
+    const x = (ix-20.5)*tile, z = (iz-15.5)*tile;
+    const channel = Math.abs(x-waterX(z)) < 2.0;
+    const road = nearLane(x,z) < 1.68;
+    const key=cellKey({x:ix,z:iz});
+    baseCells.add(key);
+    if(channel) baseObstacles.add(key);
+    const cellar= -2.75 - ((ix*5+iz*7)%13)/21;
+    const bank = Math.abs(x-waterX(z)) < 3.3;
+    const height = channel ? -.36 : road ? .15 : .1 + ((ix*11+iz*7)%7)*.049;
+    const color = channel ? choose(river) : road ? choose(pathCols) : bank ? '#95a287' : choose(grass);
+    if (channel) {
+      terrain.push([x,(cellar-.62)/2,z,tile,(-.62-cellar),tile,'#455d50']);
+      water.push([x,height-.15,z,tile,.31,tile,color]);
+    } else {
+      terrain.push([x,(cellar+height-.24)/2,z,tile,height-.24-cellar,tile, choose(['#678062','#64795b','#5d7157'])]);
+      terrain.push([x,height-.12,z,tile,.24,tile,color]);
+    }
+    if (!channel && !road && !bank && campusRandom()<.12) {
+      const tall = scaled(.14,.36,campusRandom);
+      if (campusRandom()<.22) {
+        pad(x-.12,height+tall*.36,z,.11,tall*.72,.12,'#a6b873');
+        pad(x+.14,height+tall*.68,z-.07,.13,tall*1.36,.13,'#92ad6c');
+      } else {
+        pad(x,height+.06,z,.17,.12,.17,choose(['#cbc980','#cf9b6d','#a8be83']));
+      }
+    }
+    if (road && !channel && Math.random()<.18) {
+      pad(x+rand(-.5,.5),height+.025,z+rand(-.45,.45),rand(.14,.47),.05,rand(.13,.28),'#a48b60');
+    }
+  }
+  blockList(terrain,dirtMaterial,true,false);
+  blockList(water,waterMaterial,true,false);
+  for(let i=0;i<14;i++) {
+    const x = -1.65+i*.54;
+    pad(x,.49,3.8,.5,.30,3.11,choose(['#8a633f','#9d7044','#b1814f','#ba8a57']));
+    if(i%3===0) for(const z of [2.19,5.41]) {
+      pad(x,.75,z,.22,.8,.22,'#62492f');
+      pad(x,1.18,z,.31,.18,.31,'#c7a36a');
+    }
+  }
+  for(const z of [2.18,5.42]) {
+    pad(1.94,.90,z,7.52,.16,.15,'#bb8a54');
+    pad(1.94,.33,z,7.7,.38,.30,'#6f5740');
+  }
+  for(const x of [-.4,3.85]) for(const z of [2.63,4.91]) pad(x,.07,z,.72,1.15,.76,'#758786');
+
+  const sockets = [
+    [-23,15.9],[-21,-6.1],[-14,-6.3],[-2.0,1.5],[11.0,8.2],
+    [-16,10.5],[-28,0.9],[-7.5,-6.2],[-8.1,8],[6.6,.37],[11.1,14.6],
+    [16.1,5.1],[21.8,8.4],[10.0,-4.5],[16.9,-10.2],[20.6,-4.05],[26.0,-8.3],
+    [-15.5,.8],[4.65,7.05],[12.9,17.6]
+  ].map(([x,z],i)=>({x,z,i,tower:null}));
+
+  function tree(x,z,s,write=pad,random=Math.random) {
+    const height = scaled(2.3,3.65,random)*s;
+    write(x,height*.46+.18,z,.42*s,height*.92,.47*s,'#6e5a3d');
+    for(let j=0;j<4;j++) {
+      const w=(2.1-j*.39)*s;
+      write(x+(j%2)*.07,height*.49+j*.54*s,z,w,.64*s,w*.89,pickFrom(spruce,random));
+    }
+    write(x,height*.49+2.1*s,z,.41*s,.5*s,.47*s,'#559775');
+  }
+  function boulder(x,z,s) {
+    pad(x,.27+.26*s,z,1.55*s,.55*s,1.24*s,choose(stone));
+    pad(x-.16*s,.27+.65*s,z+.05*s,1.05*s,.40*s,.9*s,choose(stone));
+    if(s>1) pad(x+.69*s,.29,z-.27*s,.66*s,.42*s,.55*s,'#859c85');
+  }
+  const camps = [
+    [-25,-17.5,3],[-18,-17,3],[-12,-18.2,2.2],[17.5,-17.5,3],[19.1,-20.5,2.8],
+    [25,-19.5,2.3],[22.8,-22,1.95],[24.2,19,2.8],[-28,19.9,2.2]
+  ];
+  const trees = [];
+  for(let i=0;i<400 && trees.length<75;i++) {
+    const x=scaled(-30,30,campusRandom),z=scaled(-22.5,22.5,campusRandom);
+    if(nearLane(x,z)<2.53 || Math.abs(x-waterX(z))<3.3 || ((x>15.5&&z < -8.9)||(x>21&&z<1)||(x>4&&x<16&&z<-16.5)) ||
+      sockets.some(q=>Math.hypot(q.x-x,q.z-z)<2.2) ||
+      camps.some(([a,b,r])=>Math.hypot(a-x,b-z)<r) ||
+      trees.some(([a,b])=>Math.hypot(a-x,b-z)<2.15)) continue;
+    trees.push([x,z]);
+    if(campusRandom()<.77) tree(x,z,scaled(.56,1.03,campusRandom),pad,campusRandom);
+    else boulder(x,z,scaled(.5,1.12,campusRandom));
+  }
+  // Outer cliffs and a few snow-dusted ledges frame the board.
+  for (const [x,z,s] of [[-29,-19,1.3],[-23,-22,1.15],[28,19,1.5],[29,-17,1],[22,22,1.15],[-15,20,.75]]) {
+    for(let layer=0;layer<4;layer++) {
+      const size=(4.8-layer*.91)*s;
+      pad(x+layer*.18, .31+(layer+.5)*.73*s,z-layer*.13,size,.78*s,size*.78,
+        layer===3?'#aeb5a7':stone[layer]);
+    }
+  }
+
+  function cabin(x,z,s,color) {
+    pad(x,.32,z,3.2*s,.42,2.54*s,'#65766e');
+    pad(x,1.6*s,z,2.9*s,2.36*s,2.25*s,'#d0af82');
+    for(let roof=0;roof<4;roof++) {
+      pad(x,(2.68+roof*.29)*s,z,(3.46-roof*.69)*s,.33*s,2.84*s,color);
+    }
+    pad(x,.98*s,z+1.15*s,.61*s,1.46*s,.11,'#6d5038');
+    for(const dx of [-.92,.92]) pad(x+dx*s,1.72*s,z+1.16*s,.45*s,.56*s,.12,'#e6ca7c');
+    pad(x+1.17*s,2.76*s,z-.56*s,.41*s,1.18*s,.47*s,'#6f7978');
+  }
+  cabin(-25.3,-17.5,1,'#8f6554');
+  cabin(-19,-16.8,.78,'#759282');
+  cabin(-12.5,-18.3,.83,'#9a7461');
+  cabin(17,-17.7,.74,'#8a7558');
+  cabin(25.2,-19.9,.82,'#9e6359');
+  for(let i=0;i<7;i++){
+    const x=-27+i*1.35,z=-14.7;
+    pad(x,.7,z,.14,1.03,.15,'#866549');
+  }
+  pad(-23.0,.66,-14.7,8.6,.16,.13,'#a2835d');
+  pad(-23.0,1.07,-14.7,8.6,.15,.13,'#a2835d');
+  for(const [x,z,s] of [[-28,16.9,.8],[-29.4,9.5,.66],[25.9,13.0,.74]]) {
+    for(let level=0;level<5;level++) pad(x,.38+(level+.5)*.26*s,z,(3-level*.51)*s,.29*s,2.27*s,level%2?'#b8a278':'#c9b48b');
+    pad(x,.43,z+1.15*s,1.0*s,.42*s,.1,'#68553e');
+  }
+  for(const [x,z] of [[-28,10.7],[-27,15.4],[20.7,-11],[25.1,-11]]) {
+    pad(x,.78,z,.15,1.4,.15,'#5e5142');
+    pad(x,1.54,z,.33,.25,.33,'#ce813f');
+    pad(x,1.65,z,.13,.23,.14,'#ffd675');
+  }
+
+  // Beds, benches and the waterfront skyline sit behind the winding courtyard.
+  for(const [x,z,s] of [[-25.2,-17.8,1],[-18.5,-17,.93],[-12.8,-18.6,.84]]) {
+    pad(x,.35,z,4*s,.43,3.2*s,'#8c9185');
+    pad(x,1.78*s,z,3.77*s,3.08*s,2.82*s,'#b69274');
+    for(const floor of [1.16,2.29]) for(const dx of [-1.14,0,1.14]) {
+      pad(x+dx*s,floor*s,z+1.43*s,.48*s,.58*s,.09,'#526775');
+      pad(x+dx*s,(floor-.34)*s,z+1.46*s,.61*s,.13*s,.15,'#e9c794');
+    }
+    pad(x,3.37*s,z,4.09*s,.35*s,3.05*s,'#805f63');
+    pad(x+.94*s,3.63*s,z-.76*s,.51*s,.49*s,.65*s,'#746a69');
+  }
+  for(const [x,z] of [[-3.5,-10.2],[5.6,8.4],[15.7,15.5],[25.4,-5.1],[-10,15.7]]) {
+    pad(x,.58,z,1.75,.16,.45,'#a67852');
+    pad(x,.92,z-.18,1.75,.31,.12,'#b0835c');
+    for(const dx of [-.59,.59]) pad(x+dx,.33,z,.14,.48,.42,'#45616a');
+  }
+  for(const [dx,dz] of [[-.99,-.9],[-.99,.9],[.99,-.9],[.99,.9]]) {
+    pad(25.1+dx,1.17,17.5+dz,.2,1.93,.21,'#967659');
+  }
+  pad(25.1,.35,17.5,2.59,.32,2.46,'#a4a998');
+  for(let i=0;i<5;i++) pad(25.1,2.25+i*.15,17.5,2.95-i*.45,.18,2.65-i*.39,i%2?'#548878':'#427967');
+  const fountainX=waterX(-13.5);
+  const fountainZ=-13.5;
+  for(const z of [fountainZ-1.72,fountainZ+1.72]) pad(fountainX,-.16,z,3.3,.29,.19,'#b1c0ad');
+  for(const x of [fountainX-1.57,fountainX+1.57]) pad(x,-.16,fountainZ,.19,.29,3.38,'#b1c0ad');
+  pad(fountainX,-.12,fountainZ,1.35,.4,1.35,'#aeb9a5');
+  pad(fountainX,.34,fountainZ,.36,.90,.36,'#c3cdbf');
+  pad(fountainX,.82,fountainZ,.79,.16,.79,'#d0d7c3');
+  pad(fountainX,.94,fountainZ,.18,.21,.18,'#b3edf1');
+
+  // Miniature, stylized Baku: blue glass Flame Towers and the limestone Maiden Tower.
+  for(const [x,z,h,lean] of [[7.1,-19.55,6.45,-.24],[10.05,-21.4,9.4,.15],[13.7,-20.3,7.75,.36]]) {
+    const steps=13;
+    for(let n=0;n<steps;n++) {
+      const f=n/(steps-1);
+      const w=2.66*(1-f*.71);
+      const off=lean*h*f*f;
+      pad(x+off,.29+(n+.5)*h/steps,z-f*.73,w,h/steps+.025,w*.84,choose(['#477b9c','#5c91b3','#608ca9','#619bb8']));
+      pad(x+off-.06,.31+(n+.63)*h/steps,z-f*.73+w*.42+.019,w*.72,.105,.037,n%3===0?'#c7b8a2':'#87bfd3');
+    }
+  }
+  for(let tier=0;tier<10;tier++) {
+    const w=2.25-tier*.054;
+    const y=.46+tier*.40;
+    pad(-5.7,y,-19.2,w,.43,w*.67,tier%2?'#b6aa8d':'#bdb194');
+    pad(-5.7,y,-19.2,w*.69,.43,w,tier%2?'#c6bda4':'#b7ab8e');
+    if(tier%3===2) pad(-5.7,y,-19.2+w*.50,.29,.24,.06,'#6a6660');
+  }
+  pad(-5.7,4.49,-19.2,1.80,.22,1.64,'#d1c3a5');
+  for(const dx of [-.69,.69]) for(const dz of [-.66,.66]) pad(-5.7+dx,4.67,-19.2+dz,.31,.22,.28,'#c6ba9c');
+
+  const campusX=23, campusZ=-15.1;
+  const colonnade='#ead6aa', walls='#c6af89', cornice='#eddcc0', trim='#958775';
+  campus(campusX,.42,campusZ,10.9,.65,6.6,trim);
+  campus(campusX,.83,campusZ,10.52,.28,6.3,cornice);
+  campus(campusX,3.0,campusZ,10.22,4.11,5.72,walls);
+  campus(campusX,5.10,campusZ,10.65,.24,6.11,cornice);
+  campus(campusX,5.37,campusZ,10.25,.22,5.8,trim);
+  for(let n=0;n<6;n++) campus(campusX,5.52+n*.225,campusZ,10.28-n*.44,.26,5.83-n*.56,n%2?'#963f43':'#a94c4f');
+  for(const y of [1.55,2.7,3.82]) for(const dx of [-4.22,-3.13,-2.03,-1.05,1.05,2.03,3.13,4.22]) {
+    campus(campusX+dx,y,campusZ+2.868,.57,.69,.09,'#496c73');
+    campus(campusX+dx,y-.37,campusZ+2.91,.71,.13,.18,cornice);
+    campus(campusX+dx,y,campusZ+2.927,.075,.68,.03,'#a2b8ae');
+  }
+  for(const x of [campusX-5.11,campusX+5.11]) for(const dz of [-1.95,-.76,.55,1.74]) {
+    for(const y of [1.55,2.7,3.82]) campus(x,y,campusZ+dz,.09,.66,.60,'#4d737d');
+  }
+  campus(campusX,1.77,campusZ+2.93,1.41,1.7,.16,'#4e534d');
+  campus(campusX,1.77,campusZ+3.03,.105,1.6,.07,'#bca988');
+  for(let i=0;i<3;i++) campus(campusX,.26+i*.16,campusZ+3.65-i*.28,4.43,i*.24+.18,.80,'#d4c49f');
+  for(const dx of [-1.65,-.82,.82,1.65]) {
+    campus(campusX+dx,2.45,campusZ+3.49,.29,3.16,.29,colonnade);
+    campus(campusX+dx,.88,campusZ+3.49,.44,.22,.44,cornice);
+    campus(campusX+dx,3.98,campusZ+3.49,.43,.21,.42,cornice);
+  }
+  campus(campusX,4.25,campusZ+3.45,4.42,.35,1.37,cornice);
+  campus(campusX,4.60,campusZ+3.54,3.84,.54,1.05,'#28566e');
+  const glyphs = {
+    U:['10001','10001','10001','10001','01110'],
+    N:['10001','11001','10101','10011','10001'],
+    E:['11111','10000','11110','10000','11111'],
+    C:['01111','10000','10000','10000','01111'],
+    F:['1111','1000','1110','1000','1000'],
+    0:['0110','1001','1001','1001','0110'],
+    M:['01010','01010','11111','01010','01010']
+  };
+  function letters(text,x,y,z,size,colour) {
+    const width=[...text].reduce((sum,letter)=>sum+glyphs[letter][0].length+1,0)-1;
+    const blocks=[];
+    let offset=0;
+    for(const letter of text) {
+      glyphs[letter].forEach((row,i)=>[...row].forEach((bit,j)=>{
+        if(bit==='1') blocks.push([x+(offset+j-(width-1)/2)*size,y+(2-i)*size,z,size*.96,size*.96,size*.6,colour]);
+      }));
+      offset+=glyphs[letter][0].length+1;
+    }
+    return blocks;
+  }
+  campusBlocks.push(...letters('UNEC',campusX,4.61,campusZ+4.079,.086,'#f7e6ba'));
+  campus(campusX,7.00,campusZ,.105,1.82,.105,'#675f57');
+  for(const [i,color] of ['#238fba','#b84457','#47906c'].entries()) campus(campusX+.53,7.61-i*.16,campusZ,1.03,.164,.07,color);
+  for(const [x,y] of [[.43,7.45],[.50,7.51],[.50,7.39],[.63,7.45]]) campus(campusX+x,y,campusZ+.04,.055,.047,.022,'#fff2d8');
+  blockList(solids,dirtMaterial);
+  const university = blockList(campusBlocks,new THREE.MeshStandardMaterial({roughness:.87}));
+  const shadowGeo = new THREE.CircleGeometry(1,12);
+  shadowGeo.rotateX(-Math.PI/2);
+  const shadowMat = new THREE.MeshBasicMaterial({color:'#192d2d',transparent:true,opacity:.27,depthWrite:false});
+  const basic = new THREE.MeshBasicMaterial({vertexColors:true});
+  const voxelMat = new THREE.MeshStandardMaterial({vertexColors:true,roughness:.83});
+  const cloudMat = new THREE.MeshLambertMaterial({vertexColors:true,transparent:true,opacity:.88,depthWrite:false});
+
+  // Batch each voxel figure into one geometry with per-vertex colours.
+  function geometry(parts) {
+    const source=cube.attributes.position;
+    const normals=cube.attributes.normal;
+    const index=cube.index.array;
+    const positions=[], normal=[], colors=[];
+    for (const [x,y,z,w,h,d,col] of parts) {
+      tint.set(col);
+      for(const id of index) {
+        positions.push(x+source.getX(id)*w,y+source.getY(id)*h,z+source.getZ(id)*d);
+        normal.push(normals.getX(id),normals.getY(id),normals.getZ(id));
+        colors.push(tint.r,tint.g,tint.b);
+      }
+    }
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+    geo.setAttribute('normal',new THREE.Float32BufferAttribute(normal,3));
+    geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+    geo.computeBoundingSphere();
+    return geo;
+  }
+  const model = (parts,mat=voxelMat) => new THREE.Mesh(geometry(parts),mat);
+  const clouds = [];
+  for(let i=0;i<9;i++) {
+    const parts=[];
+    for(let j=0;j<7;j++) parts.push([rand(-4,4),rand(-.7,.5),rand(-1.6,1.6),rand(2.6,5.1),rand(.7,1.9),rand(1.6,3.2),choose(['#f6f5df','#e2edee','#f7f2e4'])]);
+    const cloud=model(parts,cloudMat);
+    cloud.position.set(rand(-49,49),rand(13,22),rand(-47,-30));
+    scene.add(cloud);
+    clouds.push(cloud);
+  }
+
+  // Kollokvium sheets, Aralıq stamp mobs, Qayıb drones, Semestr stacks and the Kəsr retake.
+  const quiz = [
+    [0,.52,0,.58,.65,.28,'#89c7a1'],[0,.55,-.13,.44,.54,.04,'#d8ead0'],[.16,.81,.005,.27,.17,.29,'#b8d8a4'],
+    [-.15,.60,-.16,.10,.11,.03,'#2c574f'],[.15,.60,-.16,.10,.11,.03,'#2c574f'],
+    [0,.37,-.17,.31,.055,.037,'#669e7f'],[0,.29,-.17,.23,.047,.037,'#669e7f'],
+    [-.34,.39,.02,.14,.36,.20,'#6aa786'],[.34,.38,.02,.14,.38,.21,'#6aa786']
+  ];
+  const midterm = [
+    [0,.73,0,.80,.89,.59,'#b87342'],[0,.84,-.31,.66,.79,.09,'#f2cd8d'],
+    [0,1.19,-.34,.33,.16,.12,'#8c604d'],[-.19,.93,-.38,.12,.13,.04,'#6d484a'],
+    [.19,.93,-.38,.12,.13,.04,'#6d484a'],[0,.71,-.38,.42,.061,.045,'#b47b63'],
+    [-.07,.58,-.38,.28,.058,.043,'#b47b63'],[-.48,.61,0,.24,.52,.33,'#cd9b5a'],
+    [.47,.60,.02,.24,.56,.35,'#cd9b5a'],[.15,.55,-.43,.23,.21,.045,'#d05a54']
+  ];
+  const attendance = [
+    [0,.2,0,.69,.46,.79,'#9b79ca'],[0,.34,-.13,.61,.28,.46,'#dabce8'],
+    [0,.22,-.42,.57,.25,.16,'#56467e'],[-.14,.23,-.51,.095,.095,.045,'#ff98b5'],
+    [.14,.23,-.51,.095,.095,.045,'#ff98b5'],[0,.12,.47,.30,.17,.35,'#715a9f'],
+    [0,-.087,0,.34,.15,.45,'#bfa0dc'],[0,-.18,.07,.21,.12,.31,'#c997df'],
+    [0,.51,-.05,.075,.27,.067,'#836abb'],[0,.65,-.05,.19,.13,.16,'#f0c582']
+  ];
+  const finalExam = [
+    [0,.87,0,1.15,1.05,.97,'#53647f'],[0,.71,-.53,.84,.58,.15,'#8b96ae'],
+    [0,1.44,-.13,.76,.61,.65,'#6788a9'],[0,1.48,-.49,.60,.45,.12,'#d4c5a8'],
+    [-.16,1.49,-.56,.12,.10,.04,'#3b4863'],[.16,1.49,-.56,.12,.10,.04,'#3b4863'],
+    [0,.52,-.58,.89,.13,.13,'#dcc9a6'],[0,.76,-.59,.94,.15,.13,'#d7c6a6'],[0,.99,-.59,.94,.15,.13,'#ded0b7'],
+    [-.66,.89,0,.39,.81,.61,'#4f6384'],[.66,.89,0,.39,.81,.61,'#4f6384'],
+    [-.68,1.31,.02,.49,.31,.72,'#8f9fb9'],[.68,1.31,.02,.49,.31,.72,'#8f9fb9']
+  ];
+  const retake = [
+    [0,1.18,0,1.39,1.5,1.15,'#74424e'],[0,1.18,-.61,1.05,.91,.19,'#3c394b'],
+    [0,1.42,-.74,.51,.38,.16,'#e25e60'],[0,1.42,-.85,.24,.21,.09,'#ffd488'],
+    [0,2.03,-.10,.86,.75,.80,'#654b5e'],[0,2.08,-.54,.65,.50,.10,'#2e293c'],
+    [-.20,2.13,-.61,.15,.125,.07,'#ff9684'],[.20,2.13,-.61,.15,.125,.07,'#ff9684'],
+    [-.4,2.44,-.09,.21,.43,.29,'#ab6873'],[.4,2.44,-.09,.21,.43,.29,'#ab6873'],
+    [-.88,1.21,0,.44,1.05,.67,'#744758'],[.88,1.21,0,.44,1.05,.67,'#744758'],
+    [-.79,1.75,-.03,.77,.37,.90,'#ac5e64'],[.79,1.75,-.03,.77,.37,.90,'#ac5e64'],
+    [-.88,.82,-.32,.49,.22,.29,'#d07672'],[.88,.82,-.32,.49,.22,.29,'#d07672']
+  ];
+  const enemyTypes = {
+    runner:{name:'Quiz / Kollokvium',geo:geometry(quiz),health:22,speed:7.4,damage:1,radius:.40,bar:1.02,color:'#82bb99',stride:23},
+    midterm:{name:'Midterm / Aralıq İmtahan',geo:geometry(midterm),health:39,speed:5.65,damage:1,radius:.47,bar:1.41,color:'#dd9d59',stride:12},
+    brute:{name:'Final / Semestr İmtahanı',geo:geometry(finalExam),health:85,speed:3.38,damage:2,radius:.68,bar:1.99,color:'#8b9bb4',stride:6},
+    flyer:{name:'Attendance Limit / Qayıb',geo:geometry(attendance),health:36,speed:6.15,damage:1,radius:.44,bar:1.01,color:'#c291e1',stride:15},
+    boss:{name:'KƏSR',geo:geometry(retake),health:340,speed:2.50,damage:7,radius:.98,bar:2.98,color:'#e87877',stride:4.5}
+  };
+  const newExams=[
+    ['essay','Sərbəst İş / Referat',30,4.80,1,'#e0b776','Anti-plagiat qalxanı ilk 2 zərbəni bloklayır. Kofe və alov iki qatı bir dəfəyə qırır.'],
+    ['oral','Şifahi Sorğu / Seminar',26,8.20,1,'#ff9cba','İlk dondurma və ya ləngimədən sonra 4 saniyə qüllələrdən +40% zərər alır.'],
+    ['intern','İstehsalat Təcrübəsi Hesabatı',62,4.10,2,'#78d5ae','Hər 4 saniyə +6 can bərpa edir. Lazer və yanma bərpanı dayandırır.'],
+    ['debt','Kredit Borcu (Alt Qrup)',54,4.45,2,'#cd92f2','Məğlub olduqda 2 Təkrar İmtahan buraxır.'],
+    ['plagiarism','Plagiat Yoxlaması (Turnitin)',48,5.10,2,'#ff9d64','4 xana radiusunda eyni tipli qüllələrin atış sürətini 25% azaldır.'],
+    ['lab','Laboratoriya İşi',70,3.60,2,'#77dbec','Dondurma və ləngiməyə 70% müqavimət göstərir. Karandaş zərbələrinə qarşı zirehsizdir.']
+  ];
+  for(const [index,[id,name,health,speed,damage,color,detail]] of newExams.entries()) {
+    const base=id==='oral'?quiz:id==='lab'?finalExam:midterm;
+    enemyTypes[id]={name,health,speed,damage,color,detail,radius:.49,bar:id==='lab'?2:1.45,stride:id==='oral'?20:9,
+      geo:geometry([...base.map(([x,y,z,w,h,d,c],i)=>[x,y,z,w,h,d,i%3===0?color:c]),
+        [0,1.35+(id==='lab'?.42:0),0,.42+index*.055,.14,.34,color]])};
+  }
+  const essayShieldGeo=geometry([[0,.77,-.58,.73,.77,.12,'#59699b'],[0,.78,-.66,.54,.56,.06,'#9bbbed']]);
+  const bossProfiles={
+    retake:{...enemyTypes.boss,detail:'Sürətlənir. Hər 30% can itkisində Təkrar İmtahan çağırır və ya bir tələbəni yatırdır.'},
+    inspection:{...enemyTypes.boss,name:'Dekanat Yoxlaması',health:305,speed:2.82,damage:6,color:'#80f3c5',
+      geo:geometry([...retake.map(([x,y,z,w,h,d],i)=>[x,y,z,w,h,d,i%3===0?'#387972':'#b7daba']),
+        [0,2.54,-.08,1.31,.17,1.23,'#274e53'],[.43,1.16,-.82,.66,.87,.10,'#ffefbe']]),
+      detail:'6,5 məsafədə Kollokvium, aralıq imtahanı və Qayıb görünməz olur və +25% sürətlənir. Dondurma onları üzə çıxarır.'},
+    state:{...enemyTypes.boss,name:'Yekun Dövlət İmtahanı',health:390,speed:2.28,damage:8,color:'#ffa062',
+      geo:geometry([...retake.map(([x,y,z,w,h,d],i)=>[x,y,z,w,h,d,i%3===0?'#956034':'#5c537b']),
+        [0,2.54,-.10,1.52,.23,1.14,'#f4c175'],[-.66,2.79,-.22,.26,.49,.33,'#ee9966'],[.66,2.79,-.22,.26,.49,.33,'#ee9966']]),
+      detail:'Hər 25% can itkisində təsadüfi yol hissəsi seçir. Qırmızı zonadakı qüllələr 7 saniyə deaktiv olur.'}
+  };
+  for(const [id,name,health,speed,damage,color,detail] of [
+    ['accreditation','Akkreditasiya Komissiyası',440,2.15,9,'#91baff','Hər 5 saniyə 5 xana radiusunda Wi-Fi, Bufet və kombo bonuslarını 4 saniyə söndürür.'],
+    ['diploma','Diplom İşi Müdafiəsi',520,2,10,'#e4a1ff','66% canda 2 Sərbəst İş çağırır. 33% canda 1 Final çağırır və 4 saniyə 50% zireh qalxanı alır.']
+  ]) bossProfiles[id]={...enemyTypes.boss,name,health,speed,damage,color,detail,
+    geo:geometry([...retake.map(([x,y,z,w,h,d,c],i)=>[x,y,z,w,h,d,i%3===0?color:c]),
+      [0,2.68,.08,id==='diploma'?1.4:1.05,.24,1.1,color],[0,1.3,-.83,.61,.63,.12,color]])};
+  const bossType=week=>week===10?'inspection':week===15?'state':
+    week>=20?(week%10===0?'accreditation':'diploma'):'retake';
+  const bossAura=Object.fromEntries(Object.entries(bossProfiles).map(([key,{color}])=>[key,
+    new THREE.MeshBasicMaterial({color,transparent:true,opacity:.72,depthWrite:false,side:THREE.DoubleSide})]));
+  const footGeo = {
+    runner:geometry([[0,.16,0,.13,.30,.34,'#3c785f']]),
+    midterm:geometry([[0,.16,0,.23,.31,.38,'#88604b']]),
+    brute:geometry([[0,.21,0,.39,.39,.53,'#445470']]),
+    boss:geometry([[0,.26,0,.48,.49,.59,'#4d3449']])
+  };
+  const wingGeo = geometry([[.24,0,.03,.49,.15,.52,'#795b9e'],[.58,-.06,.24,.32,.12,.41,'#c4a4e0'],[.79,-.1,.31,.15,.12,.25,'#e7b1de']]);
+  const towerStats = {
+    arrow:    {name:'Əlaçı Tələbə',cost:towerCosts.arrow,range:8.6,damage:11,delay:.43,speed:25,color:'#b9e69e',core:'#76a382'},
+    cannon:   {name:'Kofeman Tələbə',cost:towerCosts.cannon,range:10.1,damage:27,delay:1.13,speed:16,color:'#ffbd73',core:'#c58561'},
+    frost:    {name:'Chill / IT Tələbə',cost:towerCosts.frost,range:7.2,delay:1.14,color:'#85eafa',core:'#4ab7cb'},
+    storm:    {name:'Proqramçı / Smartboard',cost:towerCosts.storm,range:10.0,damage:22,color:'#d8aeff',core:'#a782ce'},
+    flame:    {name:'Gecə Oxuyan',cost:towerCosts.flame,range:6.2,damage:10,delay:.52,speed:20,color:'#ff8f45',core:'#d87742'}
+  };
+  const towerKinds=Object.keys(towerStats);
+  const tileBuffs={
+    wifi:{name:'Wi-Fi Nöqtəsi',detail:'+25% atış məsafəsi',color:'#9ce6ff'},
+    buffet:{name:'Bufet Masası',detail:'Yaxın qüllələrə +20% zərər',color:'#ffcf84'},
+    hill:{name:'Yüksək Təpə',detail:'Qayıb dronlarına 1,5× zərər',color:'#e2b7ff',height:.54}
+  };
+  const specializations={
+    arrow:{
+      magistr:{name:'Magistr',detail:'+55% məsafə · Hər üçüncü atış 2× zərər',range:1.55,rate:.8,critical:true},
+      delegate:{name:'Qrup Nümayəndəsi',detail:'Yaxın qüllələrin atış sürəti +20%',support:1.2}
+    },
+    cannon:{
+      barista:{name:'Baş Barista',detail:'+45% sıçrayış radiusu',splash:1.45},
+      espresso:{name:'Espresso Ustası',detail:'+35% atış sürəti',rate:1.35}
+    },
+    frost:{
+      alpine:{name:'Soyuq Dalğa',detail:'50% ləngimə · Təsir 2,4 saniyə qalır',slow:.50,chill:2.4},
+      radar:{name:'Kampus Radarı',detail:'+35% skan və üzə çıxarma məsafəsi',range:1.35}
+    },
+    storm:{
+      research:{name:'Lazer Laboratoriyası',detail:'Lazer eyni hədəfdə daha çox güc yığır',ramp:3.2},
+      relay:{name:'Şəbəkə İnzibatçısı',detail:'Lazer ikinci hədəfə 40% güclə sıçrayır',chain:true}
+    },
+    flame:{
+      blaze:{name:'Alov Ustası',detail:'Daha geniş sahəni alovlandırır',angle:.42},
+      marathon:{name:'Marafonçu',detail:'Yanma 4,5 saniyə çəkir və +40% zərər vurur',burnTime:4.5,burnPower:1.4}
+    }
+  };
+  const roadRules={
+    turnstile:{name:'Sıra Gözləməsi / Turniket',short:'Turniket',cost:35,charges:5,color:'#f7e696',
+      detail:'İlk 5 imtahanı 3 saniyə saxlayır.'},
+    coffee:{name:'Tökülmüş Kofe Ləkəsi',short:'Kofe ləkəsi',cost:30,charges:4,color:'#eea674',
+      detail:'İlk 4 imtahanı 2 xana geri sürüşdürür.'},
+    volunteers:{name:'Tələbə Könüllüləri',short:'Könüllülər',cost:105,color:'#8cf6cc',
+      detail:'Kəsişmədə 3 könüllü quru imtahanlarını saxlayır. Hər könüllü 15 saniyə sonra geri qayıdır.'}
+  };
+  const volunteerStats={count:3,health:95,damage:22,recovery:15};
+  const relics={
+    papers:{name:'Köhnə İmtahan Sualları',detail:'Hər 4-cü hücum zəif nöqtəyə dəyir. Kritik zərər +15% artır.'},
+    card:{name:'Tələbəplus Kartı',detail:'Hər tamamlanan dalğada qalan AZN-ə +10% keşbek.'},
+    pencil:{name:'Ehtiyat Qələm',detail:'Bütün qüllələrin atış sürəti +12% artır.'}
+  };
+  const fusionStats={
+    arrow:{name:'İmtahan Komissiyası · Əlaçılar',damage:1.8,rate:1.2,range:1.35},
+    cannon:{name:'İmtahan Komissiyası · Baristalar',damage:1.65,rate:1.25,range:1.23,splash:1.65},
+    frost:{name:'Tələbə Elmi Cəmiyyəti · İqlim',damage:2,rate:1.22,range:1.40,slow:.50,chill:2.5},
+    storm:{name:'Tələbə Elmi Cəmiyyəti · Foton',damage:1.78,rate:1.14,range:1.32,ramp:3.35},
+    flame:{name:'İmtahan Komissiyası · Gecə qrupu',damage:1.75,rate:1.25,range:1.31,angle:.40}
+  };
+  const docentStats={name:'Dosent',damage:1.9,rate:1.3,global:true};
+  const relicRanks={papers:0,card:0,pencil:0}, earnedRelics=new Set(), bossWins=new Map();
+  const deployed={}, defeated={};
+  let relicOffer=null;
+  const cooldowns={};
+  const waveEvents=new Map();
+  function towerShape(kind,appearance) {
+    const hoodie=appearance?.color??towerStats[kind].core;
+    const hair={arrow:'#5b4446',cannon:'#624040',frost:'#493f5b',storm:'#4b3d56',flame:'#986151'}[kind];
+    const skin={arrow:'#e5ba94',cannon:'#bc8b71',frost:'#d1a58b',storm:'#b27b67',flame:'#edc09f'}[kind];
+    const base=[
+      [0,.16,0,2.02,.31,1.93,'#758778'],[0,.35,0,1.77,.13,1.65,'#d7caae'],
+      [-.70,.49,.60,.2,.17,.22,hoodie],[.70,.49,.60,.2,.17,.22,hoodie],
+      [0,.58,.35,.72,.39,.70,'#857569']
+    ];
+    const student=[
+      [0,.62,.32,.64,.72,.55,hoodie],[0,1.02,.35,.52,.22,.42,hoodie],
+      [0,1.26,.27,.57,.55,.52,skin],[0,1.54,.33,.61,.19,.59,hair],
+      [0,1.35,.53,.56,.34,.18,hair],[-.25,1.35,.25,.14,.32,.44,hair],
+      [-.13,1.29,-.003,.09,.096,.035,'#504250'],[.13,1.29,-.003,.09,.096,.035,'#504250'],
+      [0,1.10,-.005,.18,.05,.025,'#ad786b'],
+      [-.4,.68,-.06,.18,.37,.55,hoodie],[.4,.68,-.06,.18,.37,.55,hoodie],
+      [-.4,.61,-.355,.16,.16,.17,skin],[.4,.61,-.355,.16,.16,.17,skin],
+      [0,.67,.62,.47,.47,.25,'#5a6173'],[0,.67,.77,.24,.3,.07,hoodie],
+      [0,.51,-.45,1.53,.18,1.05,'#bd9b74'],
+      [-.61,.23,-.77,.16,.48,.17,'#647780'],[.61,.23,-.77,.16,.48,.17,'#647780']
+    ];
+    const head = {
+      arrow:[[-.12,.66,-.68,.49,.10,.48,'#eee2c5'],[.38,.68,-.58,.08,.075,.57,'#dfad64'],
+        [.54,.70,-.45,.08,.075,.48,'#8dd29f'],[0,1.28,-.022,.43,.14,.053,'#5e5366'],
+        [-.12,1.28,-.058,.123,.083,.022,'#b7e6dd'],[.12,1.28,-.058,.123,.083,.022,'#b7e6dd']],
+      cannon:[[-.23,.79,-.58,.30,.35,.30,'#ebd6bd'],[-.23,.972,-.58,.235,.035,.236,'#8d514a'],
+        [-.418,.79,-.56,.14,.17,.10,'#e9cbb3'],[.34,.78,-.77,.20,.31,.21,'#bb775f'],[.34,.956,-.77,.19,.043,.20,'#ffe3ad']],
+      frost:[[0,.655,-.66,.87,.088,.63,'#70889c'],[0,.917,-.95,.87,.47,.10,'#67889f'],
+        [0,.918,-1.018,.74,.36,.018,'#a2eae9'],[0,.967,-1.036,.19,.091,.009,'#d4fcf2'],
+        [0,1.086,-1.038,.35,.04,.015,'#f0f8e8'],[-.21,1.132,-1.038,.08,.06,.018,'#f0f8e8'],[.21,1.132,-1.038,.08,.06,.018,'#f0f8e8']],
+      storm:[...[-.41,.41].flatMap(dx=>[[dx,.98,-.80,.73,.49,.115,'#5a5d7a'],
+        [dx,.98,-.866,.59,.36,.045,'#8e7fbc'],[dx,.98,-.9,.43,.15,.02,'#c7b2ec'],
+        [dx,.716,-.74,.13,.19,.14,'#636780']]),[0,.66,-.30,.73,.085,.25,'#757688']],
+      flame:[[-.25,.665,-.65,.46,.12,.49,'#f4d4a6'],[.25,.665,-.65,.46,.12,.49,'#ffe1ad'],
+        [0,.593,-.66,1.0,.06,.55,'#a96259'],[.18,.91,-.79,.20,.41,.23,'#f2a756'],
+        [-.15,.85,-.73,.22,.29,.22,'#ffe0a1'],[.19,1.11,-.77,.095,.14,.12,'#ffca70']]
+    };
+    return {base:geometry(base),head:geometry(student.concat(head[kind]))};
+  }
+  const towerGeos=Object.fromEntries(towerKinds.map(kind=>[kind,{
+    ...towerShape(kind),
+    band:geometry([[0,.75,0,1.28,.12,1.25,towerStats[kind].core]]),
+    lamp:geometry([[0,0,0,.20,.19,.19,towerStats[kind].color]]),
+  }]));
+  const skinGeos=new Map();
+  let runSkin=null, progressRun=null, completedWeeks=0, scoreBaseline={weeks:0,kills:0};
+  let semesterRun=null, bossSequence=0;
+  const wavePortalCounts=new Map();
+  function towerGeometry(kind) {
+    const original=towerGeos[kind];
+    if(!runSkin?.color) return original;
+    const key=runSkin.id+'/'+kind;
+    if(!skinGeos.has(key)) skinGeos.set(key,{...original,...towerShape(kind,runSkin)});
+    return skinGeos.get(key);
+  }
+  function startProgressRun(mode) {
+    scoreBaseline={weeks:completedWeeks,kills,semester:semester?.balance(semesterRun)??0};
+    progressRun=progress?.start('semester-defense',mode==='daily'?mode:mode+'-'+difficulty,ticketDay)??null;
+  }
+  const ringGeo = new THREE.RingGeometry(.83,1,22);
+  ringGeo.rotateX(-Math.PI/2);
+  const caps = geometry([[0,1.68,.28,.63,.11,.60,'#32384d'],[0,1.755,.28,.91,.055,.77,'#414558'],
+    [.29,1.63,-.095,.06,.25,.055,'#f2c779']]);
+  const accentStrip = geometry([[0,.50,-.99,1.32,.08,.045,'#bdf5dc'],[-.63,.50,-.59,.045,.075,.59,'#9dd9da'],
+    [.63,.50,-.59,.045,.075,.59,'#9dd9da']]);
+  const gradeGeos = ['F','0'].map(letter=>geometry(letters(letter,0,0,0,.168,letter==='F'?'#ffb6a8':'#fff2b8')));
+  const manatFront=letters('M',0,0,.11,.114,'#ffe7a1');
+  const manatGeo=geometry([[0,0,0,.88,1.08,.15,'#d69a4f'],[0,0,0,1.09,.83,.15,'#e7b255'],
+    [0,0,0,.84,.84,.185,'#ecb959'],...manatFront,...manatFront.map(([x,y,z,w,h,d,colour])=>[-x,y,-z,w,h,d,colour])]);
+  const supplies = {
+    particles:new THREE.InstancedMesh(cube,new THREE.MeshBasicMaterial(),460),
+    paper:new THREE.InstancedMesh(cube,new THREE.MeshBasicMaterial({color:'#fff3c9'}),48),
+    money:new THREE.InstancedMesh(manatGeo,basic,200),
+    rear:new THREE.InstancedMesh(plate,new THREE.MeshBasicMaterial({color:'#18272d',transparent:true,opacity:.85,depthTest:false}),160),
+    front:new THREE.InstancedMesh(plate,new THREE.MeshBasicMaterial({depthTest:false}),160),
+  };
+  supplies.rear.renderOrder=20; supplies.front.renderOrder=21;
+  for(const batch of Object.values(supplies)) {
+    batch.frustumCulled=false;
+    batch.count=0;
+    batch.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    scene.add(batch);
+  }
+  const particles=window.UNECParticles.create();
+  const projectiles=[], papers=[], rings=[], grades=[], enemies=[], towers=[];
+  const rippleGeo = geometry([[0,0,0,.7,.026,.08,'#a2d6d7'],[.5,0,-.12,.22,.026,.05,'#b0e5db']]);
+  const ripples = Array.from({length:26},(_,i)=>{
+    const mesh=new THREE.Mesh(rippleGeo,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.42}));
+    scene.add(mesh);
+    return {mesh,z:rand(-24,24),x:rand(-1.55,1.55),v:rand(1.3,2.35)};
+  });
+  const shotGeo = {
+    arrow: geometry([[0,0,.08,.11,.11,.66,'#ffcb72'],[0,0,-.26,.095,.095,.17,'#e9cfab'],[0,0,-.36,.051,.051,.10,'#4f5962'],[0,0,.43,.12,.12,.16,'#ec9a9c']]),
+    cannon: geometry([[0,0,0,.34,.36,.34,'#f4d7ae'],[.215,-.04,0,.13,.19,.091,'#f6ddb4'],[0,.181,0,.25,.033,.25,'#a45d45'],[0,-.089,-.173,.27,.15,.04,'#8dc3af']]),
+    flame: geometry([[0,-.071,0,.31,.072,.43,'#c96759'],[0,-.015,0,.28,.07,.39,'#fde5b1'],[0,.08,.05,.18,.19,.28,'#ff913f'],[0,.194,-.03,.10,.123,.16,'#ffd581']]),
+  };
+  const maxLives=20;
+  const modes={easy:{hp:.80,speed:.92},normal:{hp:1,speed:1},hard:{hp:1.31,speed:1.10}};
+  let time=0, logic=0, wave=0, gold=startingGold, health=maxLives, kills=0, speed=1,
+    difficulty='normal', endless=false, phase='menu', nextWaveAt=0, canRushAt=0, fxAt=0, lastHealth=0,
+    scholarship=0, totalGold=0, totalBuilt=0, lastSpawn=0;
+  const pending=[], popups=[], waveLedger=new Map();
+  const laserMat=new THREE.MeshBasicMaterial({color:'#db98ff',transparent:true,opacity:.66,
+    depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false});
+  const noSpecialty={};
+  const specialtyOf=tower=>tower.fusion??specializations[tower.kind][tower.specialty]??noSpecialty;
+  const heightOf=slot=>tileBuffs[slot.buff]?.height??0;
+  function campusBlackout() {
+    for(const event of waveEvents.values()) if(event.kind==='blackout') return true;
+    return false;
+  }
+  const campusRangeRate=()=>campusBlackout()?weeklyEvents.blackout.range:1;
+  const campusDamageRate=()=>campusBlackout()?weeklyEvents.blackout.damage:1;
+  const buffsOff=tower=>tower.auditUntil>time;
+  const damageBonus=tower=>buffsOff(tower)?1:tower.bonuses.damage;
+  const placementRange=(kind,slot)=>towerStats[kind].range*(slot.buff==='wifi'?1.25:1)*campusRangeRate();
+  function rangeOf(tower) {
+    const rate=campusRangeRate();
+    if(!tower.fusion?.global) return (towerStats[tower.kind].range+(tower.level-1)*.75)*
+      (buffsOff(tower)?1:tower.bonuses.range)*(specialtyOf(tower).range??1)*rate;
+    if(rate===1) return Infinity;
+    if(tower.roadReach?.bounds!==mapBounds) {
+      let farthest=0;
+      for(const {road} of fronts) for(const cell of road.cells) {
+        farthest=Math.max(farthest,distanceBetween(tower.slot,cellPoint(cell)));
+      }
+      tower.roadReach={bounds:mapBounds,distance:farthest};
+    }
+    return tower.roadReach.distance*rate;
+  }
+  const fireRate=tower=>(buffsOff(tower)?tower.bonuses.support:tower.bonuses.rate)*(tower.flagged?.75:1)*(specialtyOf(tower).rate??1)*
+    (tower.boostUntil>time?abilityRules.boost.rate:1)*(1+.12*relicRanks.pencil);
+  const shotDelay=tower=>towerStats[tower.kind].delay/(tower.kind==='frost'?1:1+.13*(tower.level-1));
+  const baseDamage=tower=>(tower.kind==='frost'?[0,3,7][tower.level-1]:
+    towerStats[tower.kind].damage*(1+(tower.level-1)*(tower.kind==='storm'?.48:.53)))*(tower.fusion?.damage??1);
+  const towerAsleep=tower=>Math.max(tower.stunnedUntil,tower.zonedUntil??0)>time;
+  function criticalDamage(tower,native=false,ordinal=tower.shots) {
+    const crit=native||(relicRanks.papers>0&&ordinal%4===0);
+    return baseDamage(tower)*(native?2:1)*(crit?1+.15*relicRanks.papers:1);
+  }
+  const buffRange=7.5;
+  const distanceBetween=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+  const synergies={
+    'cannon:flame':{name:'Kofe və gecə dərsi (+15% atış sürəti)',rate:.15},
+    'arrow:frost':{name:'Sakit hazırlıq (+12% məsafə)',range:.12},
+    'frost:storm':{name:'Texnoloji duet (+15% zərər)',damage:.15}
+  };
+  const studyPair={name:'Birgə hazırlıq (+5% atış sürəti)',rate:.05};
+  function syncTowerBonuses() {
+    const buffets=sockets.filter(slot=>slot.buff==='buffet');
+    for(const tower of towers) {
+      const {slot}=tower;
+      let comboRate=0, comboRange=0, comboDamage=0, support=1;
+      const pairs=new Set();
+      for(const peer of towers) {
+        if(peer===tower) continue;
+        const distance=distanceBetween(peer.slot,slot);
+        if(distance<=8.5) support=Math.max(support,specialtyOf(peer).support??1);
+        if(peer.kind===tower.kind||distance>6.5) continue;
+        const pair=synergies[[peer.kind,tower.kind].sort().join(':')]??studyPair;
+        pairs.add(pair.name);
+        comboRate=Math.max(comboRate,pair.rate??0);
+        comboRange=Math.max(comboRange,pair.range??0);
+        comboDamage=Math.max(comboDamage,pair.damage??0);
+      }
+      const nearBuffet=buffets.some(table=>table!==slot&&distanceBetween(table,slot)<=buffRange);
+      tower.bonuses={
+        range:(slot.buff==='wifi'?1.25:1)*(1+comboRange),
+        damage:(nearBuffet?1.2:1)*(1+comboDamage),
+        rate:(1+comboRate)*support, nearBuffet, support, pairs:[...pairs]
+      };
+    }
+  }
+  const upgradeCost=tower=>upgradePrice(towerStats[tower.kind].cost,tower.level);
+  const sellValue=tower=>refund(tower.invested);
+  const studentMat=voxelMat.clone();
+  const statusMaterials=Object.fromEntries(Object.entries({stun:'#c1b5ff',boost:'#ffd865',pair:'#9be6cb',zone:'#ff937d'}).map(([key,color])=>[
+    key,new THREE.MeshBasicMaterial({color,transparent:true,opacity:.72,depthWrite:false,side:THREE.DoubleSide})
+  ]));
+  const glowCanvas=document.createElement('canvas');
+  glowCanvas.width=glowCanvas.height=32;
+  const glowContext=glowCanvas.getContext('2d');
+  const glowGradient=glowContext.createRadialGradient(16,16,0,16,16,16);
+  glowGradient.addColorStop(0,'#ffce87');
+  glowGradient.addColorStop(.45,'#f9ac5477');
+  glowGradient.addColorStop(1,'#f9ac5400');
+  glowContext.fillStyle=glowGradient;
+  glowContext.fillRect(0,0,32,32);
+  const glowTexture=new THREE.CanvasTexture(glowCanvas);
+  glowTexture.colorSpace=THREE.SRGBColorSpace;
+  const glowMat=new THREE.MeshBasicMaterial({map:glowTexture,transparent:true,depthWrite:false,
+    blending:THREE.AdditiveBlending,toneMapped:false});
+  const spotlightGeo=new THREE.ConeGeometry(1.65,1.55,12,1,true).translate(0,.95,0);
+  const spotlightMat=new THREE.MeshBasicMaterial({color:'#ffbb72',transparent:true,depthWrite:false,
+    blending:THREE.AdditiveBlending,toneMapped:false});
+  const boostBoltGeo=new THREE.BufferGeometry().setFromPoints([
+    V(.46,.37,.12),V(.85,.76,.20),V(.56,.82,.08),V(.98,1.27,.16),V(.5,1.25,.04),V(.74,1.79,.17)
+  ]);
+  const boostBoltMat=new THREE.LineBasicMaterial({color:'#fff2a9',transparent:true,opacity:.86,
+    depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false});
+
+  function dust(position,color,n=12,speed=4,size=.22,life=.6,lift=2,gravity=10,coin=false) {
+    const count=Math.min(n,window.UNECParticles.capacity-particles.sprites.length);
+    for(let i=0;i<count;i++) particles.push({
+      x:position.x,y:position.y,z:position.z,vx:rand(-speed,speed),vy:rand(0,lift),vz:rand(-speed,speed),
+      size:rand(.55,1.7)*size,life:rand(.55,1.2)*life,age:0,g:gravity,color,spin:rand(-4,4),coin
+    });
+  }
+  function boostSparks(tower,count=5) {
+    const source=tower.root.position.clone().add(V(0,1.35,0));
+    dust(source,'#fff4a3',count,1.45,.095,.31,1.6,2.6);
+    dust(source,'#b6efff',Math.ceil(count/2),1.12,.085,.28,1.2,2.8);
+  }
+  function shock(position,color,radius=.5,timeToLive=.35) {
+    if(rings.length>=25) return;
+    const mat=new THREE.MeshBasicMaterial({color,transparent:true,opacity:.8,depthWrite:false,
+      side:THREE.DoubleSide,blending:THREE.AdditiveBlending});
+    const mesh=new THREE.Mesh(ringGeo,mat);
+    mesh.position.copy(position);
+    mesh.position.y=Math.max(mesh.position.y,.24);
+    mesh.scale.set(radius,radius,radius);
+    scene.add(mesh); rings.push({mesh,radius,age:0,life:timeToLive});
+  }
+
+  const roadSpots=new Map(), roadDefenses=new Map(), zones=[];
+  const roadMeshes={
+    turnstile:geometry([[-.57,.37,0,.16,.74,.27,'#4b5559'],[.57,.37,0,.16,.74,.27,'#4b5559'],
+      [0,.49,0,1.21,.19,.20,'#fae19a'],[-.33,.51,-.11,.20,.18,.04,'#b98158'],[.33,.51,-.11,.20,.18,.04,'#b98158']]),
+    coffee:geometry([[0,.025,0,1.04,.05,.80,'#573324'],[-.31,.03,.24,.67,.06,.45,'#714331'],
+      [.33,.03,-.24,.57,.057,.42,'#a06747'],[-.38,.08,-.38,.34,.14,.29,'#e5bb87']]),
+    volunteers:geometry([[0,.04,0,1.05,.08,1.05,'#558e7a'],[0,.09,0,.76,.045,.76,'#92d6b7']])
+  };
+  const volunteerGeo=geometry([[0,.44,0,.41,.57,.35,'#5bacc1'],[0,.83,0,.38,.32,.33,'#edbd91'],
+    [0,.99,.015,.42,.11,.37,'#423a51'],[-.14,.44,-.20,.19,.35,.12,'#b2dfb9'],
+    [.11,.17,.04,.15,.29,.23,'#2c536a'],[-.11,.17,.04,.15,.29,.23,'#2c536a']]);
+  const zoneGeo=geometry([[0,.03,0,1.43,.052,1.43,'#cd4d56'],
+    [-.32,.068,-.32,.28,.04,.28,'#ffe0cf'],[0,.068,0,.28,.04,.28,'#ffe0cf'],[.32,.068,.32,.28,.04,.28,'#ffe0cf'],
+    [-.32,.068,.32,.28,.04,.28,'#ffe0cf'],[.32,.068,-.32,.28,.04,.28,'#ffe0cf']]);
+  function refreshRoadSpots() {
+    roadSpots.clear();
+    for(const {road} of fronts) for(let i=2;i<road.cells.length-2;i++) {
+      const cell=road.cells[i], key=cellKey(cell);
+      if(roadSpots.has(key)) continue;
+      const neighbors=cardinalSteps.filter(([dx,dz])=>roadSpine.has(cellKey(shiftCell(cell,dx,dz))));
+      const junction=neighbors.length>2||neighbors.length===2&&
+        neighbors[0][0]*neighbors[1][0]+neighbors[0][1]*neighbors[1][1]===0;
+      roadSpots.set(key,{key,cell,road,index:i,junction});
+    }
+  }
+  const roadPoint=cell=>cellPoint(cell).setY(roadHeight(cell)+.035);
+  const canPlaceRoad=(kind,spot)=>!!spot&&!roadDefenses.has(spot.key)&&(kind!=='volunteers'||spot.junction);
+  function deployRoad(kind,spot) {
+    const rule=roadRules[kind];
+    if(phase!=='playing'||!rule||!canPlaceRoad(kind,spot)||gold<rule.cost) return null;
+    const root=new THREE.Group(), model=new THREE.Mesh(roadMeshes[kind],voxelMat);
+    root.position.copy(roadPoint(spot.cell));
+    const before=spot.road.cells[spot.index-1], after=spot.road.cells[spot.index];
+    root.rotation.y=Math.atan2(after.x-before.x,after.z-before.z);
+    root.add(model);scene.add(root);
+    const defense={kind,spot,root,charges:rule.charges,units:[]};
+    if(kind==='volunteers') for(let i=0;i<volunteerStats.count;i++) {
+      const actor=new THREE.Mesh(volunteerGeo,voxelMat);
+      const home=V((i-1)*.42,.08,i===1?.31:-.14);
+      actor.position.copy(home);actor.castShadow=true;root.add(actor);
+      defense.units.push({actor,home,hp:volunteerStats.health,target:null,respawn:0});
+    }
+    roadDefenses.set(spot.key,defense);
+    deployed[kind]=(deployed[kind]??0)+1;
+    gold=roundAzn(gold-rule.cost);renderer.shadowMap.needsUpdate=true;
+    shock(root.position,rule.color,1.5,.55);
+    return defense;
+  }
+  function processRoad(mob,oldProgress) {
+    if(!roadDefenses.size) return;
+    const first=Math.max(0,Math.floor(oldProgress/tile+.5));
+    const last=Math.min(mob.road.cells.length-1,Math.floor(mob.p/tile+.5));
+    for(let i=first;i<=last;i++) {
+      const defense=roadDefenses.get(cellKey(mob.road.cells[i]));
+      if(!defense) continue;
+      const {kind,root}=defense;
+      if(kind==='volunteers') {
+        if(mob.kind==='flyer') continue;
+        const ready=defense.units.find(unit=>unit.hp>0&&!unit.target);
+        if(!ready) continue;
+        ready.target=mob;mob.guard=ready;
+        mob.p=Math.min(mob.p,i*tile);
+      } else {
+        mob.traps??=new Set();
+        if(mob.traps.has(defense)) continue;
+        mob.traps.add(defense);
+        if(kind==='turnstile') {
+          freeze(mob,3);
+        } else mob.p=Math.max(0,mob.p-tile*2);
+        shock(root.position,roadRules[kind].color,1.1,.48);
+        if(--defense.charges===0) {
+          root.removeFromParent();
+          roadDefenses.delete(defense.spot.key);
+        }
+      }
+      cardDirty||=selected?.spot?.key===defense.spot.key;
+      break;
+    }
+  }
+  function supportMelee(dt) {
+    for(const defense of roadDefenses.values()) for(const unit of defense.units) {
+      if(!unit.hp) {
+        if(time<unit.respawn) continue;
+        unit.hp=volunteerStats.health;
+        unit.actor.visible=true;
+        unit.actor.position.copy(unit.home);
+        shock(defense.root.position,'#8cf6cc',1.13,.45);
+      }
+      const target=unit.target;
+      if(!target||target.removed) {
+        unit.target=null;
+        unit.actor.position.lerp(unit.home,Math.min(1,dt*4));
+        continue;
+      }
+      const toward=defense.root.worldToLocal(target.root.position.clone()).setY(.08);
+      toward.x+=unit.home.x*.48;
+      unit.actor.position.lerp(toward,Math.min(1,dt*5));
+      unit.actor.rotation.y=Math.atan2(unit.actor.position.x-toward.x,unit.actor.position.z-toward.z);
+      hurt(target,volunteerStats.damage*dt,'melee',null);
+      if(target.removed) continue;
+      const blows=target.frozenUntil>time?0:14+target.info.damage*7+target.week*1.2;
+      unit.hp=Math.max(0,unit.hp-blows*dt);
+      if(unit.hp) continue;
+      target.guard=null;unit.target=null;unit.actor.visible=false;
+      unit.respawn=time+volunteerStats.recovery;
+      dust(defense.root.position,'#8dcfba',8,2,.19,.5,3,7);
+    }
+  }
+  const zoneRadius=4.5;
+  const inZone=(position,points)=>points.some(point=>distanceBetween(position,point)<=zoneRadius);
+  function closeRoadZone(boss) {
+    const spots=[...roadSpots.values()];
+    const defended=spots.filter(spot=>{
+      const center=cellPoint(spot.cell);
+      return towers.some(tower=>distanceBetween(tower.slot,center)<=zoneRadius);
+    });
+    const spot=pickFrom(defended.length?defended:spots,examRandom('zone:'+boss.week+':'+boss.bossPhase));
+    if(!spot) return;
+    const points=spot.road.cells.slice(spot.index-2,spot.index+3).map(roadPoint);
+    const zone={root:new THREE.Group(),points,until:time+7};
+    for(const p of points) {
+      const block=new THREE.Mesh(zoneGeo,basic);
+      block.position.copy(p).add(V(0,.067,0));zone.root.add(block);
+    }
+    scene.add(zone.root);zones.push(zone);
+    for(const tower of towers) if(inZone(tower.slot,points)) {
+      tower.zonedUntil=Math.max(tower.zonedUntil,zone.until);
+      if(tower.beam) tower.beam.visible=false;
+      if(tower.chain) tower.chain.visible=false;
+    }
+    notice('YDA · İmtahana giriş qadağandır · Qüllələr 7 saniyə bağlıdır',true);
+  }
+  function clearRoads() {
+    for(const {root} of roadDefenses.values()) root.removeFromParent();
+    roadDefenses.clear();
+    for(const {root} of zones) root.removeFromParent();
+    zones.length=0;
+  }
+  function build(kind,slot,quiet=false) {
+    const stats=towerStats[kind], geos=towerGeometry(kind);
+    const root=new THREE.Group();
+    root.name=stats.name;
+    const base=new THREE.Mesh(geos.base,studentMat);
+    const head=new THREE.Mesh(geos.head,studentMat);
+    head.position.y=.55;
+    base.castShadow=true;
+    head.castShadow=true;
+    root.position.set(slot.x,.26+heightOf(slot),slot.z);
+    const band=new THREE.Mesh(geos.band,studentMat);
+    const status=new THREE.Mesh(ringGeo,statusMaterials.pair);
+    status.position.y=.18;status.scale.setScalar(1.27);status.visible=false;
+    const glow=new THREE.Mesh(plate,glowMat);
+    glow.rotation.x=-Math.PI/2;glow.position.y=.13;glow.scale.setScalar(7);glow.visible=false;
+    const spotlight=new THREE.Mesh(spotlightGeo,spotlightMat);
+    spotlight.visible=false;
+    const boostBolt=new THREE.Line(boostBoltGeo,boostBoltMat);
+    boostBolt.visible=false;
+    root.add(base,head,band,status,glow,spotlight,boostBolt);
+    scene.add(root);
+    const tower={kind,slot,root,head,status,glow,spotlight,boostBolt,level:1,reload:rand(.04,.2),recoil:0,
+      priority:'first',invested:stats.cost,kills:0,shots:0,lock:null,lockAge:0,beam:null,chain:null,
+      specialty:null,boostUntil:0,stunnedUntil:0,zonedUntil:0};
+    if(kind==='storm') {
+      tower.beam=new THREE.Mesh(cube,laserMat);
+      tower.beam.visible=false; scene.add(tower.beam);
+    }
+    towers.push(tower);
+    if(!quiet) deployed[kind]=(deployed[kind]??0)+1;
+    slot.tower=tower;
+    for(const zone of zones) if(inZone(slot,zone.points)) tower.zonedUntil=Math.max(tower.zonedUntil,zone.until);
+    syncTowerBonuses();
+    renderer.shadowMap.needsUpdate=true;
+    if(!quiet) {
+      dust(root.position.clone().add(V(0,.5,0)),stats.color,18,2.2,.23,.7,3.7,6);
+      shock(root.position,stats.core,1.3,.65);
+    }
+    return tower;
+  }
+  function upgrade(tower,path) {
+    if(tower.level>=3||tower.level===2&&!Object.hasOwn(specializations[tower.kind],path)) return false;
+    tower.level++;
+    if(tower.level===3) {
+      tower.specialty=path;
+      tower.shots=0;
+      if(specialtyOf(tower).chain) {
+        tower.chain=new THREE.Mesh(cube,laserMat);
+        tower.chain.visible=false;scene.add(tower.chain);
+      }
+    }
+    const light=towerStats[tower.kind].color;
+    tower.head.add(new THREE.Mesh(tower.level===2?caps:accentStrip,tower.level===2?voxelMat:basic));
+    const lamp=new THREE.Mesh(towerGeos[tower.kind].lamp,voxelMat);
+    lamp.position.set((tower.level-2)*.32-.16,.76, .68);
+    tower.root.add(lamp);
+    tower.head.scale.setScalar(1+.08*(tower.level-1));
+    dust(tower.root.position.clone().add(V(0,1.5,0)),light,15,2.0,.18,.65,3,6);
+    shock(tower.root.position,light,1.6,.5);
+    syncTowerBonuses();
+    renderer.shadowMap.needsUpdate=true;
+    return true;
+  }
+  function removeTower(tower) {
+    scene.remove(tower.root);
+    if(tower.beam) scene.remove(tower.beam);
+    if(tower.chain) scene.remove(tower.chain);
+    tower.slot.tower=null;
+    towers.splice(towers.indexOf(tower),1);
+    renderer.shadowMap.needsUpdate=true;
+  }
+  const fuseEligible=tower=>tower?.level===3&&!tower.fusion&&towers.includes(tower);
+  const fusionMate=(source,other)=>source!==other&&fuseEligible(source)&&fuseEligible(other)&&source.kind===other.kind;
+  const fusionCrest=geometry([[0,2.14,.24,1.04,.19,.32,'#ffd690'],[-.48,2.08,.26,.17,.45,.32,'#ffd690'],
+    [.48,2.08,.26,.17,.45,.32,'#ffd690'],[0,2.31,.24,.27,.22,.26,'#a2f4dd']]);
+  function fuse(source,other) {
+    if(!fusionMate(source,other)) return false;
+    const docent=source.specialty==='magistr'&&other.specialty==='magistr';
+    const recipe=docent?docentStats:fusionStats[source.kind];
+    const earlier=specialtyOf(source);
+    source.fusion={...earlier,...recipe,rate:(earlier.rate??1)*recipe.rate,
+      range:(earlier.range??1)*(recipe.range??1),
+      detail:docent?'Bütün xəritəyə atəş açır · +90% zərər · +30% atış sürəti':
+        '+'+Math.round((recipe.damage-1)*100)+'% zərər · +'+Math.round((recipe.rate-1)*100)+'% atış sürəti'};
+    source.invested+=other.invested;source.kills+=other.kills;
+    source.stunnedUntil=Math.max(source.stunnedUntil,other.stunnedUntil);
+    source.root.name=recipe.name;
+    source.root.add(new THREE.Mesh(fusionCrest,basic));
+    source.head.scale.multiplyScalar(1.16);
+    removeTower(other);
+    deployed.fusion=(deployed.fusion??0)+1;
+    syncTowerBonuses();
+    shock(source.root.position,'#ffd681',2.5,.85);
+    dust(source.root.position.clone().add(V(0,1.35,0)),'#baf7df',25,2.9,.18,.7,4,6);
+    return true;
+  }
+  function spawn(kind,progress=0,week=0,laneOffset=null,road=mainRoad,retake=false,seedIndex=0) {
+    if(enemies.length>=160 && week) return null;
+    const variant=kind==='boss'?bossType(week):null;
+    const info=variant?bossProfiles[variant]:enemyTypes[kind];
+    const random=week?examRandom('exam:'+week+':'+kind+':'+seedIndex):Math.random;
+    const root=new THREE.Group();
+    root.name=retake?'Təkrar İmtahan':info.name;
+    if(retake) root.scale.setScalar(.82);
+    const body=new THREE.Mesh(info.geo,voxelMat);
+    // Hit flashes, chill and burn tint are local to this enemy.
+    body.material=voxelMat.clone();
+    root.add(body);
+    const shield=kind==='essay'?new THREE.Mesh(essayShieldGeo,voxelMat):null;
+    if(shield) root.add(shield);
+    const aura=[];
+    if(kind==='boss') for(let i=0;i<2;i++) {
+      const ring=new THREE.Mesh(ringGeo,bossAura[variant]);
+      ring.position.y=.055+i*.065;
+      ring.scale.setScalar(1.22+i*.31);
+      root.add(ring); aura.push(ring);
+    }
+    const parts=[];
+    if(kind==='flyer') {
+      for(const side of [-1,1]) {
+        const wing=new THREE.Mesh(wingGeo,voxelMat);
+        wing.position.set(side*.22,.27,.06);
+        wing.scale.x=side;
+        root.add(wing); parts.push(wing);
+      }
+    } else {
+      for(const side of [-1,1]) for(const back of [-1,1]) {
+        const foot=new THREE.Mesh(footGeo[kind]??footGeo.midterm,voxelMat);
+        foot.position.set(side*info.radius*.59,.02,back*info.radius*.52);
+        root.add(foot); parts.push(foot);
+      }
+    }
+    const shadow=new THREE.Mesh(shadowGeo,shadowMat);
+    shadow.scale.set(info.radius*1.04,1,info.radius*.78);
+    scene.add(root,shadow);
+    const balance=modes[difficulty];
+    const scaling=1+Math.max(0,week-1)*.18+Math.max(0,week-15)*.14;
+    const event=waveEvents.get(week);
+    const max=info.health*scaling*balance.hp*(kind==='boss'&&week?1+week*.085:1)*(retake?.75:1)*
+      (weeklyEvents[event?.kind]?.maxHp??1);
+    const mob={kind,variant,retake,info,root,body,parts,shadow,aura,max,hp:max,p:progress,week,road,
+      side:laneOffset ?? scaled(-.64,.64,random),phase:scaled(0,6.28,random),
+      chill:0,slow:0,burn:0,burnDps:0,burnTower:null,flash:0,flashAt:0,hidden:false,hitSum:0,hitAt:0,removed:false,
+      event,bossPhase:0,semesterBoss:kind==='boss'&&week?++bossSequence:0,
+      frozenAt:0,frozenUntil:0,armorWeakUntil:0,
+      speed:info.speed*balance.speed*scaled(kind==='oral'?.98:.93,1.07,random)};
+    Object.assign(mob,{shield,blocks:shield?2:0,panicUntil:0,healAt:time+4,auditAt:time+5,diplomaUntil:0});
+    enemies.push(mob);
+    pose(mob);
+    return mob;
+  }
+  function pose(mob) {
+    const {kind,root,body,parts,shadow,info}=mob;
+    const frozen=mob.frozenUntil>time, held=!!mob.guard;
+    const stride=(frozen?mob.frozenAt:held?(mob.heldAt??=time):time)*info.stride+mob.phase;
+    if(!held) mob.heldAt=null;
+    const drift=kind==='runner' ? .19*Math.sin(stride*1.43) : kind==='midterm' ? .24*Math.sin(stride*.43) : 0;
+    const at=lanePoint(mob.p,mob.side+drift,mob.road);
+    const look=lanePoint(mob.p+.45,mob.side+drift,mob.road);
+    const float=kind==='flyer' ? 1.52+Math.sin(stride*.38)*.41 : .015;
+    root.position.copy(at).add(V(0,float,0));
+    if(at.distanceToSquared(look)>.004) root.rotation.y=Math.atan2(at.x-look.x,at.z-look.z);
+    body.position.y=kind==='flyer' ? 0 : Math.abs(Math.sin(stride))*(kind==='runner'?.15:.095);
+    if(kind==='runner'||kind==='midterm') body.rotation.z=Math.sin(stride*.72)*.11;
+    if(kind==='flyer') {
+      parts[0].rotation.z=-Math.sin(stride)*.61; parts[1].rotation.z=Math.sin(stride)*.61;
+      body.rotation.z=Math.sin(stride*.4)*.09;
+    } else parts.forEach((part,i)=>{
+      part.rotation.x=Math.sin(stride+(i===0||i===3?0:Math.PI))*.72;
+    });
+    shadow.position.set(at.x,at.y+.035,at.z);
+    mob.hidden=!isChilled(mob)&&(mob.inspected||kind==='flyer'&&(time+mob.phase*.25)%3.65>2.36);
+    body.material.transparent=!!mob.hidden;
+    body.material.opacity=mob.hidden?.24:1;
+    for(const part of parts) part.visible=!mob.hidden;
+    mob.aura.forEach((ring,i)=>ring.scale.setScalar((mob.variant==='inspection'&&i===1?7.1:1.24+i*.40)+Math.sin(time*4-i*.6)*.16));
+    body.material.emissive.set(mob.diplomaUntil>time?'#db9bff':mob.panicUntil>time?'#ffaccc':mob.flash>time ? '#fff2c6' : frozen||mob.chill>time ? '#53dafb' : mob.burn>time ? '#ff6737' : kind==='boss'?info.color:'#000000');
+    body.material.emissiveIntensity=mob.flash>time ? .83 : kind==='boss'?.44+Math.sin(time*4)*.14:.34;
+  }
+  const targetPoint = mob => mob.root.position.clone().add(V(0,mob.kind==='flyer'?.18:mob.info.bar*.49,0));
+  function remove(mob) {
+    mob.removed=true;
+    scene.remove(mob.root,mob.shadow);
+    mob.body.material.dispose();
+    if(mob.week && waveLedger.has(mob.week)) waveLedger.set(mob.week,waveLedger.get(mob.week)-1);
+  }
+  function summon(source,kinds,retake=false) {
+    if(phase!=='playing'||!waveLedger.has(source.week)) return;
+    const start=Math.max(time+.10,source.summonAt??0);
+    for(const [i,kind] of kinds.entries()) pending.push({kind,week:source.week,road:source.road,retake,
+      seedIndex:source.bossPhase*1000+i,progress:Math.min(source.p,source.road.totalLength-.75),
+      side:(i-(kinds.length-1)/2)*.68,when:start+i*.08});
+    source.summonAt=start+kinds.length*.08;
+    pending.sort((a,b)=>a.when-b.when);
+    waveLedger.set(source.week,waveLedger.get(source.week)+kinds.length);
+  }
+  const bossThresholds=[.7,.4,.1];
+  const stateThresholds=[.75,.50,.25];
+  function reactToDamage(boss) {
+    if(phase!=='playing'||!waveLedger.has(boss.week)) return;
+    if(boss.variant==='inspection'||boss.variant==='accreditation') return;
+    if(boss.variant==='diploma') {
+      if(boss.hp<=0) return;
+      if(boss.bossPhase===0&&boss.hp<=boss.max*.66) {
+        boss.bossPhase=1;summon(boss,['essay','essay']);
+      }
+      if(boss.bossPhase===1&&boss.hp<=boss.max*.33) {
+        boss.bossPhase=2;summon(boss,['brute']);boss.diplomaUntil=time+4;
+        shock(boss.root.position,boss.info.color,2.4,.8);
+      }
+      return;
+    }
+    if(boss.variant==='state') {
+      while(boss.bossPhase<stateThresholds.length&&boss.hp<=boss.max*stateThresholds[boss.bossPhase]) {
+        boss.bossPhase++;
+        closeRoadZone(boss);
+      }
+      return;
+    }
+    while(boss.bossPhase<bossThresholds.length&&boss.hp<=boss.max*bossThresholds[boss.bossPhase]) {
+      boss.bossPhase++;
+      const sleep=(boss.bossPhase+Math.floor(boss.week/5))%2===1;
+      const near=towers.reduce((closest,tower)=>!closest||
+        tower.root.position.distanceToSquared(boss.root.position)<closest.root.position.distanceToSquared(boss.root.position)?tower:closest,null);
+      if(sleep&&near) {
+        near.stunnedUntil=Math.max(near.stunnedUntil,time+3);
+        if(near.beam) near.beam.visible=false;
+        if(near.chain) near.chain.visible=false;
+        shock(near.root.position,'#b6a7ff',1.9,.7);
+        floating(near.root.position.clone().add(V(0,2.5,0)),'Yuxu · 3s');
+        notice('KƏSR bir müdafiəçini 3 saniyəlik yuxuya verdi',true);
+      } else {
+        for(let i=0;i<3;i++) pending.push({kind:'runner',week:boss.week,road:boss.road,retake:true,
+          seedIndex:boss.bossPhase*1000+i,progress:clamp(boss.p+(i-1)*.75,0,boss.road.totalLength-.75),side:(i-1)*.68,when:time+.10+i*.08});
+        pending.sort((a,b)=>a.when-b.when);
+        waveLedger.set(boss.week,waveLedger.get(boss.week)+3);
+        shock(boss.root.position,'#f08578',2.15,.68);
+        notice('KƏSR 3 Təkrar İmtahan çağırdı',true);
+      }
+    }
+  }
+  function isChilled(mob) {
+    return mob.chill>time||mob.frozenUntil>time;
+  }
+  function panic(mob) {
+    if(mob.kind==='oral'&&!mob.panicUntil) mob.panicUntil=time+4;
+  }
+  function freeze(mob,duration) {
+    panic(mob);
+    mob.frozenAt=time;mob.frozenUntil=Math.max(mob.frozenUntil,time+duration*(mob.kind==='lab'?.30:1));
+  }
+  function hurt(mob,amount,kind,tower) {
+    if(!mob || mob.removed || amount<=0) return;
+    if(mob.blocks) {
+      mob.blocks=Math.max(0,mob.blocks-(kind==='cannon'||kind==='flame'?2:1));
+      mob.shield.visible=mob.blocks>0;
+      shock(mob.root.position,'#a9bffc',.8,.35);
+      return;
+    }
+    if(mob.kind==='intern'&&kind==='storm') mob.laserUntil=time+.35;
+    if(tower&&mob.panicUntil>time) amount*=1.4;
+    if(mob.diplomaUntil>time) amount*=1-.5*(mob.armorWeakUntil>time?.75:1);
+    const armored=mob.kind==='brute'||mob.kind==='boss'&&mob.variant!=='inspection';
+    const weak=mob.kind==='boss'&&mob.armorWeakUntil>time;
+    const flame=kind==='flame'||kind==='burn';
+    if(tower) amount*=damageBonus(tower)*campusDamageRate();
+    if(tower?.slot.buff==='hill'&&mob.kind==='flyer') amount*=1.5;
+    if(armored) amount*=kind==='arrow'?armorFactor(weak?abilityRules.appeal.armorReduction:0):(kind==='storm'||flame?1.25:1);
+    mob.hp-=amount;
+    if(mob.kind==='boss') reactToDamage(mob);
+    if(time>=mob.flashAt) {mob.flash=time+.12;mob.flashAt=time+.25;}
+    if(kind==='flame') {
+      const spec=specialtyOf(tower);
+      mob.burn=time+(spec.burnTime??2.4);
+      mob.burnDps=(6+(tower.level-1)*4)*(spec.burnPower??1)*(tower.fusion?.damage??1);
+      mob.burnTower=tower;
+    }
+    mob.hitSum+=amount;
+    if(time>=mob.hitAt && mob.hitSum>=1) {
+      floating(targetPoint(mob),'−'+Math.round(mob.hitSum));
+      mob.hitSum=0;mob.hitAt=time+.36;
+    }
+    if(mob.hp<=0) {
+      if(mob.kind==='debt') summon(mob,['runner','runner'],true);
+      kills++;
+      if(tower) tower.kills++;
+      const center=targetPoint(mob);
+      if(phase==='playing') {
+        const entry=mob.variant??(mob.retake?'repeat':mob.kind);
+        defeated[entry]=(defeated[entry]??0)+1;
+        const reward=roundAzn((3+Math.max(0,mob.week-1))*(weeklyEvents[mob.event?.kind]?.reward??1));
+        earn(reward);
+        floating(center.clone().add(V(.38,.4,0)),'+'+reward+' AZN','azn');
+        if(mob.semesterBoss) {
+          bossWins.set(mob.week,mob.info.name);
+          const points=semester?.bossDefeated(semesterRun,mob.semesterBoss);
+          if(points) floating(center.clone().add(V(.38,1.1,0)),'+'+points+' Semestr Xalı','azn');
+        }
+      }
+      if(grades.length<32) {
+        const mark=new THREE.Mesh(choose(gradeGeos),basic);
+        mark.position.copy(center).add(V(0,.36,0));
+        scene.add(mark); grades.push({mark,start:mark.position.y,age:0,life:1.22});
+      }
+      dust(center,mob.info.color,mob.kind==='boss'?34:14,3.5,mob.info.radius*.39,.9,4.4);
+      dust(center,'#ffcf6b',mob.kind==='boss'?13:5,2.5,.24,1.12,6.0,12,true);
+      shock(mob.root.position,'#f9b65c',mob.info.radius,.46);
+      remove(mob);
+    }
+  }
+  function fire(tower, target) {
+    const stats=towerStats[tower.kind], hit=targetPoint(target);
+    tower.head.rotation.y=Math.atan2(tower.slot.x-hit.x,tower.slot.z-hit.z);
+    const from=tower.root.position.clone().add(V(0,1.52,0));
+    const forward=hit.clone().sub(from).normalize();
+    from.addScaledVector(forward,.37);
+    const mesh=new THREE.Mesh(shotGeo[tower.kind],basic);
+    mesh.position.copy(from);
+    scene.add(mesh);
+    const kind=tower.kind, flight=clamp(from.distanceTo(hit)/stats.speed,.11,.76);
+    tower.shots++;
+    const critical=specialtyOf(tower).critical&&tower.shots%3===0;
+    if(critical||relicRanks.papers&&tower.shots%4===0) dust(from,'#fff19b',4,1.1,.15,.55,2.6);
+    projectiles.push({tower,target,kind,mesh,from,hit,flight,age:0,amount:criticalDamage(tower,critical)});
+    tower.recoil=.16;
+    tower.reload+=shotDelay(tower);
+    if(kind==='cannon'||kind==='flame') dust(from,stats.color,kind==='cannon'?5:3,.99,.19,.38,2);
+  }
+  function collision(shot) {
+    const {kind,hit,target,amount,tower}=shot;
+    if(kind==='cannon') {
+      const range=(2.36+tower.level*.27)*(specialtyOf(tower).splash??1);
+      for(const mob of enemies) {
+        const d=Math.hypot(mob.root.position.x-hit.x,mob.root.position.z-hit.z);
+        if(!mob.removed && d<range && (mob.kind!=='flyer'||isChilled(mob))) hurt(mob,amount*(1-d/range*.43),kind,tower);
+      }
+      shock(hit.clone().setY(.22),'#ffc069',range,.4);
+      dust(hit,'#b3764f',21,7.9,.23,.72,5.6,12);
+      dust(hit,'#f0d9b7',12,3.4,.35,1.0,4.4,3);
+    } else if(kind==='flame') {
+      const direction=hit.clone().sub(tower.root.position).setY(0).normalize();
+      const wide=specialtyOf(tower).angle??.68;
+      for(const mob of enemies) {
+        if(mob.removed || mob.hidden) continue;
+        const offset=mob.root.position.clone().sub(tower.root.position).setY(0);
+        if(offset.length()<=rangeOf(tower)+.3 && offset.normalize().dot(direction)>wide) hurt(mob,amount,kind,tower);
+      }
+      const reach=Math.min(rangeOf(tower),shot.from.distanceTo(hit)+.7);
+      const across=V(-direction.z,0,direction.x);
+      for(let n=0;n<5;n++) {
+        const depth=reach*(n+1)/5;
+        const spray=shot.from.clone().addScaledVector(direction,depth);
+        for(const spread of [wide===.68?-.48:-.8,0,wide===.68?.48:.8]) {
+          dust(spray.clone().addScaledVector(across,spread*depth),spread?'#ff833b':'#ffd07e',2,1.35,.20,.43,2.4);
+        }
+      }
+    } else {
+      hurt(target,amount,kind,tower);
+      dust(hit,towerStats[kind].color,6,2.7,.17,.48,2.8);
+    }
+    scene.remove(shot.mesh);
+  }
+  function drawBeam(mesh,from,to,width) {
+    const direction=to.clone().sub(from);
+    mesh.position.copy(from).lerp(to,.5);
+    mesh.scale.set(width,width,direction.length());
+    mesh.quaternion.setFromUnitVectors(V(0,0,1),direction.normalize());
+  }
+  function defend(dt) {
+    for(const tower of towers) tower.flagged=false;
+    for(const mob of enemies) {
+      if(mob.removed||mob.kind!=='plagiarism') continue;
+      const nearby=towers.filter(tower=>distanceBetween(tower.slot,mob.root.position)<=4*tile);
+      const counts={};
+      for(const tower of nearby) counts[tower.kind]=(counts[tower.kind]??0)+1;
+      for(const tower of nearby) if(counts[tower.kind]>1) tower.flagged=true;
+    }
+    for(const tower of towers) {
+      tower.recoil=Math.max(0,tower.recoil-dt);
+      if(towerAsleep(tower)) {
+        if(tower.beam) tower.beam.visible=false;
+        if(tower.chain) tower.chain.visible=false;
+        continue;
+      }
+      const {kind,slot,level}=tower, stats=towerStats[kind];
+      const rate=fireRate(tower), spec=specialtyOf(tower);
+      tower.reload=Math.max(-dt*rate,tower.reload-dt*rate);
+      const range=rangeOf(tower);
+      const inside=mob=>!mob.removed && Math.hypot(mob.root.position.x-slot.x,mob.root.position.z-slot.z)<=range;
+      const eligible=mob=>inside(mob) && !mob.hidden && (kind!=='cannon'||mob.kind!=='flyer'||isChilled(mob));
+      if(kind==='frost') {
+        if(tower.reload>0) continue;
+        const around=enemies.filter(inside);
+        if(!around.length) continue;
+        tower.reload+=shotDelay(tower);
+        tower.shots++;
+        shock(tower.root.position.clone().setY(.24),stats.color,range,.74);
+        dust(tower.root.position.clone().add(V(0,1.1,0)),stats.color,8,2.2,.12,.58,1.7);
+        for(const mob of around) {
+          const slow=(spec.slow??[.20,.25,.50][level-1])*(mob.kind==='lab'?.30:1);
+          panic(mob);
+          if(mob.chill<=time||mob.slow<=slow) {mob.chill=time+(spec.chill??1.57);mob.slow=slow;}
+          mob.hidden=false;
+          hurt(mob,criticalDamage(tower),'frost',tower);
+        }
+        continue;
+      }
+      if(kind!=='storm'&&tower.reload>0) continue;
+      let chosen, best=-Infinity;
+      if(kind==='storm' && tower.lock && eligible(tower.lock)) chosen=tower.lock;
+      if(!chosen) for(const mob of enemies) {
+        if(!eligible(mob)) continue;
+        const score=tower.priority==='strongest'?mob.hp:tower.priority==='closest'?-mob.root.position.distanceToSquared(tower.root.position):mob.p-mob.road.totalLength;
+        if(score>best) { chosen=mob; best=score; }
+      }
+      if(kind==='storm') {
+        tower.beam.visible=!!chosen;
+        if(tower.chain) tower.chain.visible=false;
+        if(chosen!==tower.lock) {tower.lock=chosen;tower.lockAge=0;}
+        if(!chosen) continue;
+        tower.lockAge+=dt*rate;
+        const end=targetPoint(chosen), from=tower.root.position.clone().add(V(0,1.53,0));
+        const aim=end.clone().sub(from);
+        tower.head.rotation.y=Math.atan2(-aim.x,-aim.z);
+        const ramp=Math.min(spec.ramp??2.05,tower.lockAge*.73);
+        drawBeam(tower.beam,from,end,.084+ramp*.047);
+        const damage=criticalDamage(tower,false,Math.floor(tower.lockAge)+1)*(1+ramp)*dt*rate;
+        hurt(chosen,damage,'storm',tower);
+        if(tower.chain&&!towerAsleep(tower)) {
+          const second=enemies.find(m=>m!==chosen&&!m.removed&&!m.hidden&&m.root.position.distanceToSquared(chosen.root.position)<16);
+          if(second) {
+            tower.chain.visible=true;
+            drawBeam(tower.chain,end,targetPoint(second),.07);
+            hurt(second,damage*.4,'storm',tower);
+          }
+        }
+        if(Math.random()<dt*9) dust(end,stats.color,2,1.4,.12,.30,1.2);
+      } else if(chosen) fire(tower,chosen);
+    }
+  }
+
+  // Fifteen authored weeks. Mobs in each row spawn as a formation, followed by a brief gap.
+  const schedules = [
+    [['runner',7,.36],['runner',6,.28]],
+    [['runner',7,.36],['midterm',7,.35],['runner',5,.25]],
+    [['midterm',9,.29],['runner',8,.28],['flyer',5,.56]],
+    [['runner',8,.24],['midterm',10,.27],['brute',3,1.10],['flyer',6,.48]],
+    [['midterm',10,.29],['boss',1,.9],['runner',11,.24],['flyer',7,.43]],
+    [['flyer',9,.37],['runner',10,.24],['brute',5,.72],['midterm',10,.27]],
+    [['midterm',14,.24],['brute',6,.77],['midterm',11,.22],['flyer',7,.39]],
+    [['flyer',13,.33],['runner',12,.20],['brute',7,.61],['midterm',12,.22]],
+    [['brute',8,.64],['midterm',14,.23],['flyer',11,.35],['runner',14,.20]],
+    [['midterm',14,.21],['boss',1,.9],['flyer',13,.34],['brute',8,.61],['runner',14,.18]],
+    [['runner',18,.19],['flyer',14,.29],['midterm',15,.23],['brute',8,.60]],
+    [['brute',11,.51],['flyer',16,.29],['runner',16,.18],['midterm',16,.20]],
+    [['midterm',18,.19],['flyer',17,.27],['brute',11,.49],['midterm',16,.20]],
+    [['flyer',19,.25],['runner',18,.17],['brute',13,.46],['midterm',18,.19]],
+    [['runner',19,.16],['midterm',19,.19],['boss',1,.9],['brute',14,.42],['flyer',19,.24],['midterm',15,.21]],
+  ];
+  const tiers=[
+    {name:'Adi Təqaüd',payout:50,interestPercent:0,cost:0},
+    {name:'Zərbəçi',payout:75,interestPercent:3,cost:125},
+    {name:'Əlaçı',payout:150,interestPercent:5,cost:235}
+  ];
+  function earn(amount) {
+    gold=roundAzn(gold+amount);totalGold=roundAzn(totalGold+amount);
+  }
+  function formation(number) {
+    if(number<=waveCount) {
+      const rows=schedules[number-1];
+      if(number<2) return rows;
+      const kind=newExams[(number-2)%newExams.length][0];
+      return rows.map(([id,count,spacing],i)=>i===0?[kind,count,spacing]:[id,count,spacing]);
+    }
+    const extra=number-waveCount;
+    const growth=1+extra*.055;
+    const result=formation(waveCount).filter(([kind])=>kind!=='boss')
+      .map(([kind,count,spacing])=>[kind,Math.round(count*growth),Math.max(.11,spacing/Math.sqrt(growth))]);
+    result[0][0]=newExams[(number-2)%newExams.length][0];
+    if(number%5===0) result.splice(2,0,['boss',1+Math.min(2,Math.floor(extra/10)),1.1]);
+    return result;
+  }
+  function planWave(number) {
+    if(forecast?.number===number) return forecast;
+    const entries=[];
+    const groups=formation(number);
+    let delay=.30;
+    const rows=extraEnemies?[...groups,[number<3?'runner':'midterm',extraEnemies,.25]]:groups;
+    for(const [kind,count,spacing] of rows) {
+      for(let i=0;i<count;i++) entries.push({kind,delay:delay+i*spacing,week:number});
+      delay+=(count-1)*spacing+.80;
+    }
+    const portals=assignPortals(entries,fronts);
+    return forecast={number,entries,portals};
+  }
+  function mayStart() {
+    return phase==='playing' && (wave<waveCount||endless) && (!ticketDay||!waveLedger.size);
+  }
+  function startWave(early=false) {
+    if(!mayStart() || (early&&time<canRushAt)) return;
+    if(early) {
+      const reward=wave===0?8:12+Math.min(18,wave*2);
+      earn(reward);
+      notice('Erkən dalğa · +'+reward+' AZN');
+      playSound('earn');
+    }
+    const number=++wave;
+    if(number%3===0) {
+      const kind=pickFrom(Object.keys(weeklyEvents),examRandom('event:'+number));
+      waveEvents.set(number,{kind,start:time});
+      notice('Həftə '+number+' · '+weeklyEvents[kind].name);
+      if(kind==='blackout') {cardDirty=true;indicators();}
+    }
+    const {entries}=planWave(number);
+    const random=examRandom('positions:'+number);
+    for(const [i,entry] of entries.entries()) {
+      pending.push({...entry,seedIndex:i,when:time+entry.delay,side:entry.kind==='midterm'?(i%3-1)*.53:scaled(-.56,.56,random)});
+    }
+    pending.sort((a,b)=>a.when-b.when);
+    waveLedger.set(number,entries.length);
+    wavePortalCounts.set(number,new Set(entries.map(entry=>entry.front)).size);
+    semester?.reached(semesterRun,number);
+    nextWaveAt=Infinity;
+    canRushAt=time+5;
+  }
+  function progressWaves() {
+    for(const [number,left] of waveLedger) {
+      if(left>0) continue;
+      waveLedger.delete(number);
+      completedWeeks++;
+      const semesterReward=semester?.clearWave(semesterRun,number,completedWeeks,wavePortalCounts.get(number))??0;
+      wavePortalCounts.delete(number);
+      waveEvents.delete(number);
+      const tier=tiers[scholarship];
+      const cashback=roundAzn(gold*.10*relicRanks.card);
+      const reward=roundAzn(tier.payout+gold*tier.interestPercent/100+cashback);
+      earn(reward);
+      playSound('earn');
+      if(number%5===0&&bossWins.has(number)&&!earnedRelics.has(number)) {
+        offerRelic(number,reward,semesterReward,cashback);
+      } else offerExpansion(number,reward,semesterReward,cashback);
+      return;
+    }
+    while(pending.length && time>=pending[0].when && enemies.length<160) {
+      const item=pending.shift();
+      const mob=spawn(item.kind,item.progress??0,item.week,item.side,item.road??item.front.road,item.retake,item.seedIndex);
+      if(mob?.kind==='boss') {notice(mob.info.name+' ortaya çıxdı!',true);playSound('boss');}
+    }
+    if(!waveLedger.size && !pending.length && !enemies.length) {
+      if(!mayStart()) {finish('won');return;}
+      if(!Number.isFinite(nextWaveAt)) nextWaveAt=time+8;
+      if(time>=nextWaveAt) startWave();
+    }
+  }
+  function finish(state) {
+    if(phase!=='playing') return;
+    phase=state;
+    for(const tower of towers) {
+      if(tower.beam) tower.beam.visible=false;
+      if(tower.chain) tower.chain.visible=false;
+    }
+    clearSelection();
+    const point=V(campusX,2.0,campusZ+1.1);
+    shock(point,state==='won'?'#ffd990':'#ffad78',5,1.7);
+    dust(point,state==='won'?'#ffe49b':'#d2bb9f',48,6,.32,1.8,7.5,7);
+    ui.summaryTitle.textContent=state==='won'?'UNEC müdafiə olundu!':'UNEC müdafiəsi yarıldı';
+    ui.summaryStats.textContent='Həftə '+wave+' · Qazanılan '+totalGold+' AZN · Qurulan müdafiəçi '+totalBuilt+' · Məğlub imtahan '+kills;
+    const score=(completedWeeks-scoreBaseline.weeks)*100+(kills-scoreBaseline.kills)*3+(state==='won'?200:0);
+    const result=progress?.finish(progressRun,score,state==='won');
+    ui.summaryPoints.hidden=!result;
+    if(result) ui.summaryPoints.textContent=result.score+' oyun xalı'+(ticketDay?' · İmtahan Bileti '+ticketDay:'');
+    ui.summarySemester.hidden=!semesterRun?.uid;
+    if(semesterRun?.uid) {
+      const points=semester.balance(semesterRun)-scoreBaseline.semester+(result?.award??0);
+      ui.summarySemester.textContent='Bu hissədə +'+points+' Semestr Xalı';
+    }
+    ui.resumeEndless.hidden=state!=='won'||!!ticketDay;
+    ui.summary.hidden=false;
+    ui.replay.focus({preventScroll:true});
+    playSound(state==='won'?'earn':'boss');
+  }
+  function clearBattle() {
+    for(const mob of enemies) if(!mob.removed) remove(mob);
+    for(const tower of towers) {
+      scene.remove(tower.root);
+      if(tower.beam) scene.remove(tower.beam);
+      if(tower.chain) scene.remove(tower.chain);
+    }
+    for(const shot of projectiles) scene.remove(shot.mesh);
+    for(const fx of rings) {scene.remove(fx.mesh);fx.mesh.material.dispose();}
+    for(const {mark} of grades) scene.remove(mark);
+    for(const {node} of popups) node.remove();
+    particles.reset();
+    for(const list of [enemies,towers,projectiles,rings,papers,grades,pending,popups]) list.length=0;
+    waveLedger.clear();waveEvents.clear();wavePortalCounts.clear();
+    clearRoads();bossWins.clear();earnedRelics.clear();relicOffer=null;
+    for(const id of Object.keys(relics)) relicRanks[id]=0;
+    for(const counters of [deployed,defeated]) for(const key of Object.keys(counters)) delete counters[key];
+    ui.relic.hidden=true;
+    for(const ability of Object.keys(abilityRules)) cooldowns[ability]=0;
+    for(const slot of sockets) slot.tower=null;
+    resetCampus();
+    time=0;logic=0;fxAt=0;lastHealth=0;lastSpawn=0;
+    university.material.emissiveIntensity=0;
+    renderer.shadowMap.needsUpdate=true;
+  }
+  function demo() {
+    ticketDay=null;
+    clearBattle();
+    phase='menu';
+    runSkin=progress?.activeSkin();
+    towerKinds.forEach((kind,index)=>build(kind,sockets[index],true));
+    const types=['runner','midterm','runner','flyer','brute'];
+    [5,7,14,22,30,39,45,48,55,62,67,76,85,91,95,102,123].forEach((p,i)=>spawn(i===10?'boss':types[i%types.length],p));
+  }
+  function begin() {
+    clearBattle();
+    phase='playing';wave=0;gold=startingGold;health=maxLives;kills=0;speed=1;
+    completedWeeks=0;semesterRun=semester?.startRun()??null;
+    startProgressRun(ticketDay?'daily':endless?'endless':'campaign');
+    bossSequence=0;
+    runSkin=progressRun?.skin;
+    scholarship=0;totalGold=0;totalBuilt=0;nextWaveAt=setupSeconds;canRushAt=0;
+    ui.start.hidden=true;ui.summary.hidden=true;ui.top.hidden=false;ui.controls.hidden=false;
+    clearSelection();
+    resetCamera(false);
+    notice(startingGold+' AZN · Hazırlıq üçün '+setupSeconds+' saniyə');
+    playSound('build');
+    updateHud();
+  }
+  const choicesOpen=()=>phase==='expanding'||phase==='relic';
+  function step(dt) {
+    if(choicesOpen()) return;
+    time+=dt;
+    if(phase==='menu') {
+      if(time>28) {demo();return;}
+      if(time>=lastSpawn) {
+        lastSpawn=time+.62;
+        spawn(choose(['runner','runner','midterm','brute','flyer']));
+      }
+    }
+    if(phase==='menu'||phase==='playing') {
+      if(phase==='playing') progressWaves();
+      if(choicesOpen()) return;
+      const inspectors=enemies.filter(mob=>!mob.removed&&mob.variant==='inspection');
+      for(const mob of enemies) {
+        if(mob.removed) continue;
+        if(mob.burn>time) hurt(mob,mob.burnDps*dt,'burn',mob.burnTower);
+        if(mob.removed) continue;
+        if(mob.kind==='intern'&&time>=mob.healAt) {
+          mob.healAt=time+4;
+          if(!(mob.laserUntil>time)&&mob.burn<=time) mob.hp=Math.min(mob.max,mob.hp+6);
+        }
+        if(mob.variant==='accreditation'&&time>=mob.auditAt) {
+          mob.auditAt=time+5;
+          for(const tower of towers) if(distanceBetween(tower.slot,mob.root.position)<=5*tile) tower.auditUntil=time+4;
+          shock(mob.root.position,mob.info.color,5*tile,.7);
+        }
+        mob.inspected=(mob.kind==='runner'||mob.kind==='midterm'||mob.kind==='flyer')&&inspectors.some(boss=>!boss.removed&&
+          distanceBetween(boss.root.position,mob.root.position)<=6.5);
+        if(mob.frozenUntil<=time&&!mob.guard) {
+          const surge=mob.variant==='retake'&&(time+mob.phase)%5<1.22 ? 1.83 : 1;
+          const eventSpeed=mob.event?speedDuring(mob.event.kind,time-mob.event.start):1;
+          if(eventSpeed<1) panic(mob);
+          const eventRate=1-(1-eventSpeed)*(mob.kind==='lab'?.30:1);
+          const oldProgress=mob.p;
+          mob.p+=mob.speed*dt*surge*eventRate*(mob.inspected&&!isChilled(mob)?1.25:1)*(mob.chill>time?1-mob.slow:1);
+          processRoad(mob,oldProgress);
+        }
+        if(mob.p>=mob.road.totalLength) {
+          if(phase==='playing') {
+            health=Math.max(0,health-mob.info.damage);
+            lastHealth=time+.31;
+            dust(V(campusX,1.35,campusZ+2.4),'#e79a67',17,3.5,.21,.82,4.5);
+            shock(V(campusX,.85,campusZ+2.24),'#ff9974',1.8,.5);
+            playSound('hit');
+          }
+          remove(mob);
+          if(phase==='playing' && !health) {finish('lost');break;}
+        } else pose(mob);
+      }
+      if(phase==='playing') supportMelee(dt);
+      if(phase==='playing'||phase==='menu') defend(dt);
+    }
+    for(let i=projectiles.length-1;i>=0;i--) {
+      const shot=projectiles[i];
+      shot.age+=dt;
+      const f=clamp(shot.age/shot.flight,0,1);
+      if(shot.kind!=='cannon' && !shot.target.removed) shot.hit.lerp(targetPoint(shot.target),Math.min(1,dt*18));
+      const next=shot.from.clone().lerp(shot.hit,f);
+      if(shot.kind==='cannon') next.y+=4.5*Math.sin(f*Math.PI);
+      const direction=next.clone().sub(shot.mesh.position);
+      shot.mesh.position.copy(next);
+      if(direction.lengthSq()>.0002) shot.mesh.quaternion.setFromUnitVectors(V(0,0,-1),direction.normalize());
+      if(f>=1) {
+        collision(shot); projectiles.splice(i,1);
+      } else if(Math.random()<dt*28 && shot.kind!=='arrow') {
+        dust(next,shot.kind==='cannon'?'#d8d0ba':towerStats[shot.kind].color,shot.kind==='flame'?3:1,.83,.13,.27,1,1.3);
+      }
+    }
+    for(let i=enemies.length-1;i>=0;i--) if(enemies[i].removed) enemies.splice(i,1);
+    for(let i=zones.length-1;i>=0;i--) if(time>=zones[i].until) {
+      zones[i].root.removeFromParent();zones.splice(i,1);
+    }
+    particles.advance(dt);
+    for(let i=papers.length-1;i>=0;i--) {
+      papers[i].age+=dt;
+      if(papers[i].age>=papers[i].life) papers.splice(i,1);
+    }
+    for(let i=rings.length-1;i>=0;i--) {
+      const r=rings[i]; r.age+=dt;
+      if(r.age>=r.life) {scene.remove(r.mesh);r.mesh.material.dispose();rings.splice(i,1);continue;}
+      r.mesh.scale.setScalar(r.radius*(.38+r.age/r.life));
+      r.mesh.material.opacity=.82*(1-r.age/r.life);
+    }
+    for(let i=popups.length-1;i>=0;i--) {
+      popups[i].age+=dt;
+      if(popups[i].age>=popups[i].life) {popups[i].node.remove();popups.splice(i,1);}
+    }
+    for(let i=grades.length-1;i>=0;i--) {
+      const grade=grades[i];
+      grade.age+=dt;
+      if(grade.age>=grade.life) {scene.remove(grade.mark);grades.splice(i,1);continue;}
+      const rise=grade.age/grade.life;
+      grade.mark.position.y=grade.start+rise*2.25;
+      grade.mark.scale.setScalar((1+rise*.37)*Math.min(1,(1-rise)*4));
+    }
+    if(time>fxAt) {
+      fxAt=time+.21;
+      for(const [x,y,z] of [[-24.32,3.65,-18.06],[-18.1,2.95,-17.36],[23,5.9,-16.1],[-28,1.15,16.7]]) {
+        dust(V(x,y,z), '#b6b7a9',1,.33,.23,2.3,1.5,-.35);
+      }
+      dust(V(fountainX,.99,fountainZ),'#b7f1f1',4,.67,.10,.58,3.3,10);
+      for(const mob of enemies) if(mob.kind==='boss') {
+        dust(mob.root.position.clone().add(V(rand(-.85,.85),.16,rand(-.85,.85))),mob.info.color,3,.55,.15,.73,2.4,-.8);
+      }
+      for(const tower of towers) if(tower.boostUntil>time) boostSparks(tower);
+      if(phase!=='menu'&&health<maxLives*.55) dust(V(campusX-2.0,3.0,campusZ+1.6),'#a48573',3,1.1,.3,1.8,2.2,-.3);
+    }
+    for(const tower of towers) tower.head.position.z=tower.recoil*.58;
+    university.material.emissive.set('#e75c46');
+    university.material.emissiveIntensity=lastHealth>time?.34:0;
+  }
+
+  function batchEffects() {
+    const batch=supplies.particles, money=supplies.money;
+    let pieces=0, coins=0;
+    const {motion,sprites,stride}=particles;
+    for(let i=0;i<sprites.length;i++){
+      const p=sprites[i], offset=i*stride, f=motion[offset+6]/p.life;
+      const size=p.size*(p.g<0?.55+1.03*f:1-f*.78);
+      dummy.position.set(motion[offset],motion[offset+1],motion[offset+2]);dummy.rotation.set(p.spin*f,1.8*f,p.spin*.7*f);
+      dummy.scale.setScalar(size);
+      dummy.updateMatrix();
+      if(p.coin) {
+        if(coins<200) money.setMatrixAt(coins++,dummy.matrix);
+      } else {
+        batch.setMatrixAt(pieces,dummy.matrix);batch.setColorAt(pieces++,tint.set(p.color));
+      }
+    }
+    money.count=coins; batch.count=pieces;
+    money.instanceMatrix.needsUpdate=batch.instanceMatrix.needsUpdate=true;
+    if(batch.instanceColor) batch.instanceColor.needsUpdate=true;
+    for(const [i,paper] of papers.entries()) {
+      const f=paper.age/paper.life;
+      dummy.position.set(paper.x+Math.sin(f*7+paper.spin)*.45,mix(paper.height,.27,f),paper.z+f*.58);
+      dummy.rotation.set(f*7+paper.spin,paper.spin,f*4);
+      dummy.scale.set(.45,.033,.31);dummy.updateMatrix();
+      supplies.paper.setMatrixAt(i,dummy.matrix);
+    }
+    supplies.paper.count=papers.length;supplies.paper.instanceMatrix.needsUpdate=true;
+    for(const {mark} of grades) mark.quaternion.copy(camera.quaternion);
+    const right=V(1,0,0).applyQuaternion(camera.quaternion);
+    let bars=0;
+    for(const m of enemies) {
+      if(m.hp>=m.max&&m.kind!=='boss') continue;
+      const w=(m.kind==='boss'?1.65:1.0), h=m.kind==='boss'?.15:.105;
+      const frac=clamp(m.hp/m.max,0,1);
+      dummy.position.copy(m.root.position).add(V(0,m.info.bar+.13,0));
+      dummy.quaternion.copy(camera.quaternion);
+      dummy.scale.set(w,h,1); dummy.updateMatrix(); supplies.rear.setMatrixAt(bars,dummy.matrix);
+      dummy.position.addScaledVector(right,-(1-frac)*w*.47);
+      dummy.scale.set(w*.94*frac,h*.59,1); dummy.updateMatrix(); supplies.front.setMatrixAt(bars,dummy.matrix);
+      supplies.front.setColorAt(bars++,tint.set(frac>.56?'#a5e58c':frac>.28?'#ffcf76':'#ff7969'));
+    }
+    supplies.rear.count=supplies.front.count=bars;
+    supplies.rear.instanceMatrix.needsUpdate=supplies.front.instanceMatrix.needsUpdate=true;
+    if(supplies.front.instanceColor) supplies.front.instanceColor.needsUpdate=true;
+  }
+  const get=id=>document.getElementById(id);
+  const ui={top:get('topbar'),controls:get('controls'),dock:get('dock'),card:get('tower-card'),abilities:get('abilities'),event:get('wave-event'),
+    toast:get('toast'),start:get('start'),startForm:get('start-form'),summary:get('summary'),
+    expansion:get('expansion'),expansionWeek:get('expansion-week'),expansionOptions:get('expansion-options'),
+    road:get('road-actions'),relic:get('relic-offer'),reference:get('battle-reference'),
+    summaryTitle:get('summary-title'),summaryStats:get('summary-stats'),summaryPoints:get('summary-points'),
+    summarySemester:get('summary-semester'),replay:get('replay'),
+    resumeEndless:get('continue'),next:get('next'),sound:get('sound'),gamesReturn:get('games-return'),popups:get('popups')};
+  const icons={
+    arrow:'<path d="m4 16-1 5 5-1L21 7l-4-4Z"/><path d="m14 6 4 4M4 16l4 4"/>',
+    cannon:'<path d="M4 7h12v6a6 6 0 1 1-12 0ZM16 9h2a3 3 0 0 1 0 6h-2M3 21h16M8 3h.1m4 0h.1"/>',
+    frost:'<path d="M12 2v20M4 7l16 10M4 17 20 7M9 4l3 3 3-3M9 20l3-3 3 3M5 10l4-.7-.5-3.8M19 14l-4 .7.5 3.8"/>',
+    storm:'<path d="m13 2-9 12h7l-1 8 9-12h-7Z"/>',
+    flame:'<path d="M12 3c2 3-1 4 0 7 2-1 3-2 3-4 3 3 5 5 5 9a8 8 0 0 1-16 0c0-3 2-6 4-8-.2 2 .6 3 1 4 2-2 3-5 3-8Z"/>',
+    stipend:'<path d="M3 17h18M6 17v-6a6 6 0 1 1 12 0v6M12 5V2m-8 19h16"/>',
+  };
+  const shortNames={arrow:'Əlaçı',cannon:'Kofeman',frost:'Chill / IT',storm:'Proqramçı',flame:'Gecə Oxuyan'};
+  const descriptions={
+    arrow:'Sürətli, tək hədəfli karandaş atəşi.',
+    cannon:'Qəhvə sıçrayışı qrupa zərər verir. Dron üçün donma tələb olunur.',
+    frost:'İmtahanları səviyyəyə görə 20%, 25% və 50% ləngidir. Gizlənən Qayıb dronlarını üzə çıxarır.',
+    storm:'Lazer eyni hədəfdə qaldıqca güclənir.',
+    flame:'Konus daxilindəki imtahanları yandırır və onlara davamlı zərər verir.',
+  };
+  const priorityNames={first:'İlk',strongest:'Ən güclü',closest:'Ən yaxın'};
+  const graphic=kind=>'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+icons[kind]+'</svg>';
+  ui.dock.innerHTML=towerKinds.map(kind=>`<button type="button" data-tower="${kind}" aria-label="${towerStats[kind].name} · ${towerStats[kind].cost} AZN" aria-pressed="false">
+    ${graphic(kind)}<span>${shortNames[kind]}</span><b>${towerStats[kind].cost} AZN</b></button>`).join('')+
+    '<button type="button" id="economy" aria-label="Təqaüdü artır" aria-pressed="false">'+graphic('stipend')+'<span>Təqaüdü Artır</span><b id="tier-cost"></b></button>';
+  const dockTowers=[...ui.dock.querySelectorAll('[data-tower]')];
+  ui.abilities.innerHTML=Object.entries(abilityRules).map(([id,ability])=>
+    `<button type="button" data-ability="${id}" title="${abilityTip(ability)}" aria-label="${ability.name}" aria-pressed="false">
+      <strong>${ability.name}</strong><small></small></button>`).join('');
+  const abilityButtons=[...ui.abilities.querySelectorAll('button')];
+  ui.road.innerHTML=Object.entries(roadRules).map(([id,rule])=>
+    `<button type="button" data-road="${id}" aria-label="${rule.name} · ${rule.cost} AZN" aria-pressed="false">
+      <strong>${rule.short}</strong><small>${rule.cost} AZN</small></button>`).join('');
+  const roadButtons=[...ui.road.querySelectorAll('button')];
+  const speedButtons=[...ui.top.querySelectorAll('[data-speed]')];
+  const economyBtn=get('economy');
+  let activeKind=null, activeRoad=null, fusionSource=null, selected=null, hovered=null, aiming=null,
+    cardDirty=true, toastUntil=0, lastUi=0;
+  let muted=true, audio;
+
+  function playSound(kind) {
+    if(muted) return;
+    try {
+      audio ||= new (window.AudioContext||window.webkitAudioContext)();
+      if(audio.state==='suspended') void audio.resume().catch(()=>{});
+      const notes={build:[420,690],earn:[660,880],sell:[620,360],hit:[115],boss:[86,61],ability:[330,495,660]}[kind];
+      notes.forEach((frequency,i)=>{
+        const oscillator=audio.createOscillator(), volume=audio.createGain();
+        const at=audio.currentTime+i*.07;
+        oscillator.frequency.setValueAtTime(frequency,at);
+        oscillator.type=kind==='boss'?'triangle':'sine';
+        volume.gain.setValueAtTime(.001,at);
+        volume.gain.exponentialRampToValueAtTime(.13,at+.012);
+        volume.gain.exponentialRampToValueAtTime(.001,at+.12);
+        oscillator.connect(volume);volume.connect(audio.destination);
+        oscillator.start(at);oscillator.stop(at+.13);
+      });
+    } catch {
+      muted=true;
+    }
+  }
+  function notice(message,warning=false) {
+    ui.toast.textContent=message;ui.toast.hidden=false;
+    ui.toast.classList.toggle('warning',warning);
+    toastUntil=performance.now()+2600;
+  }
+  function abilityTip(ability) {
+    return ability.hint+' Bərpa müddəti '+ability.cooldown+' saniyə.';
+  }
+  const abilityAvailable=id=>phase==='playing'&&time>=cooldowns[id]&&
+    (id==='boost'?towers.length>0:enemies.some(mob=>!mob.removed));
+  function useAbility(id,target) {
+    if(!abilityAvailable(id)) return false;
+    const ability=abilityRules[id];
+    if(id==='strike') {
+      if(!target) return false;
+      for(let i=0;i<38&&papers.length<48;i++) {
+        const angle=rand(0,Math.PI*2), radius=Math.sqrt(Math.random())*ability.area;
+        papers.push({x:target.x+Math.cos(angle)*radius,z:target.z+Math.sin(angle)*radius,
+          height:rand(4,10),age:0,life:rand(.43,1.25),spin:rand(0,Math.PI*2)});
+      }
+      shock(target,'#fff0b5',ability.area,.85);
+      for(const mob of enemies) {
+        if(Math.hypot(mob.root.position.x-target.x,mob.root.position.z-target.z)<=ability.area) hurt(mob,ability.damage,'strike',null);
+      }
+    } else if(id==='appeal') {
+      for(const mob of enemies) {
+        if(mob.removed) continue;
+        freeze(mob,ability.duration);mob.hidden=false;
+        if(mob.kind==='boss') mob.armorWeakUntil=time+ability.duration;
+        shock(mob.root.position,'#9ce6ff',1.03,.64);
+        pose(mob);
+      }
+    } else {
+      if(!towers.includes(target)) return false;
+      target.boostUntil=time+ability.duration;
+      shock(target.root.position,'#ffd865',2,.7);
+      boostSparks(target,14);
+    }
+    cooldowns[id]=time+ability.cooldown;
+    clearSelection();
+    notice(ability.name+(ability.duration?' · '+ability.duration+'s':'')+' · Bərpa '+ability.cooldown+'s');
+    playSound('ability');
+    return true;
+  }
+  function floating(point,text,kind='') {
+    if(phase!=='playing'||popups.length>=45) return;
+    const node=document.createElement('span');
+    node.className='pop '+kind;
+    node.textContent=text;
+    ui.popups.append(node);
+    popups.push({node,point,age:0,life:kind==='azn'?1.12:.65});
+  }
+  function updatePopups() {
+    const point=V();
+    for(const pop of popups) {
+      const fraction=pop.age/pop.life;
+      point.copy(pop.point);
+      point.y+=fraction*2.2;
+      point.project(camera);
+      pop.node.hidden=point.z < -1 || point.z>1 || Math.abs(point.x)>1.06 || Math.abs(point.y)>1.06;
+      if(!pop.node.hidden) {
+        pop.node.style.transform='translate('+((point.x+1)*innerWidth*.5).toFixed(1)+'px,'+((1-point.y)*innerHeight*.5).toFixed(1)+'px) translateX(-50%)';
+        pop.node.style.opacity=Math.min(1,(1-fraction)*3).toFixed(3);
+      }
+    }
+  }
+
+  const tileGeos=new THREE.BoxGeometry(1.85,.10,1.85);
+  const markerMaterial=new THREE.MeshBasicMaterial({transparent:true,opacity:.61,color:'#9bd4b1',depthWrite:false});
+  const queuedMaterial=new THREE.MeshBasicMaterial({transparent:true,opacity:.75,color:'#f0cf79',depthWrite:false});
+  const buffMaterials=Object.fromEntries(Object.entries(tileBuffs).map(([id,buff])=>[
+    id,new THREE.MeshBasicMaterial({transparent:true,opacity:.84,color:buff.color,depthWrite:false})
+  ]));
+  const testMaterial=new THREE.MeshBasicMaterial();
+  const proxies=[];
+  const originalSockets=sockets.length;
+  function registerSlot(slot) {
+    const height=heightOf(slot);
+    slot.marker=new THREE.Mesh(tileGeos,buffMaterials[slot.buff]??markerMaterial);
+    slot.marker.position.set(slot.x,.38+height,slot.z);
+    slot.marker.visible=false;
+    scene.add(slot.marker);
+    const hit=new THREE.Mesh(cube,testMaterial);
+    hit.position.set(slot.x,1.15+height,slot.z);hit.scale.set(2.38,2.28,2.38);
+    hit.userData.slot=slot;
+    hit.updateMatrixWorld();
+    proxies.push(hit);
+  }
+  for(const slot of sockets) registerSlot(slot);
+  const range=new THREE.Mesh(new THREE.RingGeometry(.98,1,64),
+    new THREE.MeshBasicMaterial({color:'#b8f7ce',transparent:true,opacity:.76,side:THREE.DoubleSide,depthWrite:false}));
+  range.rotation.x=-Math.PI/2;scene.add(range);
+  const abilityRing=new THREE.Mesh(range.geometry,new THREE.MeshBasicMaterial({
+    color:'#ffe2a1',transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false}));
+  abilityRing.rotation.copy(range.rotation);abilityRing.visible=false;scene.add(abilityRing);
+  const previewMat=new THREE.MeshBasicMaterial({vertexColors:true,color:'#acebca',transparent:true,opacity:.46,depthWrite:false});
+  const preview=new THREE.Group();
+  const previewBase=new THREE.Mesh(towerGeos.arrow.base,previewMat);
+  const previewHead=new THREE.Mesh(towerGeos.arrow.head,previewMat);
+  previewHead.position.y=.55;
+  preview.add(previewBase,previewHead);scene.add(preview);
+  const roadHints=new THREE.InstancedMesh(cube,new THREE.MeshBasicMaterial({color:'#8cf6cc',transparent:true,
+    opacity:.40,depthWrite:false}),2048);
+  roadHints.frustumCulled=false;roadHints.visible=false;scene.add(roadHints);
+  const roadChosen=new THREE.Mesh(cube,queuedMaterial);
+  roadChosen.scale.setScalar(1.21);roadChosen.scale.y=.05;
+  roadChosen.visible=false;scene.add(roadChosen);
+  function indicators() {
+    let slot=null, kind=null, radius=0;
+    if(phase==='playing') {
+      if(selected?.type==='tower') {
+        slot=selected.slot;radius=rangeOf(selected.slot.tower);
+      } else if(selected?.type==='place') {
+        slot=selected.slot;kind=activeKind;
+      } else if(activeKind&&hovered&&!hovered.tower) {
+        slot=hovered;kind=activeKind;
+      }
+    }
+    preview.visible=!!kind;range.visible=!!slot&&Number.isFinite(radius);
+    if(kind) {
+      const geos=towerGeometry(kind);
+      previewBase.geometry=geos.base;previewHead.geometry=geos.head;
+      preview.position.set(slot.x,.39+heightOf(slot),slot.z);
+      radius=placementRange(kind,slot);
+      range.visible=true;
+    }
+    if(range.visible) {
+      range.position.set(slot.x,.51+heightOf(slot),slot.z);range.scale.setScalar(radius);
+    }
+    for(const tile of sockets) {
+      const mate=!!fusionSource&&fusionMate(fusionSource,tile.tower);
+      tile.marker.visible=phase==='playing'&&(fusionSource?mate:!activeRoad&&!tile.tower);
+      tile.marker.material=mate||tile===slot?queuedMaterial:(buffMaterials[tile.buff]??markerMaterial);
+    }
+    roadChosen.visible=phase==='playing'&&!!selected?.spot;
+    if(roadChosen.visible) roadChosen.position.copy(roadPoint(selected.spot.cell)).add(V(0,.08,0));
+    roadHints.visible=phase==='playing'&&!!activeRoad;
+    if(!roadHints.visible) return;
+    let index=0;
+    dummy.rotation.set(0,0,0);dummy.scale.set(1.17,.055,1.17);
+    for(const spot of roadSpots.values()) {
+      if(!canPlaceRoad(activeRoad,spot)) continue;
+      dummy.position.copy(roadPoint(spot.cell));dummy.updateMatrix();roadHints.setMatrixAt(index++,dummy.matrix);
+      if(index>=roadHints.instanceMatrix.count) break;
+    }
+    roadHints.count=index;roadHints.instanceMatrix.needsUpdate=true;
+  }
+  function clearSelection() {
+    activeKind=null;activeRoad=null;fusionSource=null;hovered=null;selected=null;aiming=null;abilityRing.visible=false;
+    renderer.domElement.classList.remove('targeting');
+    cardDirty=true;indicators();updateHud();
+  }
+  function selectSlot(slot) {
+    if(phase!=='playing') return;
+    if(!slot) {clearSelection();return;}
+    if(slot.tower) selected={type:'tower',slot};
+    else {
+      activeKind ||= 'arrow';
+      selected={type:'place',slot};
+    }
+    cardDirty=true;indicators();updateHud();
+  }
+  function selectRoad(spot) {
+    if(!spot) return false;
+    if(activeRoad&&!canPlaceRoad(activeRoad,spot)) {
+      notice(activeRoad==='volunteers'?'Boş yol kəsişməsini seç':'Boş yol xanasını seç',true);
+      return true;
+    }
+    if(!activeRoad&&!roadDefenses.has(spot.key)) return false;
+    selected={type:'road',spot};cardDirty=true;indicators();updateHud();
+    return true;
+  }
+  function towerNumbers(tower) {
+    const damage=baseDamage(tower)*damageBonus(tower)*campusDamageRate();
+    const rate=fireRate(tower), range=rangeOf(tower);
+    return {
+      damage:tower.kind==='storm'?Math.round(damage*rate)+' DPS':Math.round(damage),
+      range:Number.isFinite(range)?range.toFixed(1):'Bütün xəritə',
+      rate:tower.kind==='storm'?rate.toFixed(2)+'×':(rate/shotDelay(tower)).toFixed(2)+'/s',
+      kills:tower.kills
+    };
+  }
+  function statsLine(tower) {
+    const labels={damage:'Zərər',range:'Məsafə',rate:'Atış',kills:'Məğlub'};
+    return '<div class="stats">'+Object.entries(towerNumbers(tower)).map(([id,value])=>
+      `<span>${labels[id]} <b data-stat="${id}">${value}</b></span>`).join('')+'</div>';
+  }
+  function tileNote(slot) {
+    const buff=tileBuffs[slot.buff];
+    return buff?`<div class="tile-bonus" style="--buff-color:${buff.color}">${buff.name} · ${buff.detail}</div>`:'';
+  }
+  function cardHead(title) {
+    return '<div class="card-head"><strong>'+title+'</strong><button type="button" data-action="close" aria-label="Paneli bağla">×</button></div>';
+  }
+  function roadStatus(defense) {
+    if(defense.kind!=='volunteers') return 'Qalan istifadə · '+defense.charges;
+    const ready=defense.units.filter(unit=>unit.hp>0).length;
+    const next=Math.min(...defense.units.filter(unit=>!unit.hp).map(unit=>unit.respawn));
+    return 'Aktiv · '+ready+'/'+volunteerStats.count+(Number.isFinite(next)?' · Növbəti dönüş '+Math.max(0,Math.ceil(next-time))+'s':'');
+  }
+  function showCard() {
+    cardDirty=false;
+    ui.card.hidden=phase!=='playing'||!selected;
+    if(ui.card.hidden) return;
+    if(selected.type==='road') {
+      const defense=roadDefenses.get(selected.spot.key), kind=defense?.kind??activeRoad;
+      if(!kind) {clearSelection();return;}
+      const rule=roadRules[kind];
+      ui.card.innerHTML=cardHead(rule.name)+`<div class="muted">${rule.detail}</div>`+
+        (defense?`<div id="road-status" class="muted">${roadStatus(defense)}</div>`:
+          `<div class="card-actions"><button class="primary" type="button" data-action="deploy">Yerləşdir · ${rule.cost} AZN</button></div>`);
+    } else if(selected.type==='economy') {
+      const tier=tiers[scholarship], next=tiers[scholarship+1];
+      const interest=tier.interestPercent?` · Qalan balansa ${tier.interestPercent}% faiz`:'';
+      ui.card.innerHTML=cardHead(tier.name)+`<div class="muted">Hər tamamlanan həftə +${tier.payout} AZN${interest}</div>`+
+        (next?`<div class="card-actions"><button class="primary" type="button" data-action="economy">Keç · ${next.name} · ${next.cost} AZN</button></div>`:'<div class="muted">Ən yüksək təqaüd səviyyəsi</div>');
+    } else if(selected.type==='place') {
+      const item=towerStats[activeKind];
+      const reach=placementRange(activeKind,selected.slot).toFixed(1);
+      ui.card.innerHTML=cardHead(item.name)+`<div class="muted">${descriptions[activeKind]} Məsafə ${reach}.</div>`+tileNote(selected.slot)+`
+        <div class="card-actions"><button class="primary" type="button" data-action="build">Yerləşdir · ${item.cost} AZN</button></div>`;
+    } else {
+      const tower=selected.slot.tower;
+      if(!tower) {clearSelection();return;}
+      const priorities=tower.kind==='frost'?'':`<div class="priorities" role="group" aria-label="Hədəf üstünlüyü">
+        ${Object.entries(priorityNames).map(([id,label])=>`<button type="button" data-action="target" data-priority="${id}" aria-pressed="${tower.priority===id}">${label}</button>`).join('')}
+      </div>`;
+      const spec=specialtyOf(tower), bonuses=tower.bonuses;
+      const links=[...bonuses.pairs];
+      if(bonuses.nearBuffet) links.push('Bufet Masası · +20% zərər');
+      if(bonuses.support>1) links.push('Qrup Nümayəndəsi · +20% atış sürəti');
+      const upgradeChoices=tower.level===2?`<div class="muted">İxtisaslaşma · ${upgradeCost(tower)} AZN</div>
+        <div class="spec-options">${Object.entries(specializations[tower.kind]).map(([id,option])=>
+          `<button type="button" data-action="upgrade" data-specialty="${id}"><strong>${option.name}</strong><small>${option.detail}</small></button>`).join('')}</div>`:'';
+      const partners=towers.filter(peer=>fusionMate(tower,peer));
+      const fusionChoices=tower===fusionSource?`<div class="spec-options">${partners.map(peer=>
+        `<button type="button" data-action="merge" data-slot="${peer.slot.i}"><strong>${specialtyOf(peer).name}</strong><small>Xana ${peer.slot.i+1}</small></button>`).join('')}</div>`:'';
+      ui.card.innerHTML=cardHead((spec.name??towerStats[tower.kind].name)+(tower.fusion?' · Birləşmə':' · Səviyyə '+tower.level+'/3'))+
+        (spec.name?`<div class="muted">${spec.detail}</div>`:'')+statsLine(tower)+tileNote(tower.slot)+
+        (links.length?`<div class="muted">${links.join(' · ')}</div>`:'')+`<div id="tower-status" class="muted" hidden></div>`+
+        priorities+upgradeChoices+fusionChoices+
+        `<div class="card-actions">${tower.level===1?`<button class="primary" type="button" data-action="upgrade">Yüksəlt · ${upgradeCost(tower)} AZN</button>`:''}
+        ${partners.length?`<button type="button" data-action="fusion" aria-pressed="${tower===fusionSource}">${tower===fusionSource?'Seçimi ləğv et':'Birləşdir'}</button>`:''}
+        <button type="button" data-action="sell" title="Qoyulan ümumi məbləğin 75%-i">Sat · +${sellValue(tower)} AZN</button></div>`;
+    }
+  }
+  const changeText=(node,value)=>{if(node.textContent!==value)node.textContent=value;};
+  function updateHud() {
+    if(performance.now()>=toastUntil) ui.toast.hidden=true;
+    const returnArea=phase==='playing'?ui.sound.parentElement:document.body;
+    if(ui.gamesReturn.parentElement!==returnArea) returnArea.append(ui.gamesReturn);
+    if(phase==='menu') return;
+    changeText(hud.wave,(Math.max(1,wave))+(endless?' / ∞':' / '+waveCount));
+    changeText(hud.gold,String(gold));
+    changeText(hud.health,Math.round(health/maxLives*100)+'% · '+health);
+    changeText(hud.remaining,String(enemies.length+pending.length));
+    hud.health.classList.toggle('danger',health<=5);
+    ui.event.hidden=!waveEvents.size;
+    if(waveEvents.size) changeText(ui.event,[...waveEvents].map(([number,{kind}])=>
+      `Həftə ${number} · ${weeklyEvents[kind].name} (${weeklyEvents[kind].detail})`).join(' / '));
+    const countdown=Number.isFinite(nextWaveAt)?Math.max(0,Math.ceil(nextWaveAt-time)):0;
+    changeText(ui.next,countdown?'Növbəti dalğa · '+countdown+'s':'Növbəti dalğa');
+    ui.next.disabled=!mayStart() || time<canRushAt;
+    ui.next.title='Dalğanı erkən çağır və bonus AZN qazan';
+    for(const button of speedButtons) button.setAttribute('aria-pressed',String(Number(button.dataset.speed)===speed));
+    changeText(ui.sound,muted?'Səs bağlı':'Səs açıq');
+    ui.sound.setAttribute('aria-pressed',String(!muted));
+    for(const button of abilityButtons) {
+      const id=button.dataset.ability;
+      const rules=abilityRules[id];
+      const seconds=clamp(Math.ceil(cooldowns[id]-time),0,rules.cooldown);
+      const available=abilityAvailable(id);
+      const ready=rules.duration?'Hazır · '+rules.duration+'s təsir':'Hazır';
+      button.disabled=!available;
+      button.setAttribute('aria-pressed',String(id===aiming));
+      changeText(button.querySelector('small'),seconds?seconds+'s':id===aiming?'Hədəfi seç':available?ready:id==='boost'?'Müdafiəçi qur':'Dalğanı gözlə');
+    }
+    for(const button of dockTowers) {
+      button.disabled=phase!=='playing'||gold<towerStats[button.dataset.tower].cost;
+      button.setAttribute('aria-pressed',String(button.dataset.tower===activeKind));
+    }
+    for(const button of roadButtons) {
+      const kind=button.dataset.road;
+      button.disabled=phase!=='playing'||gold<roadRules[kind].cost;
+      button.setAttribute('aria-pressed',String(kind===activeRoad));
+    }
+    get('ticket-hud').hidden=!ticketDay;
+    if(ticketDay) changeText(get('ticket-hud'),'İmtahan Bileti · '+ticketDay);
+    economyBtn.setAttribute('aria-pressed',String(selected?.type==='economy'));
+    changeText(get('tier-cost'),tiers[scholarship+1]?tiers[scholarship+1].cost+' AZN':'Maksimum');
+    if(cardDirty) showCard();
+    if(!ui.card.hidden) for(const button of ui.card.querySelectorAll('[data-action]')) {
+      const action=button.dataset.action;
+      if(action==='build') button.disabled=!activeKind || gold<towerStats[activeKind].cost;
+      if(action==='deploy') button.disabled=!activeRoad||!canPlaceRoad(activeRoad,selected.spot)||gold<roadRules[activeRoad].cost;
+      if(action==='upgrade') button.disabled=gold<upgradeCost(selected.slot.tower);
+      if(action==='economy') button.disabled=gold<(tiers[scholarship+1]?.cost??Infinity);
+    }
+    if(!ui.card.hidden&&selected?.type==='tower') {
+      const tower=selected.slot.tower, numbers=towerNumbers(tower);
+      for(const stat of ui.card.querySelectorAll('[data-stat]')) changeText(stat,String(numbers[stat.dataset.stat]));
+      const status=get('tower-status');
+      const zoned=tower.zonedUntil>time, asleep=tower.stunnedUntil>time, boosted=tower.boostUntil>time;
+      const audited=buffsOff(tower), flagged=tower.flagged;
+      status.hidden=!zoned&&!asleep&&!boosted&&!audited&&!flagged;
+      if(!status.hidden) changeText(status,zoned?'YDA zonası · '+Math.ceil(tower.zonedUntil-time)+'s':
+        asleep?'Yuxu · '+Math.ceil(tower.stunnedUntil-time)+'s':
+        audited?'Sənəd yoxlaması · '+Math.ceil(tower.auditUntil-time)+'s':flagged?'Turnitin · −25% atış sürəti':'Enerji İçkisi · '+
+          Math.min(abilityRules.boost.duration,Math.ceil(tower.boostUntil-time))+'s');
+    }
+    const roadState=get('road-status'), defense=selected?.spot&&roadDefenses.get(selected.spot.key);
+    if(roadState&&defense) changeText(roadState,roadStatus(defense));
+  }
+  ui.abilities.onclick=event=>{
+    const id=event.target.closest('[data-ability]')?.dataset.ability;
+    if(!id||!abilityAvailable(id)) return;
+    if(aiming===id) {clearSelection();return;}
+    if(id==='appeal') {useAbility(id);return;}
+    clearSelection();
+    aiming=id;
+    renderer.domElement.classList.add('targeting');
+    notice(abilityTip(abilityRules[id]));
+    updateHud();
+  };
+  ui.dock.onclick=event=>{
+    if(phase!=='playing') return;
+    const button=event.target.closest('button');
+    if(!button||button.disabled) return;
+    if(aiming||activeRoad||fusionSource) clearSelection();
+    if(button===economyBtn) {
+      selected=selected?.type==='economy'?null:{type:'economy'};
+      activeKind=null;
+    } else {
+      activeKind=activeKind===button.dataset.tower?null:button.dataset.tower;
+      selected=selected?.type==='place'&&activeKind?selected:null;
+      if(activeKind&&!selected) notice('Yol kənarındakı parlaq xananı seç');
+    }
+    cardDirty=true;indicators();updateHud();
+  };
+  ui.road.onclick=event=>{
+    if(phase!=='playing') return;
+    const button=event.target.closest('[data-road]');
+    if(!button||button.disabled) return;
+    const next=activeRoad===button.dataset.road?null:button.dataset.road;
+    clearSelection();activeRoad=next;
+    if(next) notice(next==='volunteers'?'Parlaq kəsişməni seç':'Parlaq yol xanasını seç');
+    indicators();updateHud();
+  };
+  ui.card.onclick=event=>{
+    if(phase!=='playing'||!selected) return;
+    const button=event.target.closest('button');
+    if(!button||button.disabled) return;
+    const action=button.dataset.action, slot=selected.slot;
+    if(action==='close') {clearSelection();return;}
+    if(action==='deploy'&&activeRoad) {
+      if(!deployRoad(activeRoad,selected.spot)) return;
+      activeRoad=null;playSound('build');
+    } else if(action==='build'&&slot&&!slot.tower&&activeKind) {
+      const cost=towerStats[activeKind].cost;
+      if(gold<cost) return;
+      gold=roundAzn(gold-cost);totalBuilt++;
+      build(activeKind,slot);selected={type:'tower',slot};
+      playSound('build');
+    } else if(action==='economy') {
+      const tier=tiers[scholarship+1];
+      if(!tier||gold<tier.cost) return;
+      gold=roundAzn(gold-tier.cost);scholarship++;playSound('earn');
+      if(scholarship===tiers.length-1) semester?.maxScholarship(semesterRun);
+      notice(tier.name+' təqaüdü aktivdir');
+    } else if(slot?.tower) {
+      const tower=slot.tower;
+      if(action==='upgrade'&&tower.level<3) {
+        const cost=upgradeCost(tower);
+        if(gold<cost||!upgrade(tower,button.dataset.specialty)) return;
+        gold=roundAzn(gold-cost);tower.invested+=cost;playSound('build');
+      } else if(action==='fusion') {
+        fusionSource=fusionSource===tower?null:tower;
+        activeKind=null;
+        if(fusionSource) notice('Eyni tipdən olan parlaq 3-cü səviyyə qülləsini seç');
+      } else if(action==='merge') {
+        completeFusion(sockets[Number(button.dataset.slot)]?.tower);
+        return;
+      } else if(action==='sell') {
+        const refund=sellValue(tower);
+        gold=roundAzn(gold+refund);
+        removeTower(tower);fusionSource=null;
+        syncTowerBonuses();
+        selected=null;renderer.shadowMap.needsUpdate=true;
+        notice('Satıldı · +'+refund+' AZN');playSound('sell');
+      } else if(action==='target'&&Object.hasOwn(priorityNames,button.dataset.priority)) {
+        tower.priority=button.dataset.priority;tower.lock=null;tower.lockAge=0;
+      }
+    }
+    cardDirty=true;indicators();updateHud();
+  };
+  function completeFusion(other) {
+    if(!fuse(fusionSource,other)) {notice('Parlaq tərəfdaş qülləsini seç',true);return;}
+    notice(fusionSource.fusion.name+' yaradıldı');
+    fusionSource=null;
+    cardDirty=true;indicators();updateHud();playSound('build');
+  }
+  function dailySelected() { return ui.startForm.elements.mode.value==='daily'; }
+  function showTicket() {
+    const daily=dailySelected(), note=get('daily-note'), difficultyField=get('difficulty-field');
+    difficultyField.hidden=difficultyField.disabled=daily;
+    note.hidden=!daily;
+    if(daily) note.textContent=arena.dailyDay()+' · Bakı tarixi · Normal çətinlik, 15 dalğa, hamı üçün eyni yollar və hadisələr.';
+  }
+  ui.startForm.onchange=showTicket;
+  ui.startForm.onsubmit=event=>{
+    event.preventDefault();
+    const form=new FormData(ui.startForm);
+    const choice=form.get('difficulty');
+    ticketDay=dailySelected()?arena.dailyDay():null;
+    difficulty=!ticketDay&&Object.hasOwn(modes,choice)?choice:'normal';endless=form.get('mode')==='endless';
+    begin();
+  };
+  ui.replay.onclick=()=>{
+    speed=1;
+    ui.summary.hidden=true;ui.top.hidden=true;ui.controls.hidden=true;ui.start.hidden=false;ui.toast.hidden=true;
+    demo();showTicket();resetCamera(false);indicators();ui.startForm.querySelector('button').focus({preventScroll:true});
+  };
+  ui.resumeEndless.onclick=()=>{
+    if(phase!=='won'||ticketDay) return;
+    startProgressRun('continuation');
+    endless=true;phase='playing';speed=1;nextWaveAt=time+8;canRushAt=time;
+    ui.summary.hidden=true;cardDirty=true;indicators();updateHud();
+    notice('Sonsuz rejim · Həftə '+(wave+1));
+  };
+  ui.next.onclick=()=>{startWave(true);updateHud();};
+  for(const button of speedButtons) button.onclick=()=>{speed=Number(button.dataset.speed);updateHud();};
+  ui.sound.onclick=()=>{muted=!muted;if(!muted)playSound('build');updateHud();};
+  const semesterNote=get('semester-account-note');
+  function showSemesterAccount() {
+    if(!semester) return;
+    const student=semester.account();
+    semesterNote.hidden=false;
+    if(student) semesterNote.textContent='Semestr Xalı bu brauzerdə hesabına yazılır. Ən yaxşı nəticən qlobal cədvələ göndərilir.';
+    else {
+      const link=document.createElement('a');
+      link.href='../../#/dashboard';link.textContent='Dashboard-da hesabına daxil ol';
+      semesterNote.replaceChildren('Rekord yazmaq və Semestr Xalı qazanmaq üçün ',link,'.');
+    }
+  }
+  showSemesterAccount();
+  window.addEventListener('unec:authchange',showSemesterAccount);
+  const metaDialog=get('game-meta-dialog');
+  get('close-game-meta').onclick=()=>metaDialog.close();
+  for(const trigger of document.querySelectorAll('[data-open-meta]')) {
+    trigger.hidden=!progress;
+    trigger.disabled=!progress;
+    trigger.onclick=()=>{
+      const form=new FormData(ui.startForm);
+      const mode=phase==='menu'?(dailySelected()?'daily':form.get('mode')+'-'+form.get('difficulty')):progressRun?.mode;
+      progress.mount(get('game-meta-content'),{
+        game:'semester-defense',mode,openGuide:phase==='menu',openRecords:true,
+        result:phase==='menu'?null:progressRun?.result
+      });
+      metaDialog.showModal();
+    };
+  }
+
+  // A 16×16 parcel is just under one fifth of the original 42×32 campus.
+  const referenceContent=get('reference-content');
+  const referenceButtons=[...ui.reference.querySelectorAll('[data-reference]')];
+  let referenceTab='students';
+  function referenceItem(title,fields,description) {
+    const stats=fields.length?'<dl>'+fields.map(([name,value])=>'<div><dt>'+name+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>':'';
+    return '<article class="reference-item"><strong>'+title+'</strong>'+stats+'<p>'+description+'</p></article>';
+  }
+  function renderReference() {
+    for(const button of referenceButtons) button.setAttribute('aria-pressed',String(button.dataset.reference===referenceTab));
+    let cards=[];
+    if(referenceTab==='exams') {
+      const enemyNotes={
+        runner:'Sürətli və zəif müdafiəli.',midterm:'Qrupla gəlir. Kofe sıçrayışına həssasdır.',
+        flyer:'Vaxtaşırı gizlənir. Kofe sıçrayışı üçün dondurma tələb olunur.',
+        brute:'Zireh karandaş zərərini azaldır. Lazer və alov daha təsirlidir.',
+        repeat:'KƏSR-in çağırdığı daha zəif Kollokvium.'
+      };
+      const rows=[...Object.entries(enemyTypes).filter(([id])=>id!=='boss'),
+        ['repeat',{...enemyTypes.runner,name:'Təkrar İmtahan',health:enemyTypes.runner.health*.75}],
+        ...Object.entries(bossProfiles)];
+      cards=rows.map(([id,exam])=>referenceItem(exam.name,[
+        ['Baza canı',exam.health],['Sürət',exam.speed.toFixed(2)],['Bina zərəri',exam.damage],['Məğlub',defeated[id]??0]
+      ],exam.detail??enemyNotes[id]));
+    } else if(referenceTab==='items') {
+      const effect={papers:'+15% kritik zərər',card:'+10% keşbek',pencil:'+12% atış sürəti'};
+      cards=Object.entries(relics).map(([id,item])=>referenceItem(item.name,
+        [['Seçilmə sayı',relicRanks[id]],['Hər seçim',effect[id]]],item.detail));
+    } else {
+      cards=towerKinds.map(kind=>{
+        const stats=towerStats[kind], count=towers.filter(tower=>tower.kind===kind).length;
+        return referenceItem(stats.name,[
+          ['Qiymət',stats.cost+' AZN'],['Baza zərəri',kind==='storm'?stats.damage+' DPS':stats.damage??0],
+          ['Baza məsafəsi',stats.range],['Atış',stats.delay?Math.round(100/stats.delay)/100+'/s':'Davamlı'],
+          ['Xəritədə',phase==='menu'?0:count],['Qurulub',deployed[kind]??0]
+        ],descriptions[kind]);
+      });
+      cards.push(referenceItem(roadRules.volunteers.name,[
+        ['Qiymət',roadRules.volunteers.cost+' AZN'],['Heyət',volunteerStats.count],
+        ['Hər tələbənin canı',volunteerStats.health],['Zərər',volunteerStats.damage+' DPS'],
+        ['Qayıdış',volunteerStats.recovery+'s'],['Yerləşdirilib',deployed.volunteers??0]
+      ],roadRules.volunteers.detail));
+      for(const id of ['turnstile','coffee']) cards.push(referenceItem(roadRules[id].name,[
+        ['Qiymət',roadRules[id].cost+' AZN'],['İstifadə',roadRules[id].charges],['Yerləşdirilib',deployed[id]??0]
+      ],roadRules[id].detail));
+      cards.push(referenceItem('Qüllə birləşməsi',[['Birləşdirilib',deployed.fusion??0]],
+        'Eyni tipli iki maksimum səviyyəli qüllə daha güclü bir qülləyə çevrilir. İki Magistr bütün xəritəyə atəş açan Dosent yaradır.'));
+    }
+    const note=referenceTab==='exams'?'<p class="muted">Can və sürət çətinliyə görə dəyişir. İmtahanların canı hər dalğada artır.</p>':'';
+    referenceContent.innerHTML=note+'<div class="reference-grid">'+cards.join('')+'</div>';
+  }
+  for(const button of document.querySelectorAll('[data-open-reference]')) button.onclick=()=>{
+    renderReference();
+    ui.reference.showModal();
+  };
+  get('close-reference').onclick=()=>ui.reference.close();
+  for(const button of referenceButtons) button.onclick=()=>{
+    referenceTab=button.dataset.reference;renderReference();
+  };
+
+  const parcelCells=16, chunkSize=parcelCells*tile, branchBonus=40;
+  const originalBounds={minX:-31.5,maxX:31.5,minZ:-24,maxZ:24};
+  const portalPalette=['#a6e7ba','#e5c38a','#d6b6fd','#90d8fc','#ffa69a','#e2ee8a'];
+  const branchNames=['Kitabxana Keçidi','Bufet Kəsişməsi','Tələbə Parkı','Laboratoriya Yolu'];
+  const cardinalSteps=[[1,0],[-1,0],[0,1],[0,-1]];
+  const portalSignals=get('portal-signals');
+  const roadSpine=new Set(), roadSurface=new Set(), obstacles=new Set();
+  let mapBounds={...originalBounds};
+  let expansionOffer=null, landing=null, extraEnemies=0, forecast=null;
+  const chunks=[], plotOutlines=[];
+  const plotGeo=new THREE.BufferGeometry().setFromPoints([
+    V(-12,.24,-12),V(12,.24,-12),V(12,.24,12),V(-12,.24,12)
+  ]);
+  const archGeo=geometry([
+    [-1.25,1.06,0,.54,2.1,.64,'#435464'],[1.25,1.06,0,.54,2.1,.64,'#435464'],
+    [0,2.27,0,3.22,.42,.69,'#646074'],[0,2.54,0,1.52,.25,.51,'#5b6f82'],
+    [-1.25,.20,0,.71,.27,.82,'#887d77'],[1.25,.20,0,.71,.27,.82,'#887d77']
+  ]);
+  function eachCell(rect,visit) {
+    for(let x=rect.x;x<rect.x+parcelCells;x++) {
+      for(let z=rect.z;z<rect.z+parcelCells;z++) visit({x,z});
+    }
+  }
+  function touches(a,b) {
+    return Math.abs(a.x-b.x)<parcelCells&&Math.abs(a.z-b.z)<parcelCells;
+  }
+  function vacant(rect) {
+    for(let x=rect.x;x<rect.x+parcelCells;x++) {
+      for(let z=rect.z;z<rect.z+parcelCells;z++) {
+        if(terrainCells.has(cellKey({x,z}))) return false;
+      }
+    }
+    return true;
+  }
+  function markObstacle([x,y,z,w,h,d],set) {
+    if(y+h/2<.51) return;
+    const lo=pointCell(x-w/2,z-d/2), hi=pointCell(x+w/2,z+d/2);
+    for(let i=lo.x;i<=hi.x;i++) for(let j=lo.z;j<=hi.z;j++) set.add(cellKey({x:i,z:j}));
+  }
+  for(const box of [...solids,...campusBlocks]) markObstacle(box,baseObstacles);
+  for(const {x,z} of sockets) markObstacle([x,.4,z,2,.3,2],baseObstacles);
+  function stampRoad(cells) {
+    for(const p of cells) {
+      roadSpine.add(cellKey(p));
+      roadSurface.add(cellKey(p));
+      for(const [dx,dz] of cardinalSteps) roadSurface.add(cellKey(shiftCell(p,dx,dz)));
+    }
+  }
+  function createFront(road,reserve,color=portalPalette[fronts.length%portalPalette.length]) {
+    const id=fronts.length+1;
+    const gate=new THREE.Group();
+    const light=new THREE.Mesh(cube,new THREE.MeshBasicMaterial({color,transparent:true,opacity:.42,depthWrite:false}));
+    light.position.y=1.11;light.scale.set(1.87,1.99,.16);
+    gate.add(new THREE.Mesh(archGeo,voxelMat),light);
+    scene.add(gate);
+    const signal=document.createElement('span');
+    signal.className='portal-signal';
+    signal.style.setProperty('--portal-color',color);
+    signal.hidden=true;
+    portalSignals.append(signal);
+    const front={id,road,reserve,color,gate,light,signal};
+    fronts.push(front);
+    placeGate(front);
+    return front;
+  }
+  function placeGate(front) {
+    const at=lanePoint(0,0,front.road), heading=lanePoint(1,0,front.road).sub(at);
+    front.gate.position.copy(at);
+    front.gate.rotation.y=Math.atan2(heading.x,heading.z);
+  }
+  function gateDirection(front) {
+    const [first,next]=front.road.cells;
+    return [first.x-next.x,first.z-next.z];
+  }
+  function parcelAt(edge,dx,dz,side) {
+    const corner=shiftCell(edge,-dz,dx,-side);
+    const far=shiftCell(shiftCell(corner,-dz,dx,parcelCells-1),dx,dz,parcelCells-1);
+    return {x:Math.min(corner.x,far.x),z:Math.min(corner.z,far.z)};
+  }
+  function availableParcel(edge,dx,dz,target) {
+    const offsets=[7,8,6,9,5,10,4,11];
+    for(const side of offsets) {
+      const rect=parcelAt(edge,dx,dz,side), reserve=shiftCell(rect,dx,dz,parcelCells);
+      if(!vacant(rect)||!vacant(reserve)) continue;
+      if(fronts.some(front=>front!==target&&(touches(rect,front.reserve)||touches(reserve,front.reserve)))) continue;
+      return {rect,reserve,edge,dx,dz};
+    }
+    return null;
+  }
+  function routeOptions() {
+    const choices=fronts.map(target=>{
+      const [dx,dz]=gateDirection(target);
+      return {target,plot:availableParcel(shiftCell(target.road.cells[0],dx,dz),dx,dz,target),connector:[],tail:target.road.cells};
+    }).filter(choice=>choice.plot);
+    return choices;
+  }
+  function findBranch(junction,dx,dz,parcels) {
+    const start=shiftCell(junction,dx,dz);
+    const directions=[[dx,dz],[-dz,dx],[dz,-dx],[-dx,-dz]];
+    const open=cell=>{
+      const key=cellKey(cell);
+      const adjacent=Math.abs(cell.x-junction.x)+Math.abs(cell.z-junction.z)===1;
+      return !obstacles.has(key)&&!roadSpine.has(key)&&(adjacent||!roadSurface.has(key));
+    };
+    if(!open(start)) return null;
+    const queue=[{cell:start,dx,dz,previous:null}], visited=new Set([cellKey(start)]);
+    for(let i=0;i<queue.length&&i<600;i++) {
+      const node=queue[i], {cell}=node;
+      if(!terrainCells.has(cellKey(cell))) {
+        const key=cellKey(cell)+'/'+node.dx+','+node.dz;
+        if(!parcels.has(key)) parcels.set(key,availableParcel(cell,node.dx,node.dz,null));
+        const plot=parcels.get(key);
+        if(!plot) continue;
+        const connector=[];
+        for(let path=node.previous;path;path=path.previous) connector.push(path.cell);
+        return {plot,connector};
+      }
+      for(const [ox,oz] of directions) {
+        const cell=shiftCell(node.cell,ox,oz), key=cellKey(cell);
+        if(visited.has(key)||!open(cell)) continue;
+        // An edge cell can be approached from different sides, each with a different parcel.
+        if(terrainCells.has(key)) visited.add(key);
+        queue.push({cell,dx:ox,dz:oz,previous:node});
+      }
+    }
+    return null;
+  }
+  function branchOptions(limit,random=Math.random) {
+    const points=[], tried=new Set(), parcels=new Map();
+    for(const {road} of fronts) for(let i=1;i<road.cells.length-1;i++) {
+      const p=road.cells[i], prev=road.cells[i-1], next=road.cells[i+1];
+      const dx=next.x-p.x,dz=next.z-p.z;
+      if(dx!==p.x-prev.x||dz!==p.z-prev.z) continue;
+      if(cardinalSteps.filter(([x,z])=>roadSpine.has(cellKey(shiftCell(p,x,z)))).length!==2) continue;
+      for(const sign of [-1,1]) {
+        const ox=-dz*sign, oz=dx*sign, key=cellKey(p)+'/'+ox+','+oz;
+        if(tried.has(key)) continue;
+        tried.add(key);points.push({road,i,p,dx:ox,dz:oz});
+      }
+    }
+    const choices=[];
+    for(let attempt=0;points.length&&choices.length<limit&&attempt<120;attempt++) {
+      const selected=Math.floor(random()*points.length);
+      const {road,i,p,dx,dz}=points[selected];
+      points[selected]=points.at(-1);points.pop();
+      const path=findBranch(p,dx,dz,parcels);
+      if(path) choices.push({target:null,...path,tail:road.cells.slice(i)});
+    }
+    return choices;
+  }
+  function makeOption({target,plot,connector,tail},bend,name,color) {
+    const {rect,edge,dx,dz}=plot;
+    const at=(depth,side=0)=>shiftCell(shiftCell(edge,dx,dz,depth),-dz,dx,side);
+    const chunkRoad=roadCells([at(15),at(12),at(12,-3*bend),at(8,-3*bend),
+      at(8,3*bend),at(4,3*bend),at(4),at(0)]);
+    const cells=[...chunkRoad,...connector,...tail];
+    const pads=[5,9,13].map((depth,i)=>cellPoint(at(depth,(i===0?-1:1)*bend*4)));
+    const center=cellPoint({x:rect.x+(parcelCells-1)/2,z:rect.z+(parcelCells-1)/2});
+    const direction=dx===1?'Şərq':dx===-1?'Qərb':dz===1?'Cənub':'Şimal';
+    return {target,plot,connector,pads,center,direction,opens:!target,color,name,chunkRoad,
+      track:[...chunkRoad,...connector,tail[0]].map(cellPoint),road:makeRoad(cells)};
+  }
+  function planChoices(number=0) {
+    const random=examRandom('expansion:'+number);
+    const pick=items=>pickFrom(items,random);
+    const extensions=routeOptions();
+    const main=extensions.splice(Math.floor(random()*extensions.length),1)[0];
+    const branches=branchOptions(extensions.length&&random()<.65?1:2,random);
+    const bend=pick([-1,1]);
+    const options=[makeOption(main,bend,'Yeni Korpus Yolu',main.target.color)];
+    const colors=portalPalette.filter(color=>!fronts.some(front=>front.color===color));
+    for(const [i,branch] of branches.entries()) {
+      options.push(makeOption(branch,pick([-1,1]),branchNames[(fronts.length-1+i)%branchNames.length],
+        colors[i]??portalPalette[(fronts.length+i)%portalPalette.length]));
+    }
+    if(options.length<3&&extensions.length) {
+      const next=pick(extensions);
+      options.push(makeOption(next,pick([-1,1]),'Giriş '+next.target.id+' · Yeni Keçid',next.target.color));
+    }
+    if(options.length<2) options.push(makeOption(main,-bend,'Dolama Korpus Yolu','#a2d5f5'));
+    const special=options.filter(()=>random()<.45);
+    if(!special.length) special.push(pick(options));
+    for(const option of special) {
+      option.buff=pick(Object.keys(tileBuffs));
+      const pad=option.buff==='buffet'?option.pads[1]:pick(option.pads);
+      pad.buff=option.buff;
+    }
+    return ticketDay?[number%3===2?options.find(option=>option.opens)??options[0]:options[0]]:options;
+  }
+  function includePlots(bounds,options) {
+    const result={...bounds};
+    const half=chunkSize/2;
+    for(const {center} of options) {
+      result.minX=Math.min(result.minX,center.x-half);
+      result.maxX=Math.max(result.maxX,center.x+half);
+      result.minZ=Math.min(result.minZ,center.z-half);
+      result.maxZ=Math.max(result.maxZ,center.z+half);
+    }
+    return result;
+  }
+  const boardScale=bounds=>Math.max((bounds.maxX-bounds.minX)/63,(bounds.maxZ-bounds.minZ)/48);
+  const boardCenter=bounds=>V((bounds.minX+bounds.maxX)/2,0,(bounds.minZ+bounds.maxZ)/2-1);
+  const viewBounds=()=>expansionOffer?.bounds??mapBounds;
+  function syncMapLighting() {
+    const scale=boardScale(mapBounds), center=boardCenter(mapBounds);
+    sun.target.position.copy(center);
+    sun.position.copy(center).add(V(-28,47,19).multiplyScalar(scale));
+    Object.assign(sun.shadow.camera,{left:-45*scale,right:45*scale,top:40*scale,bottom:-40*scale,far:110*scale});
+    sun.shadow.camera.updateProjectionMatrix();
+    renderer.shadowMap.needsUpdate=true;
+    clipScale=boardScale(viewBounds());
+    resize();
+  }
+  function clearPlots() {
+    for(const outline of plotOutlines) {
+      scene.remove(outline);
+      if(outline.geometry!==plotGeo) outline.geometry.dispose();
+    }
+    for(const material of new Set(plotOutlines.map(plot=>plot.material))) material.dispose();
+    plotOutlines.length=0;
+  }
+  function campaignInput(locked) {
+    ui.top.inert=locked;
+    ui.controls.inert=locked;
+  }
+  function resetCampus() {
+    clearPlots();
+    expansionOffer=null;landing=null;
+    for(const chunk of chunks) {
+      chunk.removeFromParent();
+      for(const mesh of chunk.children) mesh.dispose();
+    }
+    chunks.length=0;
+    while(sockets.length>originalSockets) {
+      scene.remove(sockets.pop().marker);
+      proxies.pop();
+    }
+    mapBounds={...originalBounds};
+    for(const {gate,light,signal} of fronts) {
+      gate.removeFromParent();light.material.dispose();signal.remove();
+    }
+    fronts.length=0;
+    terrainCells.clear();for(const key of baseCells) terrainCells.add(key);
+    obstacles.clear();for(const key of baseObstacles) obstacles.add(key);
+    roadSpine.clear();roadSurface.clear();elevatedPaving.clear();
+    stampRoad(mainRoad.cells);
+    const entrance=mainRoad.cells[0];
+    createFront(mainRoad,parcelAt(shiftCell(entrance,-1,0),-1,0,7));
+    refreshRoadSpots();
+    extraEnemies=0;forecast=null;
+    ui.expansion.hidden=true;
+    campaignInput(false);
+    syncMapLighting();
+  }
+  function offerRelic(number,reward,semesterReward,cashback) {
+    phase='relic';relicOffer={number,reward,semesterReward,cashback};
+    clearSelection();campaignInput(true);
+    ui.toast.hidden=true;
+    get('relic-note').textContent='Həftə '+number+' · '+bossWins.get(number)+' məğlub oldu. Seçdiyin bonus bu oyun boyu qalır.';
+    const options=get('relic-options');
+    options.innerHTML=Object.entries(relics).map(([id,item])=>
+      '<button type="button" data-relic="'+id+'"><strong>'+item.name+'</strong><small>'+item.detail+
+      '</small><small>Hazırda seçilib · '+relicRanks[id]+'</small></button>').join('');
+    ui.relic.hidden=false;
+    options.firstElementChild.focus({preventScroll:true});
+  }
+  get('relic-options').onclick=event=>{
+    const id=event.target.closest('[data-relic]')?.dataset.relic;
+    if(phase!=='relic'||!relicOffer||!Object.hasOwn(relics,id)) return;
+    const {number,reward,semesterReward,cashback}=relicOffer;
+    relicRanks[id]++;earnedRelics.add(number);
+    relicOffer=null;ui.relic.hidden=true;
+    playSound('earn');
+    offerExpansion(number,reward,semesterReward,cashback);
+  };
+  function offerExpansion(number,reward,semesterReward=0,cashback=0) {
+    phase='expanding';
+    const options=planChoices(number);
+    for(const option of options) option.week=number;
+    expansionOffer={options,bounds:includePlots(mapBounds,options)};
+    clearSelection();
+    ui.toast.hidden=true;
+    campaignInput(true);
+    options.forEach(({center,color,track,pads,buff})=>{
+      const material=new THREE.LineBasicMaterial({color,transparent:true,opacity:.85,fog:false,depthWrite:false});
+      const outline=new THREE.LineLoop(plotGeo,material);
+      outline.position.copy(center);
+      const roadGeo=new THREE.BufferGeometry().setFromPoints(track.map(p=>p.clone().setY(.28)));
+      const previewRoad=new THREE.Line(roadGeo,material);
+      scene.add(outline,previewRoad);plotOutlines.push(outline,previewRoad);
+      if(buff) {
+        const pad=pads.find(p=>p.buff===buff);
+        const marker=new THREE.LineLoop(plotGeo,new THREE.LineBasicMaterial({color:tileBuffs[buff].color,fog:false}));
+        marker.position.set(pad.x,.26,pad.z);marker.scale.setScalar(.13);
+        scene.add(marker);plotOutlines.push(marker);
+      }
+    });
+    ui.expansionWeek.textContent='Həftə '+number+' tamamlandı · +'+reward+' AZN'+(ticketDay?' · İmtahan Biletinin marşrutu':'')+
+      (cashback?' · '+cashback+' AZN keşbek daxil':'')+
+      (semesterReward?' · +'+semesterReward+' Semestr Xalı':'');
+    ui.expansionOptions.style.setProperty('--choices',options.length);
+    ui.expansionOptions.innerHTML=options.map(({target,name,direction,color,pads,opens,buff},i)=>`
+      <button type="button" class="expansion-option" data-expansion="${i}" style="--route-accent:${color}">
+        <strong>${name}</strong>
+        <span>${direction} · ${opens?'Yeni giriş · Əvvəlki girişlərə bərabər pay':'Giriş '+target.id+' uzaqlaşır'}</span>
+        <small>+${pads.length} tikinti xanası · +${opens?expansionBalance.branch:expansionBalance.extension} düşmən${opens?' (min. '+expansionBalance.newestPercent+'% giriş)':''} / dalğa${opens?' · +'+branchBonus+' AZN':''}</small>
+        ${buff?`<span class="tile-bonus" style="--buff-color:${tileBuffs[buff].color}">${tileBuffs[buff].name} · ${tileBuffs[buff].detail}</span>`:''}
+      </button>`).join('');
+    ui.expansion.hidden=false;
+    ui.expansionOptions.firstElementChild.focus({preventScroll:true});
+    clipScale=boardScale(viewBounds());
+    resize();
+    resetCamera();
+  }
+  function makeChunk(option) {
+    const {plot,chunkRoad,pads}=option;
+    const random=examRandom('land:'+option.week);
+    const track=chunkRoad.map(cellPoint);
+    const ground=[], decor=[];
+    const write=(...box)=>decor.push(box);
+    const nearPad=(x,z)=>pads.some(p=>Math.hypot(p.x-x,p.z-z)<2.15);
+    eachCell(plot.rect,cell=>{
+      const {x,z}=cellPoint(cell);
+      const road=distanceToRoad(x,z,track)<1.74;
+      const buildable=nearPad(x,z);
+      const height=road||buildable?.15:rand(.12,.38);
+      const bottom=rand(-3.3,-2.85);
+      ground.push([x,(bottom+height-.22)/2,z,tile,height-.22-bottom,tile,'#64795b']);
+      ground.push([x,height-.11,z,tile,.22,tile,choose(road?pathCols:grass)]);
+      if(!road&&!buildable&&distanceToRoad(x,z,track)>2.7&&random()<.035) {
+        tree(x,z,scaled(.58,.83,random),write,random);
+      }
+    });
+    for(const pad of pads) {
+      const {x,z,buff}=pad, height=heightOf(pad);
+      if(height) write(x,.15+height/2,z,2.36,height,2.36,'#776f86');
+      write(x,.24+height,z,2.04,.20,2.04,'#849588');
+      write(x,.34+height,z,1.78,.08,1.78,tileBuffs[buff]?.color??'#b5bb9d');
+    }
+    for(const dx of [2,13]) {
+      const {x,z}=cellPoint(shiftCell(plot.rect,dx,1,1));
+      if(distanceToRoad(x,z,track)<3.3||nearPad(x,z)) continue;
+      write(x,.60,z,1.65,.15,.46,'#9b6d50');
+      write(x,.91,z-.19,1.65,.28,.12,'#b48d67');
+      for(const dx of [-.57,.57]) write(x+dx,.38,z,.15,.42,.41,'#52646b');
+    }
+    const root=new THREE.Group();
+    blockList(ground,dirtMaterial,true,false,root);
+    blockList(decor,dirtMaterial,true,true,root);
+    scene.add(root);
+    chunks.push(root);
+    for(const box of decor) markObstacle(box,obstacles);
+    return root;
+  }
+  function paveConnector({connector},root) {
+    const paving=[];
+    for(const p of connector) for(const [dx,dz] of [[0,0],...cardinalSteps]) {
+      const cell=shiftCell(p,dx,dz), key=cellKey(cell);
+      if(!terrainCells.has(key)||obstacles.has(key)||roadSurface.has(key)||elevatedPaving.has(key)) continue;
+      const {x,z}=cellPoint(cell);
+      elevatedPaving.add(key);
+      paving.push([x,.29,z,tile,.26,tile,choose(pathCols)]);
+    }
+    if(paving.length) blockList(paving,dirtMaterial,true,false,root);
+  }
+  function commitExpansion(option) {
+    if(!expansionOffer||!expansionOffer.options.includes(option)) return;
+    const root=makeChunk(option);
+    root.position.y=7;
+    clearPlots();
+    expansionOffer=null;
+    ui.expansion.hidden=true;
+    mapBounds=includePlots(mapBounds,[option]);
+    landing={root,option,elapsed:0};
+    syncMapLighting();
+    resetCamera();
+  }
+  function advanceExpansion(dt) {
+    if(!landing) return;
+    landing.elapsed+=dt;
+    const t=Math.min(1,landing.elapsed/.76);
+    landing.root.position.y=t<.8?7*(1-(t/.8)**2):Math.sin((t-.8)/.2*Math.PI)*.32;
+    renderer.shadowMap.needsUpdate=true;
+    if(t<1) return;
+    landing.root.position.y=0;
+    const {pads,road,opens,target,name,color,plot,connector,chunkRoad}=landing.option;
+    if(opens) paveConnector(landing.option,landing.root);
+    eachCell(plot.rect,cell=>terrainCells.add(cellKey(cell)));
+    stampRoad([...chunkRoad,...connector]);
+    if(opens) {
+      createFront(road,plot.reserve,color);
+    } else {
+      target.road=road;target.reserve=plot.reserve;placeGate(target);
+    }
+    refreshRoadSpots();
+    extraEnemies+=opens?expansionBalance.branch:expansionBalance.extension;
+    forecast=null;
+    for(const {x,z,buff} of pads) {
+      const slot={x,z,buff,i:sockets.length,tower:null};
+      sockets.push(slot);registerSlot(slot);
+      markObstacle([x,.4,z,2,.3,2],obstacles);
+    }
+    syncTowerBonuses();
+    for(const side of [-4,-2,0,2,4]) {
+      const point=cellPoint(shiftCell(plot.edge,-plot.dz,plot.dx,side)).setY(.3);
+      dust(point,'#d0b386',16,3.8,.30,.9,3.8,5);
+    }
+    landing=null;
+    if(opens) earn(branchBonus);
+    phase='playing';
+    campaignInput(false);
+    indicators();
+    notice(name+(opens?' · +'+branchBonus+' AZN':' · Yeni tikinti xanaları'));
+    playSound('build');
+    updateHud();
+    (ui.next.disabled?get('camera-reset'):ui.next).focus({preventScroll:true});
+  }
+  ui.expansionOptions.onclick=event=>{
+    const button=event.target.closest('[data-expansion]');
+    if(button&&expansionOffer) commitExpansion(expansionOffer.options[Number(button.dataset.expansion)]);
+  };
+
+  const orbit={yaw:-.29,pitch:.57,distance:85,focus:V(0,0,-1)};
+  const wanted={yaw:orbit.yaw,pitch:orbit.pitch,distance:orbit.distance,focus:orbit.focus.clone()};
+  function resetCamera(smooth=true) {
+    const bounds=viewBounds();
+    wanted.yaw=-.29;wanted.pitch=.57;wanted.distance=85*boardScale(bounds);wanted.focus.copy(boardCenter(bounds));
+    if(!smooth) {
+      orbit.yaw=wanted.yaw;orbit.pitch=wanted.pitch;orbit.distance=wanted.distance;orbit.focus.copy(wanted.focus);
+    }
+  }
+  get('camera-reset').onclick=()=>resetCamera();
+  const mouse=new THREE.Vector2(), ray=new THREE.Raycaster();
+  const groundPlane=new THREE.Plane(V(0,1,0),-.26);
+  const surface=renderer.domElement;
+  const pointerMap=new Map();
+  let dragged=false;
+  function aimRay(event) {
+    const box=surface.getBoundingClientRect();
+    mouse.set((event.clientX-box.left)/box.width*2-1,1-(event.clientY-box.top)/box.height*2);
+    ray.setFromCamera(mouse,camera);
+  }
+  function pick(event) {
+    aimRay(event);
+    return ray.intersectObjects(proxies,false)[0]?.object.userData.slot || null;
+  }
+  function pickGround(event) {
+    aimRay(event);
+    const point=ray.ray.intersectPlane(groundPlane,V());
+    return point&&terrainCells.has(cellKey(pointCell(point.x,point.z)))?point:null;
+  }
+  function pickRoad(event) {
+    const point=pickGround(event);
+    return point?roadSpots.get(cellKey(pointCell(point.x,point.z))):null;
+  }
+  function showAbilityAim(event) {
+    const tower=aiming==='boost'?pick(event)?.tower:null;
+    const point=tower?tower.root.position.clone().add(V(0,.19,0)):aiming==='strike'?pickGround(event):null;
+    abilityRing.visible=!!point;
+    if(!point) return;
+    abilityRing.position.copy(point);
+    abilityRing.scale.setScalar(aiming==='strike'?abilityRules.strike.area:1.44);
+  }
+  function pan(dx,dy) {
+    const scale=wanted.distance*.0018;
+    const cos=Math.cos(wanted.yaw),sin=Math.sin(wanted.yaw);
+    wanted.focus.x=clamp(wanted.focus.x+(-dx*cos-dy*sin)*scale,mapBounds.minX,mapBounds.maxX);
+    wanted.focus.z=clamp(wanted.focus.z+(dx*sin-dy*cos)*scale,mapBounds.minZ,mapBounds.maxZ);
+  }
+  function zoom(factor) {
+    wanted.distance=clamp(wanted.distance*factor,24,147*boardScale(mapBounds));
+  }
+  surface.addEventListener('contextmenu',event=>event.preventDefault());
+  surface.addEventListener('pointerdown',event=>{
+    if(phase!=='playing'||event.button>2) return;
+    if(!pointerMap.size) dragged=false;
+    else dragged=true;
+    pointerMap.set(event.pointerId,{x:event.clientX,y:event.clientY,startX:event.clientX,startY:event.clientY,pan:event.button!==0||event.shiftKey});
+    surface.setPointerCapture(event.pointerId);
+  });
+  surface.addEventListener('pointermove',event=>{
+    if(phase!=='playing') return;
+    const point=pointerMap.get(event.pointerId);
+    if(!point) {
+      if(event.pointerType==='mouse'&&aiming) showAbilityAim(event);
+      else if(event.pointerType==='mouse'&&activeKind&&selected?.type!=='place') {
+        hovered=pick(event);indicators();
+      }
+      return;
+    }
+    const dx=event.clientX-point.x,dy=event.clientY-point.y;
+    if(pointerMap.size>1) {
+      const other=[...pointerMap.entries()].find(([id])=>id!==event.pointerId)[1];
+      const before=Math.hypot(point.x-other.x,point.y-other.y);
+      const after=Math.hypot(event.clientX-other.x,event.clientY-other.y);
+      if(before>10&&after>10) zoom(before/after);
+      pan(dx*.5,dy*.5);
+    } else if(dragged||Math.hypot(event.clientX-point.startX,event.clientY-point.startY)>5) {
+      dragged=true;
+      if(point.pan||event.shiftKey) pan(dx,dy);
+      else {
+        wanted.yaw-=dx*.009;
+        wanted.pitch=clamp(wanted.pitch+dy*.005,.23,1.37);
+      }
+    }
+    point.x=event.clientX;point.y=event.clientY;
+  });
+  surface.addEventListener('pointerup',event=>{
+    if(!pointerMap.has(event.pointerId)) return;
+    pointerMap.delete(event.pointerId);
+    if(dragged||event.button!==0) return;
+    if(aiming) {
+      const target=aiming==='strike'?pickGround(event):pick(event)?.tower;
+      if(!useAbility(aiming,target)) notice(abilityTip(abilityRules[aiming]));
+      return;
+    }
+    if(fusionSource) {
+      completeFusion(pick(event)?.tower);
+      return;
+    }
+    if(activeRoad) {
+      if(!selectRoad(pickRoad(event))) notice('Yol xanasını seç',true);
+      return;
+    }
+    const slot=pick(event);
+    if(slot) selectSlot(slot);
+    else if(!selectRoad(pickRoad(event))) clearSelection();
+  });
+  surface.addEventListener('pointerleave',()=>{abilityRing.visible=false;});
+  const cancel=event=>pointerMap.delete(event.pointerId);
+  surface.addEventListener('pointercancel',cancel);
+  surface.addEventListener('lostpointercapture',cancel);
+  surface.addEventListener('wheel',event=>{
+    if(phase!=='playing') return;
+    event.preventDefault();
+    zoom(Math.exp(clamp(event.deltaY,-260,260)*.0016));
+  },{passive:false});
+  addEventListener('keydown',event=>{
+    if(phase!=='playing'||event.altKey||event.ctrlKey||event.metaKey) return;
+    if(event.key.toLowerCase()==='r') resetCamera();
+    if(event.key==='Escape') clearSelection();
+  });
+  const daylight=new THREE.Color('#adcfd4'), dusk=new THREE.Color('#7e779d');
+  const darkSky=new THREE.Color('#10172c');
+  const fogColor=new THREE.Color(), warm=new THREE.Color('#fff0ca'), copper=new THREE.Color('#ffc49b');
+  let expansionLift=0, nightMix=0;
+  function framePoints({minX,maxX,minZ,maxZ}) {
+    const points=[V(campusX,8.2,campusZ),V(10.1,10.2,-21.4)];
+    for(const x of [minX,maxX]) for(const z of [minZ,maxZ]) {
+      points.push(V(x,-3.4,z),V(x,4,z));
+    }
+    return points;
+  }
+  function showPortalSignals() {
+    const next=mayStart()&&(Number.isFinite(nextWaveAt)||time>=canRushAt)?planWave(wave+1):null;
+    for(const [i,front] of fronts.entries()) {
+      const alert=next?.portals[i];
+      const position=front.gate.position.clone().add(V(0,3.15,0)).project(camera);
+      front.signal.hidden=!alert?.count||position.z>1||position.z< -1||Math.abs(position.x)>.99||Math.abs(position.y)>.95;
+      front.light.material.color.set(alert?.boss?'#ff896f':alert?.elite?'#ffdd83':front.color);
+      front.light.material.opacity=.38+Math.sin(previous*.003+i)*.13+(alert?.boss ? .20 : 0);
+      if(front.signal.hidden) continue;
+      front.signal.classList.toggle('boss',!!alert.boss);
+      front.signal.classList.toggle('elite',!!alert.elite);
+      const threat=alert.boss?bossProfiles[bossType(next.number)].name:alert.elite?'Elit':'';
+      changeText(front.signal,'Giriş '+front.id+' · Həftə '+next.number+' · '+alert.count+(threat?' · '+threat:''));
+      front.signal.style.transform='translate('+((position.x+1)*innerWidth/2).toFixed(1)+'px,'+
+        ((1-position.y)*innerHeight/2).toFixed(1)+'px) translate(-50%,-100%)';
+    }
+  }
+  function paint(dt) {
+    advanceExpansion(dt);
+    const evening=phase==='menu' ? .16*(.5+.5*Math.sin(time*.18)) : clamp((wave-1+Math.sin(time*.035)*.20)/14,0,1);
+    const light=evening*evening*(3-2*evening);
+    const blackout=campusBlackout();
+    nightMix=mix(nightMix,blackout?1:0,1-Math.exp(-4.5*dt));
+    fogColor.copy(daylight).lerp(dusk,light).lerp(darkSky,nightMix);
+    scene.background.copy(fogColor);scene.fog.color.copy(fogColor);
+    ambient.intensity=mix(mix(2,1.46,light),.24,nightMix);
+    sun.intensity=mix(mix(2.5,1.25,light),.05,nightMix);
+    sun.color.copy(warm).lerp(copper,light);
+    renderer.toneMappingExposure=mix(1.18,1.08,light);
+    glowMat.opacity=.7*nightMix;
+    spotlightMat.opacity=.14*nightMix;
+    markerMaterial.opacity=mix(.61,.32,nightMix);
+    for(const material of Object.values(buffMaterials)) material.opacity=mix(.84,.54,nightMix);
+    studentMat.emissive.set('#ffbb76');studentMat.emissiveIntensity=.25*nightMix;
+    for(const tower of towers) {
+      tower.glow.visible=nightMix>.015&&!towerAsleep(tower);
+      tower.spotlight.visible=tower.glow.visible;
+      tower.boostBolt.visible=tower.boostUntil>time&&time%.42<.23;
+      if(tower.boostBolt.visible) tower.boostBolt.rotation.y=time*5+tower.slot.i;
+      const mood=tower.zonedUntil>time?'zone':tower.stunnedUntil>time?'stun':tower.boostUntil>time?'boost':tower.bonuses.pairs.length?'pair':null;
+      tower.status.visible=!!mood;
+      if(mood) tower.status.material=statusMaterials[mood];
+    }
+    for(const [i,c] of clouds.entries()) {c.visible=nightMix<.82;c.position.x+=dt*(.5+i*.04);if(c.position.x>61)c.position.x=-61;}
+    for(const r of ripples) {
+      r.z+=r.v*dt;if(r.z>24)r.z=-24;
+      r.mesh.position.set(waterX(r.z)+r.x,-.18,r.z);
+    }
+    const ease=1-Math.exp(-9*dt);
+    orbit.yaw=mix(orbit.yaw,wanted.yaw,ease);
+    orbit.pitch=mix(orbit.pitch,wanted.pitch,ease);
+    orbit.distance=mix(orbit.distance,wanted.distance,ease);
+    orbit.focus.lerp(wanted.focus,ease);
+    const aspect=Math.max(1,1.07/camera.aspect);
+    const distance=orbit.distance*aspect;
+    const focusing=phase==='menu'?V(0,.15,-1.8):orbit.focus;
+    const yaw=phase==='menu'?-.36+Math.sin(time*.099)*.33:orbit.yaw;
+    const pitch=phase==='menu'?.58:orbit.pitch;
+    const level=Math.cos(pitch)*distance;
+    const eye=focusing.clone().add(V(Math.sin(yaw)*level,Math.sin(pitch)*distance,Math.cos(yaw)*level));
+    camera.position.copy(eye);camera.lookAt(focusing);
+    const bounds=viewBounds(), scale=boardScale(bounds);
+    const autoFrame=phase==='menu'||(orbit.distance>79*scale && orbit.focus.distanceTo(boardCenter(bounds))<3);
+    let haze=aspect*scale;
+    if(autoFrame) {
+      camera.updateMatrixWorld();
+      const fit=Math.max(1,...framePoints(bounds).map(point=>{
+        const screen=point.project(camera);
+        return Math.max(Math.abs(screen.x),Math.abs(screen.y))/.91;
+      }));
+      if(fit>1) {
+        camera.position.copy(eye.sub(focusing).multiplyScalar(fit).add(focusing));
+        camera.lookAt(focusing);
+        haze*=fit;
+      }
+    }
+    if(phase==='menu'&&camera.aspect<=.8&&innerHeight>=620) {
+      camera.translateY(-camera.position.distanceTo(focusing)*.11);
+    }
+    expansionLift=mix(expansionLift,expansionOffer&&innerHeight>=510?.075:0,ease);
+    camera.translateY(-camera.position.distanceTo(focusing)*expansionLift);
+    scene.fog.near=72*haze;
+    scene.fog.far=184*haze;
+    camera.updateMatrixWorld();
+    showPortalSignals();
+    batchEffects();
+    updatePopups();
+    if(performance.now()-lastUi>120) {lastUi=performance.now();updateHud();}
+    renderer.render(scene,camera);
+  }
+
+  let previous=performance.now();
+  demo();indicators();
+  for(let i=0;i<20;i++) step(1/60);
+  paint(0);
+  ui.startForm.querySelector('button[type="submit"]').disabled=false;
+  function animate(now) {
+    const dt=clamp((now-previous)/1000,0,.05);
+    previous=now;
+    if(!choicesOpen()&&!ui.reference.open) logic+=dt*(phase==='playing'?speed:1);
+    while(logic>=1/60) {
+      logic-=1/60;step(1/60);
+      if(choicesOpen()) {logic=0;break;}
+    }
+    paint(dt);
+    requestAnimationFrame(animate);
+  }
+  requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>
