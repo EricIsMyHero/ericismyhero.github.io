@@ -677,7 +677,6 @@
       case 'material':
         goTo('material');
         renderMaterialDetail(r);
-        if (currentMaterial) U.rememberMaterial?.(currentMaterial);
         break;
       case 'home':
         showSubjects(r.course);

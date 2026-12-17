@@ -1,4 +1,4 @@
-"""Check the directory and course UI locally with Playwright and Chromium."""
+"""Check the home, directory and course UI locally with Playwright and Chromium."""
 from pathlib import Path
 from shutil import which
 from urllib.parse import unquote, urlsplit
@@ -16,6 +16,49 @@ def serve(route):
     route.fulfill(path=path)
 
 
+def check_home(page, width):
+    page.goto('http://localhost/?splash=off#/home')
+    expect(page.locator('#homeAssistant')).to_be_visible()
+    expect(page.locator('#homeSearchForm, #homeSummary, .home-library, .home-focus')).to_have_count(0)
+    expect(page.locator('#homeNews a').first).to_be_visible()
+    for selector, expr in [('#stat-subjects', 'Object.keys(UNEC.getSubjectCatalog()).length'),
+                           ('#stat-pdfs', 'UNEC.getIndex().length')]:
+        expect(page.locator(selector)).to_have_text(str(page.evaluate(expr)))
+    why = page.locator('#homeWhy')
+    why.click()
+    expect(page.get_by_role('dialog', name='Niyə məhz UNEC Students Hub?')).to_be_visible()
+    page.locator('#sheet-why [data-sheet-close]').press('Escape')
+    expect(why).to_be_focused()
+    shortcuts = page.locator('#homeShortcuts')
+    expect(shortcuts.locator('a[aria-label] svg')).to_have_count(4)
+    if width < 700:
+        assert shortcuts.inner_text().strip() == ''
+    else:
+        expect(shortcuts.locator('a span').first).to_be_visible()
+    edit = page.locator('#editShortcuts')
+    edit.click()
+    choice = page.locator('#shortcutOptions [data-choice=games]')
+    expect(choice).to_be_disabled()
+    remove = page.locator('#shortcutSlots [data-remove]').first
+    remove.click()
+    page.locator('#saveShortcuts').click()
+    expect(shortcuts.locator('a')).to_have_count(3)
+    shortcuts.locator('button').click()
+    choice.click()
+    page.locator('#saveShortcuts').click()
+    page.reload()
+    expect(shortcuts.locator('a')).to_have_count(4)
+    games = shortcuts.locator('a').first
+    expect(games).to_have_attribute('href', '#/games')
+    edit.click()
+    remove.click()
+    page.locator('#sheet-shortcuts [data-sheet-close]').click()
+    expect(games).to_have_attribute('href', '#/games')
+    assert page.evaluate('document.documentElement.scrollWidth') <= width
+    games.click()
+    expect(page.locator('#main-games')).to_be_visible()
+
+
 def check(browser, width):
     desktop = width >= 1024
     page = browser.new_page(viewport={'width': width, 'height': 768},
@@ -24,6 +67,7 @@ def check(browser, width):
     page.route('**/*', serve)
     errors = []
     page.on('pageerror', lambda error: errors.append(error))
+    check_home(page, width)
     page.goto('http://localhost/?splash=off#/functions')
     expect(page.locator('#functionsList .function-card')).to_have_count(13)
     assert page.evaluate('document.documentElement.scrollWidth') <= width

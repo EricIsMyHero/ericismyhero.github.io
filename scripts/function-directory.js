@@ -53,18 +53,17 @@
     return Object.fromEntries(allIds.map(id => [id, Number.isSafeInteger(counts[id]) && counts[id] > 0 ? counts[id] : 0]));
   }
 
-  function quickCards(preferred = defaults) {
-    const counts = usage();
-    const order = [...new Set([...preferred, ...allIds])];
-    return order.toSorted((a, b) => counts[b] - counts[a]).slice(0, 4).map(card).join('');
-  }
-  U.quickCards = quickCards;
+  // The home editor and the directory share the same approved destinations and icons.
+  U.shortcutEntries = groups.flatMap(group => group.items.map(([id]) => entries.get(id)));
 
   function render() {
     const terms = normAz(search.value).split(' ').filter(Boolean);
     const fullView = !category && !terms.length;
     quick.hidden = !fullView;
-    if (fullView) quickList.innerHTML = quickCards();
+    if (fullView) {
+      const counts = usage();
+      quickList.innerHTML = allIds.toSorted((a, b) => counts[b] - counts[a]).slice(0, 4).map(card).join('');
+    }
 
     list.innerHTML = groups.map(group => {
       const cards = group.items.filter(([id, tags]) => {

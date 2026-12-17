@@ -1,25 +1,22 @@
-// Home and the desktop navigation share the existing router, catalogue and timer.
+// Home and the desktop navigation share the existing router and function directory.
 (function () {
   'use strict';
   const U = window.UNEC;
   const { $, $$, LS, tr, esc, ic } = U;
   const toggle = $('#sidebarToggle');
   const shell = $('.app-shell');
-  const search = $('#homeSearch');
-  const tabs = $$('[data-library]');
-  const items = $('#homeItems');
-  let section = 'new';
-
   // Some browsers without Azerbaijani ICU data otherwise display "M12" for December.
-  function dateText(date, weekday = false) {
+  function dateText(date, weekday = true) {
     if (lang === 'en') return date.toLocaleDateString('en-GB', {
-      day: 'numeric', month: weekday ? 'long' : 'short', year: 'numeric', weekday: weekday ? 'long' : undefined
+      day: 'numeric', month: 'long', year: 'numeric', weekday: weekday ? 'long' : undefined
     });
     const days = ['Bazar', 'Bazar ertəsi', 'Çərşənbə axşamı', 'Çərşənbə', 'Cümə axşamı', 'Cümə', 'Şənbə'];
     const months = 'yanvar fevral mart aprel may iyun iyul avqust sentyabr oktyabr noyabr dekabr'.split(' ');
     const prefix = weekday ? days[date.getDay()] + ', ' : '';
     return prefix + date.getDate() + ' ' + months[date.getMonth()] + ' ' + date.getFullYear();
   }
+
+  U.newsDate = ms => dateText(new Date(ms), false);
 
   let folded = LS.get('unec_sidebar') === 'compact';
   function renderShell() {
@@ -32,7 +29,7 @@
     const now = new Date();
     const today = $('#today');
     today.dateTime = now.toISOString();
-    today.textContent = dateText(now, true);
+    today.textContent = dateText(now);
   }
 
   toggle.addEventListener('click', () => {
@@ -44,91 +41,115 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) renderShell(); });
   window.addEventListener('unec:langchange', renderShell);
 
-  // Account-specific browsing history stays on this device. Only store catalogue keys.
-  const recentKey = () => 'unec_recent_v1:' + (getCurrentUser()?.uid || 'guest');
-  function historyKeys() {
-    const keys = LS.getJSON(recentKey(), []);
-    return Array.isArray(keys) ? keys : [];
-  }
-  U.rememberMaterial = material => {
-    const keys = historyKeys().filter(key => key !== material.favKey);
-    LS.setJSON(recentKey(), [material.favKey, ...keys].slice(0, 5));
-  };
+  const why = $('#homeWhy');
+  why.addEventListener('click', () => U.openSheet('sheet-why', why));
 
-  function row(m) {
-    const info = [U.formatLabel(m.format), m.addedAt && dateText(new Date(m.addedAt))].filter(Boolean);
-    return `<div class="library-item">
-      <a href="${esc(U.matHref(m))}">
-        <span class="library-file" aria-hidden="true">${ic('file-text')}</span>
-        <span><b>${esc(m.name)}</b><small>${esc(['PDF', ...info].join(' · '))}</small></span>
-      </a>
-      ${U.favBtnHTML(m)}
-    </div>`;
+  const shortcuts = $('#homeShortcuts');
+  const edit = $('#editShortcuts');
+  const slots = $('#shortcutSlots');
+  const options = $('#shortcutOptions');
+  const defaults = ['tests', 'gpa', 'curriculum', 'compass'];
+  const entries = new Map(U.shortcutEntries.map(item => [item.id, item]));
+  const storageKey = () => 'unec_shortcuts_v1:' + (getCurrentUser()?.uid || 'guest');
+  let draft, target, editingKey;
+
+  function readShortcuts() {
+    const saved = LS.getJSON(storageKey(), defaults);
+    if (!Array.isArray(saved) || saved.length !== defaults.length) return defaults.slice();
+    // Keep empty slots stable across reloads. Never read URLs, labels or icons from storage.
+    return saved.map((id, i) => entries.has(id) && saved.indexOf(id) === i ? id : null);
   }
 
-  function renderLibrary() {
-    const catalog = U.getIndex();
-    let entries;
-    if (section === 'recent') {
-      entries = historyKeys().map(key => catalog.find(m => m.favKey === key)).filter(Boolean);
-    } else if (section === 'favorites') {
-      entries = U.favoriteEntries();
-    } else {
-      // One entry per title in the short preview. The full catalogue keeps every file.
-      const names = new Set();
-      entries = [];
-      for (const item of catalog) {
-        if (names.has(item.name)) continue;
-        names.add(item.name);
-        entries.push(item);
-        if (entries.length === 5) break;
+  const tone = item => item.fc ? ` style="--tone:var(--fc-${item.fc},var(--accent))"` : '';
+  function renderShortcuts() {
+    shortcuts.innerHTML = readShortcuts().map((id, i) => {
+      if (!id) {
+        const add = esc(tr('homeAdd', { n: i + 1 }));
+        return `<button class="shortcut vacant" type="button" data-add="${i}" aria-label="${add}" aria-haspopup="dialog" aria-controls="sheet-shortcuts">${ic('plus')}</button>`;
       }
-    }
-    for (const tab of tabs) tab.setAttribute('aria-pressed', String(tab.dataset.library === section));
-    const all = $('#homeAll');
-    all.hidden = section === 'recent';
-    all.href = section === 'favorites' ? '#/materials/all?fav=1' : '#/materials/all';
-    const empty = t(section === 'recent' ? 'homeRecentEmpty' : 'homeSavedEmpty');
-    items.innerHTML = entries.length ? entries.slice(0, 5).map(row).join('') :
-      `<p class="library-empty" role="status">${esc(empty)}</p>`;
+      const item = entries.get(id);
+      return `<a class="shortcut" href="#${esc(item.route)}" aria-label="${esc(t(item.key))}" data-function-id="${id}"${tone(item)}>${ic(item.icon)}<span>${esc(t(item.key))}</span></a>`;
+    }).join('');
   }
 
-  tabs.forEach(tab => tab.addEventListener('click', () => {
-    section = tab.dataset.library;
-    renderLibrary();
-  }));
-  window.addEventListener('unec:favchange', () => {
-    if (U.route?.tab !== 'home') return;
-    const index = $$('[data-fav]', items).indexOf(document.activeElement);
-    renderLibrary();
-    if (index >= 0) {
-      const stars = $$('[data-fav]', items);
-      (stars[Math.min(index, stars.length - 1)] || $('[data-library][aria-pressed=true]')).focus({ preventScroll: true });
+  function renderEditor() {
+    slots.innerHTML = draft.map((id, i) => {
+      if (!id) {
+        return `<button class="shortcut vacant" type="button" data-slot="${i}" aria-pressed="${target === i}"
+          aria-label="${esc(tr('homeAdd', { n: i + 1 }))}">${ic('plus')}</button>`;
+      }
+      const item = entries.get(id);
+      return `<button class="shortcut" type="button" data-remove="${i}"${tone(item)}
+        aria-label="${esc(tr('homeRemove', { name: t(item.key) }))}">${ic(item.icon)}
+        <span class="remove-mark">${ic('minus')}</span></button>`;
+    }).join('');
+    $('#shortcutHint').textContent = target < 0 ? t('homeFull') : t('homeSelect');
+    for (const button of $$('button', options)) {
+      const selected = draft.includes(button.dataset.choice);
+      button.setAttribute('aria-pressed', String(selected));
+      button.disabled = !selected && target < 0;
     }
+  }
+
+  function openEditor(opener, index) {
+    editingKey = storageKey();
+    draft = readShortcuts();
+    target = index ?? draft.indexOf(null);
+    options.innerHTML = U.shortcutEntries.map(item =>
+      `<button type="button" data-choice="${item.id}"${tone(item)}>${ic(item.icon)}<span>${esc(t(item.key))}</span>${ic('check')}</button>`
+    ).join('');
+    options.scrollTop = 0;
+    renderEditor();
+    U.openSheet('sheet-shortcuts', opener, () => { draft = null; });
+  }
+
+  edit.addEventListener('click', () => openEditor(edit));
+  shortcuts.addEventListener('click', event => {
+    const add = event.target.closest('[data-add]');
+    if (add) openEditor(add, Number(add.dataset.add));
   });
 
-  $('#homeSearchForm').addEventListener('submit', event => {
-    event.preventDefault();
-    const term = search.value.trim();
-    U.go('/materials/all' + (term ? '?q=' + encodeURIComponent(term) : ''));
+  slots.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    target = Number(button.dataset.remove ?? button.dataset.slot);
+    draft[target] = null;
+    renderEditor();
+    slots.children[target].focus({ preventScroll: true });
   });
-  document.addEventListener('keydown', event => {
-    if (U.route?.tab !== 'home' || event.defaultPrevented || event.isComposing
-      || !(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'k'
-      || document.querySelector('dialog[open], .is-open[role=dialog], body.has-layer')) return;
-    event.preventDefault();
-    search.focus();
-    search.select();
+
+  options.addEventListener('click', event => {
+    const button = event.target.closest('[data-choice]');
+    if (!button || button.disabled) return;
+    const id = button.dataset.choice;
+    const index = draft.indexOf(id);
+    if (index >= 0) {
+      draft[index] = null;
+      target = index;
+    } else if (target >= 0) {
+      draft[target] = id;
+      target = draft.indexOf(null);
+    }
+    renderEditor();
+  });
+
+  $('#resetShortcuts').addEventListener('click', () => {
+    draft = defaults.slice();
+    target = -1;
+    renderEditor();
+  });
+  $('#saveShortcuts').addEventListener('click', () => {
+    if (editingKey === storageKey()) LS.setJSON(editingKey, draft);
+    U.closeSheet();
+    renderShortcuts();
+    edit.focus({ preventScroll: true });
   });
 
   U.renderStudyHome = () => {
     const user = getCurrentUser();
     const name = user && accountDisplayName(user, getProfile()).split(/\s+/)[0];
     $('#hero-title').textContent = name ? tr('homePersonal', { name }) : t('homeWelcome');
-    $('#homeSummary').textContent = tr('homeSummary', {
-      subjects: Object.keys(U.getSubjectCatalog()).length, materials: U.getIndex().length
-    });
-    $('#homeShortcuts').innerHTML = U.quickCards(['tests', 'gpa', 'curriculum', 'compass']);
-    renderLibrary();
+    if (draft && editingKey !== storageKey()) U.closeSheet();
+    renderShortcuts();
   };
 })();

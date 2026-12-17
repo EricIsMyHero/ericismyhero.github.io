@@ -76,16 +76,6 @@
       ring.classList.toggle('break-mode', MODES[pState.mode].break);
     }
 
-    const home = document.querySelector('.home-focus');
-    if (home) {
-      home.querySelector('#homeTime').textContent = time;
-      home.querySelector('#homeMode').textContent = mode;
-      home.querySelector('#homeRing').style.strokeDashoffset = 100 * (1 - pct);
-      const play = home.querySelector('#homePlay');
-      play.querySelector('use').setAttribute('href', pState.running ? '#i-pause' : '#i-play');
-      play.querySelector('span').textContent = t(pState.running ? 'timerPause' : 'timerStart');
-    }
-
     // label
     const lbl = document.getElementById('pomodoro-mode-label');
     if (lbl) lbl.textContent = mode;
@@ -390,11 +380,7 @@
     if (pState.running) pomodoroTick();
     refreshExamDay();
   });
-  document.addEventListener('DOMContentLoaded', () => {
-    loadPomodoroStats();
-    renderPomodoro();
-    refreshExamDay();
-  });
+  document.addEventListener('DOMContentLoaded', refreshExamDay);
   setInterval(() => { if (!document.hidden) refreshExamDay(); }, 60000);
 
   // Dil dəyişəndə etiketləri yenilə

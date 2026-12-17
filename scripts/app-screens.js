@@ -88,7 +88,7 @@
 
   function newsRow(n) {
     const ms = tsOf(n.fulfilledAt) || tsOf(n.createdAt);
-    const date = ms ? new Date(ms).toLocaleDateString(lang === 'en' ? 'en-GB' : 'az-AZ') : '';
+    const date = ms ? U.newsDate(ms) : '';
     const where = [n.subject, n.course].filter(Boolean).join(' · ');
     return `<a class="news-item" href="#/requests">${ic('circle-check')}
       <span class="news-text"><b>${esc(n.text || '')}</b><small>${esc(t('newsFulfilled'))}${where ? ' · ' + esc(where) : ''}${date ? ' · ' + esc(date) : ''}</small></span>
@@ -99,7 +99,7 @@
 
   function tgRow(p) {
     const ms = Date.parse(p.date || '');
-    const date = ms ? new Date(ms).toLocaleDateString(lang === 'en' ? 'en-GB' : 'az-AZ') : '';
+    const date = ms ? U.newsDate(ms) : '';
     const parts = String(p.text).split(/\n+/);
     const head = parts.shift();
     const body = parts.join(' ').trim();
@@ -113,7 +113,13 @@
     const tg = (tgPosts || []).slice(0, 3);
     const home = $('#homeNews');
     // Ana səhifə: Teleqramın son 3 postu; oxunmasa — əvvəlki kimi son 2 yerinə yetirilmiş istək
-    if (home) home.innerHTML = (tg.length ? tg.map(tgRow).join('') : items.slice(0, 2).map(newsRow).join('')) + telegramRow();
+    if (home) {
+      const feed = tg.length ? tg.map(tgRow).join('') : items.slice(0, 2).map(newsRow).join('');
+      const channel = $('#homeChannel');
+      home.innerHTML = feed || telegramRow();
+      channel.hidden = !feed;
+      channel.innerHTML = feed ? telegramRow() : '';
+    }
     const sheet = $('#newsSheetList');
     if (sheet) {
       let html = '';
