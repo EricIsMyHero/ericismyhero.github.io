@@ -2779,18 +2779,28 @@ Object.assign(I18N.az, {
   sidebarExpand: 'Menyunu genişləndir',
   homeWelcome: 'Xoş gəldin!',
   homePersonal: 'Xoş gəldin, {name}!',
-  homeSummary: '{subjects} fənn üzrə {materials} dərs materialı',
-  homeSearch: 'Fənn və material axtar',
-  homeSubmit: 'Axtar',
+  homeWhy: 'Niyə UNEC Students Hub?',
+  homeWhyTitle: 'Niyə məhz UNEC Students Hub?',
+  homeWhyIntro: 'UNEC tələbələrinin hazırladığı bu platforma semestrin əvvəlindən imtahan gününə qədər sənə kömək edir.',
+  homeWhyFind: 'Fənninə uyğun materialı tap',
+  homeWhyFindDesc: 'İxtisasını və kursunu seç, PDF-ləri saytda oxu və lazım olanları ulduzla işarələ.',
+  homeWhyStudy: 'İmtahandan əvvəl özünü yoxla',
+  homeWhyStudyDesc: 'Elektron-Testdə sual aralığını seç və ya Elektron-Yazılıda cavablarını məşq et.',
+  homeWhyPlan: 'Semestrini planlaşdır',
+  homeWhyPlanDesc: 'İxtisas planında qarşıdakı fənlərə bax və qiymətlərinə əsasən GPA-nı hesabla.',
+  homeBrowseFunctions: 'Bütün funksiyalara bax',
+  homeStats: 'Statistika',
+  homeFeatures: 'Bütün funksiyalar',
+  homeStudents: 'Aktiv tələbə',
+  homeVisits: 'Bu ay qeydə alınmış ziyarətlər',
+  homeSubjects: 'Fənn sayı',
+  homeFiles: 'Dərs materialları',
   homeQuick: 'Sürətli keçidlər',
-  homeBrowseFunctions: 'Bütün funksiyalar',
-  homeMaterials: 'Materiallar',
-  homeNew: 'Ən yeni',
-  homeRecent: 'Son baxılanlar',
-  homeAll: 'Hamısına bax',
-  homeFocus: 'Fokus taymeri',
-  homeRecentEmpty: 'Açdığın materiallar burada görünəcək.',
-  homeSavedEmpty: 'Materialı burada saxlamaq üçün yanındakı ulduza toxun.',
+  homeEdit: 'Düzəlt',
+  homeAdd: 'Keçid əlavə et (yer {n})',
+  homeRemove: '{name} keçidini sil',
+  homeFull: 'Yeni keçid əlavə etmək üçün əvvəlcə birini sil.',
+  homeSelect: 'Seçilmiş yerə əlavə etmək üçün aşağıdan bir ikon seç.',
   functionsSearch: 'Funksiya axtar',
   functionsCategories: 'Funksiya kateqoriyaları',
   functionsAll: 'Hamısı',
@@ -3035,18 +3045,28 @@ Object.assign(I18N.en, {
   sidebarExpand: 'Expand sidebar',
   homeWelcome: 'Welcome!',
   homePersonal: 'Welcome, {name}!',
-  homeSummary: '{materials} study materials across {subjects} subjects',
-  homeSearch: 'Search subjects and materials',
-  homeSubmit: 'Search',
+  homeWhy: 'Why UNEC Students Hub?',
+  homeWhyTitle: 'Why choose UNEC Students Hub?',
+  homeWhyIntro: 'Built by UNEC students to help you from the first day of the semester through exam day.',
+  homeWhyFind: 'Find materials for your subjects',
+  homeWhyFindDesc: 'Pick your major and year, read PDFs online and star the ones you need.',
+  homeWhyStudy: 'Practice before your exam',
+  homeWhyStudyDesc: 'Choose a range of questions for a mock test or practice writing your answers.',
+  homeWhyPlan: 'Plan your semester',
+  homeWhyPlanDesc: 'See upcoming subjects in your curriculum and calculate your GPA from your grades.',
+  homeBrowseFunctions: 'Browse all features',
+  homeStats: 'Statistics',
+  homeFeatures: 'All features',
+  homeStudents: 'Active students',
+  homeVisits: 'Visits recorded this month',
+  homeSubjects: 'Subjects',
+  homeFiles: 'Study materials',
   homeQuick: 'Quick links',
-  homeBrowseFunctions: 'All features',
-  homeMaterials: 'Materials',
-  homeNew: 'Latest',
-  homeRecent: 'Recently viewed',
-  homeAll: 'View all',
-  homeFocus: 'Focus timer',
-  homeRecentEmpty: 'Materials you open will appear here.',
-  homeSavedEmpty: 'Select the star next to a material to save it here.',
+  homeEdit: 'Edit',
+  homeAdd: 'Add a shortcut to slot {n}',
+  homeRemove: 'Remove {name}',
+  homeFull: 'Remove a shortcut first to make room for a new one.',
+  homeSelect: 'Choose an icon below for the selected slot.',
   functionsSearch: 'Search features',
   functionsCategories: 'Feature categories',
   functionsAll: 'All',
@@ -15241,16 +15261,6 @@ window.BADGE_DEFS = BADGE_DEFS;
       ring.classList.toggle('break-mode', MODES[pState.mode].break);
     }
 
-    const home = document.querySelector('.home-focus');
-    if (home) {
-      home.querySelector('#homeTime').textContent = time;
-      home.querySelector('#homeMode').textContent = mode;
-      home.querySelector('#homeRing').style.strokeDashoffset = 100 * (1 - pct);
-      const play = home.querySelector('#homePlay');
-      play.querySelector('use').setAttribute('href', pState.running ? '#i-pause' : '#i-play');
-      play.querySelector('span').textContent = t(pState.running ? 'timerPause' : 'timerStart');
-    }
-
     // label
     const lbl = document.getElementById('pomodoro-mode-label');
     if (lbl) lbl.textContent = mode;
@@ -15555,11 +15565,7 @@ window.BADGE_DEFS = BADGE_DEFS;
     if (pState.running) pomodoroTick();
     refreshExamDay();
   });
-  document.addEventListener('DOMContentLoaded', () => {
-    loadPomodoroStats();
-    renderPomodoro();
-    refreshExamDay();
-  });
+  document.addEventListener('DOMContentLoaded', refreshExamDay);
   setInterval(() => { if (!document.hidden) refreshExamDay(); }, 60000);
 
   // Dil dəyişəndə etiketləri yenilə
@@ -17295,7 +17301,6 @@ window.BADGE_DEFS = BADGE_DEFS;
       case 'material':
         goTo('material');
         renderMaterialDetail(r);
-        if (currentMaterial) U.rememberMaterial?.(currentMaterial);
         break;
       case 'home':
         showSubjects(r.course);
@@ -20472,18 +20477,17 @@ window.UNEC_COMPASS_DATA = [
     return Object.fromEntries(allIds.map(id => [id, Number.isSafeInteger(counts[id]) && counts[id] > 0 ? counts[id] : 0]));
   }
 
-  function quickCards(preferred = defaults) {
-    const counts = usage();
-    const order = [...new Set([...preferred, ...allIds])];
-    return order.toSorted((a, b) => counts[b] - counts[a]).slice(0, 4).map(card).join('');
-  }
-  U.quickCards = quickCards;
+  // The home editor and the directory share the same approved destinations and icons.
+  U.shortcutEntries = groups.flatMap(group => group.items.map(([id]) => entries.get(id)));
 
   function render() {
     const terms = normAz(search.value).split(' ').filter(Boolean);
     const fullView = !category && !terms.length;
     quick.hidden = !fullView;
-    if (fullView) quickList.innerHTML = quickCards();
+    if (fullView) {
+      const counts = usage();
+      quickList.innerHTML = allIds.toSorted((a, b) => counts[b] - counts[a]).slice(0, 4).map(card).join('');
+    }
 
     list.innerHTML = groups.map(group => {
       const cards = group.items.filter(([id, tags]) => {
@@ -23118,28 +23122,25 @@ window.UNEC_COMPASS_DATA = [
 })();
 
 ;
-// Home and the desktop navigation share the existing router, catalogue and timer.
+// Home and the desktop navigation share the existing router and function directory.
 (function () {
   'use strict';
   const U = window.UNEC;
   const { $, $$, LS, tr, esc, ic } = U;
   const toggle = $('#sidebarToggle');
   const shell = $('.app-shell');
-  const search = $('#homeSearch');
-  const tabs = $$('[data-library]');
-  const items = $('#homeItems');
-  let section = 'new';
-
   // Some browsers without Azerbaijani ICU data otherwise display "M12" for December.
-  function dateText(date, weekday = false) {
+  function dateText(date, weekday = true) {
     if (lang === 'en') return date.toLocaleDateString('en-GB', {
-      day: 'numeric', month: weekday ? 'long' : 'short', year: 'numeric', weekday: weekday ? 'long' : undefined
+      day: 'numeric', month: 'long', year: 'numeric', weekday: weekday ? 'long' : undefined
     });
     const days = ['Bazar', 'Bazar ertəsi', 'Çərşənbə axşamı', 'Çərşənbə', 'Cümə axşamı', 'Cümə', 'Şənbə'];
     const months = 'yanvar fevral mart aprel may iyun iyul avqust sentyabr oktyabr noyabr dekabr'.split(' ');
     const prefix = weekday ? days[date.getDay()] + ', ' : '';
     return prefix + date.getDate() + ' ' + months[date.getMonth()] + ' ' + date.getFullYear();
   }
+
+  U.newsDate = ms => dateText(new Date(ms), false);
 
   let folded = LS.get('unec_sidebar') === 'compact';
   function renderShell() {
@@ -23152,7 +23153,7 @@ window.UNEC_COMPASS_DATA = [
     const now = new Date();
     const today = $('#today');
     today.dateTime = now.toISOString();
-    today.textContent = dateText(now, true);
+    today.textContent = dateText(now);
   }
 
   toggle.addEventListener('click', () => {
@@ -23164,92 +23165,116 @@ window.UNEC_COMPASS_DATA = [
   document.addEventListener('visibilitychange', () => { if (!document.hidden) renderShell(); });
   window.addEventListener('unec:langchange', renderShell);
 
-  // Account-specific browsing history stays on this device. Only store catalogue keys.
-  const recentKey = () => 'unec_recent_v1:' + (getCurrentUser()?.uid || 'guest');
-  function historyKeys() {
-    const keys = LS.getJSON(recentKey(), []);
-    return Array.isArray(keys) ? keys : [];
-  }
-  U.rememberMaterial = material => {
-    const keys = historyKeys().filter(key => key !== material.favKey);
-    LS.setJSON(recentKey(), [material.favKey, ...keys].slice(0, 5));
-  };
+  const why = $('#homeWhy');
+  why.addEventListener('click', () => U.openSheet('sheet-why', why));
 
-  function row(m) {
-    const info = [U.formatLabel(m.format), m.addedAt && dateText(new Date(m.addedAt))].filter(Boolean);
-    return `<div class="library-item">
-      <a href="${esc(U.matHref(m))}">
-        <span class="library-file" aria-hidden="true">${ic('file-text')}</span>
-        <span><b>${esc(m.name)}</b><small>${esc(['PDF', ...info].join(' · '))}</small></span>
-      </a>
-      ${U.favBtnHTML(m)}
-    </div>`;
+  const shortcuts = $('#homeShortcuts');
+  const edit = $('#editShortcuts');
+  const slots = $('#shortcutSlots');
+  const options = $('#shortcutOptions');
+  const defaults = ['tests', 'gpa', 'curriculum', 'compass'];
+  const entries = new Map(U.shortcutEntries.map(item => [item.id, item]));
+  const storageKey = () => 'unec_shortcuts_v1:' + (getCurrentUser()?.uid || 'guest');
+  let draft, target, editingKey;
+
+  function readShortcuts() {
+    const saved = LS.getJSON(storageKey(), defaults);
+    if (!Array.isArray(saved) || saved.length !== defaults.length) return defaults.slice();
+    // Keep empty slots stable across reloads. Never read URLs, labels or icons from storage.
+    return saved.map((id, i) => entries.has(id) && saved.indexOf(id) === i ? id : null);
   }
 
-  function renderLibrary() {
-    const catalog = U.getIndex();
-    let entries;
-    if (section === 'recent') {
-      entries = historyKeys().map(key => catalog.find(m => m.favKey === key)).filter(Boolean);
-    } else if (section === 'favorites') {
-      entries = U.favoriteEntries();
-    } else {
-      // One entry per title in the short preview. The full catalogue keeps every file.
-      const names = new Set();
-      entries = [];
-      for (const item of catalog) {
-        if (names.has(item.name)) continue;
-        names.add(item.name);
-        entries.push(item);
-        if (entries.length === 5) break;
+  const tone = item => item.fc ? ` style="--tone:var(--fc-${item.fc},var(--accent))"` : '';
+  function renderShortcuts() {
+    shortcuts.innerHTML = readShortcuts().map((id, i) => {
+      if (!id) {
+        const add = esc(tr('homeAdd', { n: i + 1 }));
+        return `<button class="shortcut vacant" type="button" data-add="${i}" aria-label="${add}" aria-haspopup="dialog" aria-controls="sheet-shortcuts">${ic('plus')}</button>`;
       }
-    }
-    for (const tab of tabs) tab.setAttribute('aria-pressed', String(tab.dataset.library === section));
-    const all = $('#homeAll');
-    all.hidden = section === 'recent';
-    all.href = section === 'favorites' ? '#/materials/all?fav=1' : '#/materials/all';
-    const empty = t(section === 'recent' ? 'homeRecentEmpty' : 'homeSavedEmpty');
-    items.innerHTML = entries.length ? entries.slice(0, 5).map(row).join('') :
-      `<p class="library-empty" role="status">${esc(empty)}</p>`;
+      const item = entries.get(id);
+      return `<a class="shortcut" href="#${esc(item.route)}" aria-label="${esc(t(item.key))}" data-function-id="${id}"${tone(item)}>${ic(item.icon)}<span>${esc(t(item.key))}</span></a>`;
+    }).join('');
   }
 
-  tabs.forEach(tab => tab.addEventListener('click', () => {
-    section = tab.dataset.library;
-    renderLibrary();
-  }));
-  window.addEventListener('unec:favchange', () => {
-    if (U.route?.tab !== 'home') return;
-    const index = $$('[data-fav]', items).indexOf(document.activeElement);
-    renderLibrary();
-    if (index >= 0) {
-      const stars = $$('[data-fav]', items);
-      (stars[Math.min(index, stars.length - 1)] || $('[data-library][aria-pressed=true]')).focus({ preventScroll: true });
+  function renderEditor() {
+    slots.innerHTML = draft.map((id, i) => {
+      if (!id) {
+        return `<button class="shortcut vacant" type="button" data-slot="${i}" aria-pressed="${target === i}"
+          aria-label="${esc(tr('homeAdd', { n: i + 1 }))}">${ic('plus')}</button>`;
+      }
+      const item = entries.get(id);
+      return `<button class="shortcut" type="button" data-remove="${i}"${tone(item)}
+        aria-label="${esc(tr('homeRemove', { name: t(item.key) }))}">${ic(item.icon)}
+        <span class="remove-mark">${ic('minus')}</span></button>`;
+    }).join('');
+    $('#shortcutHint').textContent = target < 0 ? t('homeFull') : t('homeSelect');
+    for (const button of $$('button', options)) {
+      const selected = draft.includes(button.dataset.choice);
+      button.setAttribute('aria-pressed', String(selected));
+      button.disabled = !selected && target < 0;
     }
+  }
+
+  function openEditor(opener, index) {
+    editingKey = storageKey();
+    draft = readShortcuts();
+    target = index ?? draft.indexOf(null);
+    options.innerHTML = U.shortcutEntries.map(item =>
+      `<button type="button" data-choice="${item.id}"${tone(item)}>${ic(item.icon)}<span>${esc(t(item.key))}</span>${ic('check')}</button>`
+    ).join('');
+    options.scrollTop = 0;
+    renderEditor();
+    U.openSheet('sheet-shortcuts', opener, () => { draft = null; });
+  }
+
+  edit.addEventListener('click', () => openEditor(edit));
+  shortcuts.addEventListener('click', event => {
+    const add = event.target.closest('[data-add]');
+    if (add) openEditor(add, Number(add.dataset.add));
   });
 
-  $('#homeSearchForm').addEventListener('submit', event => {
-    event.preventDefault();
-    const term = search.value.trim();
-    U.go('/materials/all' + (term ? '?q=' + encodeURIComponent(term) : ''));
+  slots.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    target = Number(button.dataset.remove ?? button.dataset.slot);
+    draft[target] = null;
+    renderEditor();
+    slots.children[target].focus({ preventScroll: true });
   });
-  document.addEventListener('keydown', event => {
-    if (U.route?.tab !== 'home' || event.defaultPrevented || event.isComposing
-      || !(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'k'
-      || document.querySelector('dialog[open], .is-open[role=dialog], body.has-layer')) return;
-    event.preventDefault();
-    search.focus();
-    search.select();
+
+  options.addEventListener('click', event => {
+    const button = event.target.closest('[data-choice]');
+    if (!button || button.disabled) return;
+    const id = button.dataset.choice;
+    const index = draft.indexOf(id);
+    if (index >= 0) {
+      draft[index] = null;
+      target = index;
+    } else if (target >= 0) {
+      draft[target] = id;
+      target = draft.indexOf(null);
+    }
+    renderEditor();
+  });
+
+  $('#resetShortcuts').addEventListener('click', () => {
+    draft = defaults.slice();
+    target = -1;
+    renderEditor();
+  });
+  $('#saveShortcuts').addEventListener('click', () => {
+    if (editingKey === storageKey()) LS.setJSON(editingKey, draft);
+    U.closeSheet();
+    renderShortcuts();
+    edit.focus({ preventScroll: true });
   });
 
   U.renderStudyHome = () => {
     const user = getCurrentUser();
     const name = user && accountDisplayName(user, getProfile()).split(/\s+/)[0];
     $('#hero-title').textContent = name ? tr('homePersonal', { name }) : t('homeWelcome');
-    $('#homeSummary').textContent = tr('homeSummary', {
-      subjects: Object.keys(U.getSubjectCatalog()).length, materials: U.getIndex().length
-    });
-    $('#homeShortcuts').innerHTML = U.quickCards(['tests', 'gpa', 'curriculum', 'compass']);
-    renderLibrary();
+    if (draft && editingKey !== storageKey()) U.closeSheet();
+    renderShortcuts();
   };
 })();
 
@@ -23278,7 +23303,7 @@ window.UNEC_COMPASS_DATA = [
   const TG_TTL = 10 * 60 * 1000;   // 10 dəq.: bundan tez-tez yenidən sorğu göndərmirik
   let news = null;       // null = hələ yüklənməyib
   let newsLoading = false;
-  let tgPosts = null;    // null = hələ yüklənməyib; [] = yoxdur / oxunmadı
+  let tgPosts = [{"id": 81, "url": "https://t.me/unecstudentshub/81", "text": "UNEC Students Hub v1.1.29\n\nElektron-Testdə PDF üzrə sual aralığı seçimi, Oyunlar bölməsində Unepoly, yeni UNEC Students Hub loqosu və yenilənmiş Android sınaq tətbiqi bu buraxılışdadır.\n\nElektron-Test\n\n- Fənni və PDF-i…", "date": "2026-12-02T18:40:27.000Z"}, {"id": 79, "url": "https://t.me/unecstudentshub/79", "text": "UNEC Students Hub v1.1.28\n\nOyunlar bölməsi üç oyun, qlobal Arena rekordları və Semestr Xalı ilə alış edilən Tələbə qarderobu ilə genişləndi.\n\nOyunlar\n\n- Halqadan çıxış oyununda üç çətinlikdən birini seç. Hər çətinlikdə…", "date": "2026-11-29T09:10:30.000Z"}, {"id": 78, "url": "https://t.me/unecstudentshub/78", "text": "UNEC Students Hub v1.1.27\n\nYeni Tələbə+ üstünlükləri kataloqu və Korpuslararası Marşrut Bələdçisi əlavə olundu. Profil kartları vahid görünüşə keçdi, bütün temalarda oxunaqlılıq yaxşılaşdırıldı və admin panelində elan…", "date": "2026-11-24T05:48:17.000Z"}];    // null = hələ yüklənməyib; [] = yoxdur / oxunmadı
   let tgLoading = false;
   let tgFetchedAt = 0;
 
@@ -23345,7 +23370,7 @@ window.UNEC_COMPASS_DATA = [
 
   function newsRow(n) {
     const ms = tsOf(n.fulfilledAt) || tsOf(n.createdAt);
-    const date = ms ? new Date(ms).toLocaleDateString(lang === 'en' ? 'en-GB' : 'az-AZ') : '';
+    const date = ms ? U.newsDate(ms) : '';
     const where = [n.subject, n.course].filter(Boolean).join(' · ');
     return `<a class="news-item" href="#/requests">${ic('circle-check')}
       <span class="news-text"><b>${esc(n.text || '')}</b><small>${esc(t('newsFulfilled'))}${where ? ' · ' + esc(where) : ''}${date ? ' · ' + esc(date) : ''}</small></span>
@@ -23356,7 +23381,7 @@ window.UNEC_COMPASS_DATA = [
 
   function tgRow(p) {
     const ms = Date.parse(p.date || '');
-    const date = ms ? new Date(ms).toLocaleDateString(lang === 'en' ? 'en-GB' : 'az-AZ') : '';
+    const date = ms ? U.newsDate(ms) : '';
     const parts = String(p.text).split(/\n+/);
     const head = parts.shift();
     const body = parts.join(' ').trim();
@@ -23370,7 +23395,13 @@ window.UNEC_COMPASS_DATA = [
     const tg = (tgPosts || []).slice(0, 3);
     const home = $('#homeNews');
     // Ana səhifə: Teleqramın son 3 postu; oxunmasa — əvvəlki kimi son 2 yerinə yetirilmiş istək
-    if (home) home.innerHTML = (tg.length ? tg.map(tgRow).join('') : items.slice(0, 2).map(newsRow).join('')) + telegramRow();
+    if (home) {
+      const feed = tg.length ? tg.map(tgRow).join('') : items.slice(0, 2).map(newsRow).join('');
+      const channel = $('#homeChannel');
+      home.innerHTML = feed || telegramRow();
+      channel.hidden = !feed;
+      channel.innerHTML = feed ? telegramRow() : '';
+    }
     const sheet = $('#newsSheetList');
     if (sheet) {
       let html = '';

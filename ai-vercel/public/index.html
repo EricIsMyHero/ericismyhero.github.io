@@ -411,73 +411,48 @@
               <img src="images/baku-dusk.webp" alt="" fetchpriority="high" width="1620" height="540">
             </picture>
             <h1 id="hero-title" onclick="easterEggClick()">Xoş gəldin!</h1>
-            <p id="homeSummary"></p>
-            <form id="homeSearchForm" role="search">
-              <label for="homeSearch" class="sr-only" data-i18n="homeSearch">Fənn və material axtar</label>
-              <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
-              <input id="homeSearch" type="search" autocomplete="off" maxlength="120" enterkeyhint="search" data-i18n-placeholder="homeSearch" placeholder="Fənn və material axtar">
-              <kbd aria-hidden="true">Ctrl K</kbd>
-              <button type="submit" aria-label="Axtar" data-i18n-aria="homeSubmit"><svg class="ic" aria-hidden="true"><use href="#i-forward"/></svg></button>
-            </form>
+            <button id="homeWhy" type="button" aria-haspopup="dialog" aria-controls="sheet-why">
+              <span data-i18n="homeWhy">Niyə UNEC Students Hub?</span>
+              <svg class="ic" aria-hidden="true"><use href="#i-forward"/></svg>
+            </button>
           </section>
 
           <div id="homeBody">
-            <div hidden>
-              <span id="stat-courses"></span><span id="stat-subjects"></span><span id="stat-pdfs"></span><span id="stat-monthly-visitors"></span>
-            </div>
+            <section class="stats-panel" aria-labelledby="statsTitle">
+              <div class="home-heading"><h2 id="statsTitle" data-i18n="homeStats">Statistika</h2></div>
+              <dl class="home-stats">
+                <div data-i18n-title="homeVisits" title="Bu ay qeydə alınmış ziyarətlər">
+                  <dt><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span data-i18n="homeStudents">Aktiv tələbə</span></dt>
+                  <dd id="sc-students">131+</dd>
+                </div>
+                <div>
+                  <dt><svg class="ic" aria-hidden="true"><use href="#i-book-open"/></svg><span data-i18n="homeSubjects">Fənn sayı</span></dt>
+                  <dd id="stat-subjects">—</dd>
+                </div>
+                <div>
+                  <dt><svg class="ic" aria-hidden="true"><use href="#i-file-text"/></svg><span data-i18n="homeFiles">Dərs materialları</span></dt>
+                  <dd id="stat-pdfs">—</dd>
+                </div>
+              </dl>
+            </section>
             <section aria-labelledby="quickTitle" class="home-tools">
               <div class="home-heading">
                 <h2 id="quickTitle" data-i18n="homeQuick">Sürətli keçidlər</h2>
-                <a href="#/functions"><span data-i18n="homeBrowseFunctions">Bütün funksiyalar</span><svg class="ic" aria-hidden="true"><use href="#i-forward"/></svg></a>
+                <button id="editShortcuts" type="button" aria-haspopup="dialog" aria-controls="sheet-shortcuts">
+                  <svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg>
+                  <span data-i18n="homeEdit">Düzəlt</span>
+                </button>
+                <a href="#/functions"><span data-i18n="homeFeatures">Bütün funksiyalar</span><svg class="ic" aria-hidden="true"><use href="#i-forward"/></svg></a>
               </div>
               <div id="homeShortcuts"></div>
             </section>
-
-            <div class="home-columns">
-              <section class="home-library" aria-labelledby="libraryTitle">
-                <div class="home-heading">
-                  <h2 id="libraryTitle" data-i18n="homeMaterials">Materiallar</h2>
-                  <a id="homeAll" href="#/materials/all"><span data-i18n="homeAll">Hamısına bax</span><svg class="ic" aria-hidden="true"><use href="#i-forward"/></svg></a>
-                </div>
-                <div class="library-tabs" role="group" aria-labelledby="libraryTitle">
-                  <button type="button" data-library="new" aria-pressed="true" data-i18n="homeNew">Ən yeni</button>
-                  <button type="button" data-library="recent" aria-pressed="false" data-i18n="homeRecent">Son baxılanlar</button>
-                  <button type="button" data-library="favorites" aria-pressed="false" data-i18n="moreFavorites">Seçilmişlər</button>
-                </div>
-                <div id="homeItems"></div>
-              </section>
-              <div class="home-side">
-                <section class="home-focus" aria-labelledby="focusTitle">
-                  <div class="home-heading">
-                    <h2 id="focusTitle" data-i18n="homeFocus">Fokus taymeri</h2>
-                    <a href="#/timer" aria-label="Taymer və imtahan" data-i18n-aria="navTimer"><svg class="ic" aria-hidden="true"><use href="#i-forward"/></svg></a>
-                  </div>
-                  <div class="focus-body">
-                    <div class="focus-dial">
-                      <svg viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="52"/><circle id="homeRing" cx="56" cy="56" r="52" pathLength="100" stroke-dasharray="100"/></svg>
-                      <strong id="homeTime" role="timer">25:00</strong>
-                      <span id="homeMode" data-i18n="timerFocus">Fokus</span>
-                    </div>
-                    <div class="focus-tools">
-                      <button type="button" id="homePlay" onclick="pomodoroToggle()">
-                        <svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>
-                        <span data-i18n="timerStart">Başlat</span>
-                      </button>
-                      <button type="button" id="homeReset" onclick="pomodoroReset()">
-                        <svg class="ic" aria-hidden="true"><use href="#i-rotate"/></svg>
-                        <span data-i18n="timerReset">Sıfırla</span>
-                      </button>
-                    </div>
-                  </div>
-                </section>
-                <section class="home-updates" aria-labelledby="newsTitle">
-                  <div class="home-heading">
-                    <h2 id="newsTitle" data-i18n="homeNewsTitle">Son yeniliklər</h2>
-                  </div>
-                  <div class="news-list" id="homeNews"></div>
-                </section>
+            <section class="home-updates" aria-labelledby="newsTitle">
+              <div class="home-heading">
+                <h2 id="newsTitle" data-i18n="homeNewsTitle">Son yeniliklər</h2>
               </div>
-            </div>
+              <div class="news-list" id="homeNews"></div>
+            </section>
+            <div id="homeChannel" hidden></div>
 
             <div class="home-footer-block">
               <p class="home-footer-note" id="footer-text" data-i18n="footer">UNEC Students Hub müstəqil tələbə təşəbbüsüdür. Platforma UNEC tərəfindən idarə olunmur, universitetlə rəsmi əlaqəsi yoxdur və universiteti rəsmi şəkildə təmsil etmir.</p>
@@ -1991,6 +1966,49 @@
   <div class="sheet-actions">
     <button class="btn btn--secondary" type="button" id="filterReset" data-i18n="matFilterReset">Sıfırla</button>
     <button class="btn btn--primary" type="button" id="filterApply" data-i18n="matFilterApply">Nəticələri göstər</button>
+  </div>
+</section>
+
+<section class="sheet home-sheet" id="sheet-why" role="dialog" aria-modal="true" aria-labelledby="whyTitle" inert>
+  <div class="sheet-grip"></div>
+  <div class="sheet-head">
+    <h2 id="whyTitle" data-i18n="homeWhyTitle">Niyə məhz UNEC Students Hub?</h2>
+    <button class="icon-btn" type="button" data-sheet-close aria-label="Bağla" data-i18n-aria="btnClose"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="sheet-body">
+    <p data-i18n="homeWhyIntro">UNEC tələbələrinin hazırladığı bu platforma semestrin əvvəlindən imtahan gününə qədər sənə kömək edir.</p>
+    <ul class="why-list">
+      <li><svg class="ic" aria-hidden="true"><use href="#i-book-open"/></svg><div>
+        <h3 data-i18n="homeWhyFind">Fənninə uyğun materialı tap</h3>
+        <p data-i18n="homeWhyFindDesc">İxtisasını və kursunu seç, PDF-ləri saytda oxu və lazım olanları ulduzla işarələ.</p>
+      </div></li>
+      <li><svg class="ic" aria-hidden="true"><use href="#i-clipboard-check"/></svg><div>
+        <h3 data-i18n="homeWhyStudy">İmtahandan əvvəl özünü yoxla</h3>
+        <p data-i18n="homeWhyStudyDesc">Elektron-Testdə sual aralığını seç və ya Elektron-Yazılıda cavablarını məşq et.</p>
+      </div></li>
+      <li><svg class="ic" aria-hidden="true"><use href="#i-calendar-days"/></svg><div>
+        <h3 data-i18n="homeWhyPlan">Semestrini planlaşdır</h3>
+        <p data-i18n="homeWhyPlanDesc">İxtisas planında qarşıdakı fənlərə bax və qiymətlərinə əsasən GPA-nı hesabla.</p>
+      </div></li>
+    </ul>
+  </div>
+  <div class="sheet-actions">
+    <a class="btn btn--primary" href="#/functions"><span data-i18n="homeBrowseFunctions">Bütün funksiyalara bax</span><svg class="ic" aria-hidden="true"><use href="#i-forward"/></svg></a>
+  </div>
+</section>
+
+<section class="sheet home-sheet" id="sheet-shortcuts" role="dialog" aria-modal="true" aria-labelledby="shortcutTitle" aria-describedby="shortcutHint" inert>
+  <div class="sheet-grip"></div>
+  <div class="sheet-head">
+    <h2 id="shortcutTitle" data-i18n="homeQuick">Sürətli keçidlər</h2>
+    <button class="icon-btn" type="button" data-sheet-close aria-label="Bağla" data-i18n-aria="btnClose"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+  </div>
+  <div id="shortcutSlots"></div>
+  <p id="shortcutHint" role="status"></p>
+  <div class="sheet-body" id="shortcutOptions"></div>
+  <div class="sheet-actions">
+    <button class="btn btn--secondary" id="resetShortcuts" type="button" data-i18n="matFilterReset">Sıfırla</button>
+    <button class="btn btn--primary" id="saveShortcuts" type="button" data-i18n="btnSave">Yadda saxla</button>
   </div>
 </section>
 
