@@ -153,3 +153,115 @@
     renderShortcuts();
   };
 })();
+
+// Only the current landscape and, briefly, the incoming one are mounted.
+(function () {
+  'use strict';
+  const { $, LS, tr } = window.UNEC;
+  const stage = $('.panorama');
+  const next = $('#nextPanorama');
+  const toggle = $('#togglePanorama');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const scenes = [
+    ['baku', 'Bakı', 'Baku'],
+    ['goygol', 'Göygöl', 'Goygol'],
+    ['sheki', 'Şəki', 'Sheki'],
+    ['khinalig', 'Xınalıq', 'Khinalig']
+  ];
+  let index = 0;
+  let visible = false;
+  let playing = !motion.matches && !navigator.connection?.saveData && LS.get('unec_panorama') !== 'paused';
+  let pan, loading = false;
+
+  function updateLabels() {
+    const place = scenes[index][lang === 'en' ? 2 : 1];
+    $('#panoramaName').textContent = place;
+    next.title = tr('panoramaNext', { place });
+    next.setAttribute('aria-label', next.title);
+    toggle.title = t(playing ? 'panoramaPause' : 'panoramaPlay');
+    toggle.setAttribute('aria-label', toggle.title);
+    $('use', toggle).setAttribute('href', playing ? '#i-pause' : '#i-play');
+  }
+
+  function syncPlayback() {
+    if (playing && visible && !document.hidden) {
+      if (pan.playState === 'finished') advance(false);
+      else pan.play();
+    } else if (pan.playState !== 'finished') {
+      pan.pause();
+    }
+  }
+
+  function startPan(image) {
+    if (pan) pan.pause();
+    pan = image.animate(
+      [{ transform: 'translateX(9%)' }, { transform: 'translateX(0)' }],
+      { duration: 14000, fill: 'both', easing: 'linear' }
+    );
+    pan.onfinish = () => advance(false);
+    syncPlayback();
+    updateLabels();
+  }
+
+  async function advance(manual) {
+    if (loading) return;
+    loading = true;
+    try {
+      // Keep the last good view on screen if a connection or an individual file fails.
+      for (let step = 1; step < scenes.length; step++) {
+        const candidate = (index + step) % scenes.length;
+        const base = 'images/' + scenes[candidate][0] + '-dusk';
+        const picture = document.createElement('picture');
+        const source = document.createElement('source');
+        source.media = '(max-width: 740px)';
+        source.srcset = base + '-small.webp';
+        const image = new Image();
+        image.alt = '';
+        picture.append(source, image);
+        image.src = base + '.webp';
+        try { await image.decode(); } catch { continue; }
+        if (!manual && (!playing || !visible || document.hidden)) return;
+        const old = stage.lastElementChild;
+        stage.append(picture);
+        index = candidate;
+        startPan(image);
+        if (!motion.matches) {
+          const fade = picture.animate([{ opacity: 0 }, { opacity: 1 }], {
+            duration: manual ? 450 : 1700, easing: 'ease-in-out'
+          });
+          await fade.finished;
+        }
+        old.remove();
+        return;
+      }
+      playing = false;
+      pan.pause();
+      updateLabels();
+      if (manual) window.UNEC.toast(t('panoramaMissing'), 'error');
+    } finally {
+      loading = false;
+    }
+  }
+
+  next.addEventListener('click', () => advance(true));
+  toggle.addEventListener('click', () => {
+    playing = !playing;
+    LS.set('unec_panorama', playing ? 'playing' : 'paused');
+    syncPlayback();
+    updateLabels();
+  });
+  motion.addEventListener('change', event => {
+    if (event.matches) {
+      playing = false;
+      syncPlayback();
+      updateLabels();
+    }
+  });
+  window.addEventListener('unec:langchange', updateLabels);
+  document.addEventListener('visibilitychange', syncPlayback);
+  startPan($('img', stage));
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    syncPlayback();
+  }).observe(stage);
+})();

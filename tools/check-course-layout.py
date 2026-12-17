@@ -24,6 +24,21 @@ def check_home(page, width):
     for selector, expr in [('#stat-subjects', 'Object.keys(UNEC.getSubjectCatalog()).length'),
                            ('#stat-pdfs', 'UNEC.getIndex().length')]:
         expect(page.locator(selector)).to_have_text(str(page.evaluate(expr)))
+    # Reduced-motion sessions start still, but allow manual navigation and explicit playback.
+    animation = page.locator('.panorama img').last
+    expect(page.locator('#togglePanorama use')).to_have_attribute('href', '#i-play')
+    assert animation.evaluate('img => img.getAnimations()[0].playState') == 'paused'
+    for place in ['Göygöl', 'Şəki', 'Xınalıq', 'Bakı']:
+        page.locator('#nextPanorama').click()
+        expect(page.locator('#panoramaName')).to_have_text(place)
+        expect(page.locator('.panorama picture')).to_have_count(1)
+        assert animation.evaluate('img => img.naturalWidth') == (900 if width <= 740 else 1620)
+    page.locator('#togglePanorama').click()
+    page.wait_for_function("document.querySelector('.panorama img').getAnimations()[0].playState === 'running'")
+    animation.evaluate('img => img.getAnimations()[0].finish()')
+    expect(page.locator('#panoramaName')).to_have_text('Göygöl')
+    page.locator('#togglePanorama').click()
+    expect(page.locator('#togglePanorama use')).to_have_attribute('href', '#i-play')
     why = page.locator('#homeWhy')
     why.click()
     expect(page.get_by_role('dialog', name='Niyə məhz UNEC Students Hub?')).to_be_visible()
