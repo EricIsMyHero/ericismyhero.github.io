@@ -66,6 +66,90 @@
 .curr-selector-wrap.function-panel > .section-head {
   margin-top: 0;
 }
+/* Kurslar — başlıq və görünüş seçimi hər iki rejimdə eyni yerdə qalır. */
+#main-courses > .container {
+  container-type: inline-size;
+}
+#main-courses .function-hero {
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0 12px;
+}
+#main-courses .function-back {
+  margin: 0;
+}
+#main-courses .function-hero-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-md);
+}
+#main-courses .function-hero-icon .ic {
+  width: 24px;
+  height: 24px;
+}
+#main-courses .function-hero-copy h1 {
+  font-size: clamp(1.375rem, 3cqi, 1.625rem);
+  margin: 0;
+}
+#main-courses .mode-switch {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.course-toolbar {
+  display: grid;
+  align-items: start;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.course-toolbar .tab-bar,
+.course-toolbar .search-bar-container {
+  margin: 0;
+}
+.course-toolbar .search-bar-container {
+  min-width: 0;
+  padding: 0;
+}
+.course-toolbar .search-bar-wrapper {
+  height: 52px;
+  padding: 0 4px;
+}
+.course-toolbar .search-icon {
+  margin: 0;
+}
+.course-toolbar .search-results-info:empty {
+  display: none;
+}
+#view-materials .function-panel {
+  padding: 12px;
+}
+#view-materials .search-row {
+  margin-top: 0;
+}
+#view-materials .chips-row {
+  margin-top: 10px;
+  padding-block: 0;
+}
+@container (min-width: 680px) {
+  #main-courses .function-hero {
+    grid-template-columns: auto auto minmax(0, 1fr) minmax(310px, 40%);
+  }
+  #main-courses .mode-switch {
+    grid-column: 4;
+  }
+  .course-toolbar {
+    grid-template-columns: minmax(0, 1fr) minmax(310px, 40%);
+    gap: 14px;
+  }
+}
+@container (max-width: 339px) {
+  .course-toolbar .tab-btn .ic {
+    display: none;
+  }
+  #main-courses .mode-switch button {
+    padding-inline: 4px;
+  }
+}
+
 #gpa-calc-view {
   margin-top: 14px;
 }

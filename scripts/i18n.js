@@ -51,7 +51,10 @@ const I18N = {
     footer: "UNEC Students Hub müstəqil tələbə təşəbbüsüdür. Platforma UNEC tərəfindən idarə olunmur, universitetlə rəsmi əlaqəsi yoxdur və universiteti rəsmi şəkildə təmsil etmir.",
     semesterFall: "Payız Semestri",
     semesterSpring: "Yaz Semestri",
+    courseModeLabel: "Görünüş",
     majorFilterLabel: "İxtisas",
+    majorPrevious: "Əvvəlki ixtisasları göstər",
+    majorNext: "Növbəti ixtisasları göstər",
     majorAll: "Hamısı",
     noMajorSubjects: "Bu ixtisas üçün bu kursda hələ fənn yoxdur.",
 
@@ -396,7 +399,10 @@ const I18N = {
     footer: "This site is unofficial. Created to help students find exam materials more easily.",
     semesterFall: "Fall Semester",
     semesterSpring: "Spring Semester",
+    courseModeLabel: "View",
     majorFilterLabel: "Major",
+    majorPrevious: "Show previous majors",
+    majorNext: "Show next majors",
     majorAll: "All",
     noMajorSubjects: "No subjects for this major in this course yet.",
 

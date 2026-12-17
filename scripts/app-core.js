@@ -58,7 +58,7 @@
 
   // ── Naviqasiya tərifi (yan naviqasiya və funksiyalar üçün tək mənbə) ──
   const NAV = [
-    { id: 'home',       icon: 'home',            key: 'navHome',     route: '/home' },
+    { id: 'home',       icon: 'home',            key: 'navHome',     sideKey: 'navSideHome', route: '/home' },
     { id: 'functions',  icon: 'grid',            key: 'navFunctions', route: '/functions' },
     { id: 'courses',    icon: 'book-open',       key: 'navCourses',  route: '/materials', desc: 'featCoursesDesc' },
     { id: 'tests',      icon: 'clipboard-check', key: 'navTests',    route: '/tests',      fc: 'tests',    desc: 'featTestsDesc' },
@@ -72,7 +72,7 @@
     { id: 'timer',      icon: 'timer',           key: 'navTimer',    route: '/timer',      fc: 'timer',    desc: 'featTimerDesc' },
     { id: 'dashboard',  icon: 'chart',           key: 'navDashboard',route: '/dashboard',  fc: 'dash',     desc: 'featDashDesc' },
     { id: 'support',    icon: 'heart',           key: 'navSupport',  route: '/support',    fc: 'support', desc: 'featSupportDesc' },
-    { id: 'more',       icon: 'ellipsis',        key: 'navMore',     route: '/more',       desktopOnly: true }
+    { id: 'more',       icon: 'ellipsis',        key: 'navMore',     sideKey: 'navSideMore', route: '/more',       desktopOnly: true }
   ];
   U.NAV = NAV;
 
@@ -82,22 +82,23 @@
     compass: 'functions', 'student-plus': 'functions', games: 'functions', career: 'functions', requests: 'functions', timer: 'functions', dashboard: 'functions',
     courses: 'courses', support: 'functions', more: 'more'
   };
-  const TAB_NAV_ID = { home: 'home', courses: 'courses', tests: 'tests', gpa: 'gpa', curriculum: 'curriculum',
-    requests: 'requests', timer: 'timer', dashboard: 'dashboard', support: 'support', more: 'more' };
+  const SIDE_NAV = ['home', 'functions', 'courses', 'more', 'support']
+    .map(id => NAV.find(item => item.id === id));
 
   function navLinkHTML(item) {
-    return `<li><a class="nav-link" href="#${item.route}" data-nav="${item.id}">${ic(item.icon)}<span>${esc(t(item.key))}</span></a></li>`;
+    return `<li><a class="nav-link" href="#${item.route}" data-nav="${item.id}">${ic(item.icon)}<span>${esc(t(item.sideKey || item.key))}</span></a></li>`;
   }
 
   function renderNav() {
     const side = $('#sideNav');
-    if (side) side.innerHTML = NAV.map(navLinkHTML).join('');
+    if (side) side.innerHTML = SIDE_NAV.map(navLinkHTML).join('');
     syncNavState();
   }
 
   function syncNavState() {
     if (!route) return;
-    const navId = TAB_NAV_ID[route.tab] || route.tab;
+    const parent = TAB_PARENT[route.tab] || 'home';
+    const navId = route.tab === 'support' ? 'support' : parent;
     $$('.nav-link[data-nav]').forEach(a => {
       if (a.dataset.nav === navId) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
@@ -105,7 +106,6 @@
     $$('.nav-link[data-course-link]').forEach(a => {
       if (activeCourse && a.dataset.courseLink === activeCourse) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
-    const parent = TAB_PARENT[route.tab] || 'home';
     $$('.bn-item').forEach(a => {
       if (a.dataset.route === parent) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });

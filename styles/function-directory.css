@@ -6,14 +6,28 @@
   white-space: normal;
 }
 
+.functions-screen {
+  container-type: inline-size;
+}
 .functions-screen .page-head {
-  margin-bottom: 16px;
+  min-height: 44px;
+  padding: 0;
+  margin: 6px 0 10px -8px;
+}
+.functions-screen .page-head h1 {
+  flex: initial;
+}
+.functions-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
 }
 .functions-filters {
   flex-wrap: wrap;
   gap: 6px;
-  margin: 12px 0 0;
-  padding-inline: 2px;
+  margin: 0;
+  padding: 0;
   overflow: visible;
 }
 .functions-filters .chip {
@@ -21,14 +35,14 @@
   padding-inline: clamp(8px, 1.8vw, 16px);
 }
 .functions-section {
-  margin-top: 24px;
+  margin-top: 16px;
 }
 .functions-section > h2 {
-  margin: 0 0 12px;
+  margin: 0 0 8px;
   font-size: var(--fs-lg);
 }
 .functions-group + .functions-group {
-  margin-top: 18px;
+  margin-top: 14px;
 }
 .functions-group > h3 {
   margin: 0 0 8px;
@@ -51,7 +65,7 @@
   scrollbar-width: thin;
   scrollbar-color: var(--color-border-strong) transparent;
   scroll-snap-type: x proximity;
-  padding: 2px 2px 6px;
+  padding-block: 2px;
 }
 .function-card {
   --function-tone: var(--accent);
@@ -130,16 +144,34 @@ body[data-route="functions"] #ai-button {
     font-size: var(--fs-xs);
   }
 }
-@media (min-width: 600px) {
+@container (min-width: 560px) {
   .functions-grid,
   .functions-quick-list {
-    gap: 12px;
+    gap: 10px;
   }
-  .functions-grid--compact {
+  .functions-grid--compact,
+  .functions-grid:has(> :nth-child(3):last-child),
+  .functions-grid:has(> :nth-child(5)) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+  .functions-quick-list {
+    grid-auto-columns: minmax(0, 1fr);
+    overflow: visible;
+    padding: 0;
+  }
+}
+@container (min-width: 680px) {
+  .functions-toolbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 14px;
+  }
+  .functions-filters .chip {
+    padding-inline: clamp(10px, 1.3cqi, 16px);
+  }
+  .functions-grid:has(> :nth-child(4):last-child) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
   .function-card {
-    min-height: 62px;
     padding: 10px;
     font-size: var(--fs-base);
   }

@@ -4,58 +4,81 @@
    ================================================================ */
 /* ── Kurslar bölməsi: İxtisas filtri ────────────────────────── */
 .major-filter {
-  margin: 14px 0 16px;
+  margin-bottom: 12px;
 }
 .major-filter-label {
-  font-size: .7rem;
-  font-weight: 700;
+  margin-bottom: 6px;
+  font-size: var(--fs-xs);
+  font-weight: 800;
   letter-spacing: .1em;
   text-transform: uppercase;
-  color: var(--muted);
-  margin-bottom: 8px;
+  color: var(--color-text-muted);
 }
-.major-chips {
+.major-scroll {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
 }
+.major-scroll .icon-btn {
+  flex-shrink: 0;
+  border-radius: var(--r-pill);
+}
+.major-scroll .icon-btn:disabled {
+  opacity: .45;
+  cursor: default;
+}
+.major-chips {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  gap: 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  mask-image: linear-gradient(to right, transparent, black var(--fade-left, 0px),
+    black calc(100% - var(--fade-right, 0px)), transparent);
+}
+.major-scroll .icon-btn:enabled + .major-chips { --fade-left: 14px; }
+.major-chips:has(+ .icon-btn:enabled) { --fade-right: 14px; }
+.major-chips::-webkit-scrollbar { display: none; }
 .major-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
-  background: var(--surface);
-  border: 1.5px solid var(--border);
-  border-radius: 999px;
-  color: var(--muted);
-  font-family: inherit;
-  font-size: .8rem;
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+  max-width: 100%;
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  background: var(--color-surface-elevated);
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--fs-sm);
   font-weight: 600;
   line-height: 1.2;
-  white-space: nowrap;
   cursor: pointer;
-  transition: all .2s ease;
+  transition: background var(--t-fast), border-color var(--t-fast);
 }
-.major-chip .material-symbols-outlined { font-size: 18px; }
 .major-chip:hover {
-  color: var(--text);
   border-color: var(--accent);
+  color: var(--color-text-primary);
 }
 .major-chip.active {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--color-on-primary);
-  box-shadow: 0 2px 10px rgba(59, 130, 246, 0.35);
+  font-weight: 800;
 }
-@media (max-width: 640px) {
-  .major-chips {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: 6px;
-    scrollbar-width: thin;
-    -webkit-overflow-scrolling: touch;
-  }
-  .major-chip { flex: 0 0 auto; }
+.major-scroll button:focus-visible {
+  outline: 2px solid var(--color-text-primary);
+  outline-offset: -4px;
+}
+.major-chip.active:focus-visible {
+  outline-color: var(--color-on-primary);
+}
+@media (max-width: 639px) and (pointer: coarse) {
+  .major-scroll .icon-btn { display: none; }
 }
 
 /* ── Fənn şifri nişanı ──────────────────────────────────────── */

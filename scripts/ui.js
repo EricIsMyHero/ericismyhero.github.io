@@ -377,7 +377,7 @@ function isTudifakSubject(subjectName, subj) {
 
 function isValidMajorKey(key) {
   return key === 'all' || key === TUDIFAK_KEY ||
-    (typeof CURRICULUM_DATA !== 'undefined' && !!CURRICULUM_DATA[key]);
+    (typeof CURRICULUM_DATA !== 'undefined' && Object.hasOwn(CURRICULUM_DATA, key));
 }
 
 // Prepare the comparison once when checking a subject against every major.
@@ -420,45 +420,96 @@ function setMajor(key) {
   if (si && si.value.trim()) filterSubjects(si.value.trim().toLowerCase());
 }
 
+// Yalnız ixtisas sırasını sürüşdür, səhifənin şaquli mövqeyini saxla.
+function revealMajor(chips, chip) {
+  const left = chip.offsetLeft;
+  const right = left + chip.offsetWidth;
+  if (left < chips.scrollLeft || right > chips.scrollLeft + chips.clientWidth) {
+    chips.scrollLeft = left - (chips.clientWidth - chip.offsetWidth) / 2;
+  }
+}
+
+function initMajorScroll(chips) {
+  const previous = chips.previousElementSibling;
+  const next = chips.nextElementSibling;
+
+  function updateArrows() {
+    const start = chips.scrollLeft <= 1;
+    const end = chips.scrollLeft + chips.clientWidth >= chips.scrollWidth - 1;
+    if (start && document.activeElement === previous) next.focus({ preventScroll: true });
+    if (end && document.activeElement === next) previous.focus({ preventScroll: true });
+    previous.disabled = start;
+    next.disabled = end;
+  }
+
+  function move(direction) {
+    chips.scrollBy({
+      left: direction * chips.clientWidth * 0.8,
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+    });
+  }
+
+  previous.addEventListener('click', () => move(-1));
+  next.addEventListener('click', () => move(1));
+  chips.addEventListener('scroll', updateArrows, { passive: true });
+  chips.addEventListener('click', event => {
+    const chip = event.target.closest('.major-chip');
+    if (chip) setMajor(chip.dataset.major);
+  });
+  chips.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const chip = event.target.closest('.major-chip');
+    if (!chip) return;
+    let target;
+    switch (event.key) {
+      case 'ArrowLeft': target = chip.previousElementSibling; break;
+      case 'ArrowRight': target = chip.nextElementSibling; break;
+      case 'Home': target = chips.firstElementChild; break;
+      case 'End': target = chips.lastElementChild; break;
+      default: return;
+    }
+    event.preventDefault();
+    if (target) {
+      target.focus({ preventScroll: true });
+      revealMajor(chips, target);
+    }
+  });
+  new ResizeObserver(() => {
+    if (!chips.clientWidth) return;
+    const active = chips.querySelector(':focus') || chips.querySelector('.active');
+    if (active) revealMajor(chips, active);
+    updateArrows();
+  }).observe(chips);
+}
+
 function renderMajorFilter() {
   if (typeof CURRICULUM_DATA === 'undefined') return;
-  const t    = translations[lang];
-  const grid = document.getElementById('subjects-grid');
-  if (!grid) return;
+  const chips = document.getElementById('major-chips');
+  document.getElementById('major-filter').hidden = false;
 
-  let box = document.getElementById('major-filter');
-  if (!box) {
-    box = document.createElement('div');
-    box.id = 'major-filter';
-    box.className = 'major-filter';
-    box.addEventListener('click', (e) => {
-      const chip = e.target.closest('.major-chip');
-      if (chip) setMajor(chip.dataset.major);
-    });
-    grid.parentNode.insertBefore(box, grid);
+  // Düymələri yenidən yaratmadan dil və seçim vəziyyətini yenilə.
+  if (!chips.childElementCount) {
+    for (const key of ['all', ...Object.keys(CURRICULUM_DATA), TUDIFAK_KEY]) {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'major-chip';
+      chip.dataset.major = key;
+      chips.append(chip);
+    }
+    initMajorScroll(chips);
   }
 
+  const t = translations[lang];
   const selected = getSelectedMajor();
-  const chip = (key, icon, label) => `
-    <button type="button" class="major-chip${key === selected ? ' active' : ''}" data-major="${key}" aria-pressed="${key === selected}">
-      <span>${label}</span>
-    </button>`;
-
-  box.innerHTML = `
-    <div class="major-filter-label">${t.majorFilterLabel}</div>
-    <div class="major-chips" role="group" aria-label="${t.majorFilterLabel}">
-      ${chip('all', 'apps', t.majorAll)}
-      ${Object.entries(CURRICULUM_DATA).map(([key, m]) =>
-        chip(key, m.icon, t[MAJOR_I18N_KEYS[key]] || m.name)).join('')}
-      ${chip(TUDIFAK_KEY, 'translate', TUDIFAK_LABEL)}
-    </div>`;
-
-  // Seçilmiş çip görünməyibsə üfüqi sürüşdür (səhifəni sürüşdürmədən)
-  const chips  = box.querySelector('.major-chips');
-  const active = box.querySelector('.major-chip.active');
-  if (chips && active && chips.scrollWidth > chips.clientWidth) {
-    chips.scrollLeft = active.offsetLeft - (chips.clientWidth - active.offsetWidth) / 2;
+  for (const chip of chips.children) {
+    const key = chip.dataset.major;
+    const label = key === 'all' ? t.majorAll : key === TUDIFAK_KEY ? TUDIFAK_LABEL :
+      t[MAJOR_I18N_KEYS[key]] || CURRICULUM_DATA[key].name;
+    if (chip.textContent !== label) chip.textContent = label;
+    chip.classList.toggle('active', key === selected);
+    chip.setAttribute('aria-pressed', String(key === selected));
   }
+  revealMajor(chips, chips.querySelector('.active'));
 }
 
 // ── Render — Fənlər (Semester qrupları ilə) ──────────────────

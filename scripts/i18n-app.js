@@ -86,6 +86,8 @@ Object.assign(I18N.az, {
   appLoadFailed: 'Yüklənə bilmədi. İnternet bağlantısını yoxla.',
 
   navHome: 'Ana səhifə',
+  navSideHome: 'Ana Səhifə',
+  navSideMore: 'Daha Çox',
   navFunctions: 'Funksiyalar',
   homeBrowseFunctions: 'Bütün funksiyalara bax',
   functionsSearch: 'Funksiya axtar',
@@ -327,6 +329,8 @@ Object.assign(I18N.en, {
   appLoadFailed: 'Could not load. Check your internet connection.',
 
   navHome: 'Home',
+  navSideHome: 'Home',
+  navSideMore: 'More',
   navFunctions: 'Features',
   homeBrowseFunctions: 'Browse all features',
   functionsSearch: 'Search features',
