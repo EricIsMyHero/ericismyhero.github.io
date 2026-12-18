@@ -904,7 +904,7 @@ function closeTermsModal() {
 // ── Başlanğıc ─────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', function () {
   try { computeStats(); }      catch(e) { console.warn('computeStats:', e); }
-  try { applyTranslations(); } catch(e) { console.warn('applyTranslations:', e); }
+  // i18n.js already applies translations on DOMContentLoaded.
   try { renderCourses(); }     catch(e) { console.warn('renderCourses:', e); }
   try { initSearch(); }        catch(e) { console.warn('initSearch:', e); }
 });

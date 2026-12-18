@@ -154,7 +154,7 @@
   <link rel="stylesheet" href="styles/game-progress.css?v=20261127-tactics">
   <link rel="stylesheet" href="styles/student-plus.css?v=20261122-cards">
 
-  <link rel="stylesheet" href="styles/study-home.css?v=panorama-2">
+  <link rel="stylesheet" href="styles/study-home.css?v=regions-1">
 
   <!-- ═══ Analytics & Ads ═══════════════════════════════════════ -->
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4095192858738222" crossorigin="anonymous"></script>
@@ -407,12 +407,7 @@
       <div id="main-home" class="main-tab" data-route="home">
         <div class="container screen study-home">
           <section class="welcome" aria-labelledby="hero-title">
-            <div class="panorama" aria-hidden="true">
-              <picture>
-                <source media="(max-width: 740px)" srcset="images/baku-dusk-small.webp">
-                <img src="images/baku-dusk.webp" alt="" fetchpriority="high" width="1620" height="540">
-              </picture>
-            </div>
+            <div class="panorama" aria-hidden="true"></div>
             <h1 id="hero-title" onclick="easterEggClick()">Xoş gəldin!</h1>
             <div class="panorama-controls">
               <button id="nextPanorama" type="button">
@@ -2037,6 +2032,15 @@
   </div>
 </section>
 
+<section class="sheet" id="sheet-article" role="dialog" aria-modal="true" aria-labelledby="articleTitle" inert>
+  <div class="sheet-grip"></div>
+  <div class="sheet-head">
+    <h2 id="articleTitle"></h2>
+    <button class="icon-btn" type="button" data-sheet-close aria-label="Bağla" data-i18n-aria="btnClose"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="sheet-body" id="articleBody"></div>
+</section>
+
 <section class="sheet" id="sheet-settings" role="dialog" aria-modal="true" aria-labelledby="sheet-settings-title" inert>
   <div class="sheet-grip"></div>
   <div class="sheet-head">
@@ -2044,6 +2048,24 @@
     <button class="icon-btn" type="button" data-sheet-close aria-label="Bağla" data-i18n-aria="btnClose"><svg class="ic"><use href="#i-x"/></svg></button>
   </div>
   <div class="sheet-body">
+    <div class="opt-group">
+      <h3 id="sceneSetting" data-i18n="sceneSetting">Panoramanın işığı</h3>
+      <div class="opt-chips" role="group" aria-labelledby="sceneSetting">
+        <button type="button" class="chip" data-scene-mode="auto" data-i18n="sceneAuto">Avtomatik</button>
+        <button type="button" class="chip" data-scene-mode="day" data-i18n="sceneDay">Gündüz</button>
+        <button type="button" class="chip" data-scene-mode="dusk" data-i18n="sceneNight">Gecə</button>
+      </div>
+      <small data-i18n="sceneHint">Avtomatik rejimdə gündüz Bakı vaxtı ilə 07:00–19:00 arasıdır.</small>
+    </div>
+    <div class="opt-group">
+      <h3 id="speedSetting" data-i18n="speedSetting">Performans</h3>
+      <div class="opt-chips" role="group" aria-labelledby="speedSetting">
+        <button type="button" class="chip" data-speed-mode="auto" data-i18n="sceneAuto">Avtomatik</button>
+        <button type="button" class="chip" data-speed-mode="lite" data-i18n="speedLite">Yüngül</button>
+        <button type="button" class="chip" data-speed-mode="full" data-i18n="speedFull">Tam</button>
+      </div>
+      <small id="speedHint"></small>
+    </div>
     <div class="opt-group">
       <h3 data-i18n="settingsLang">Dil</h3>
       <div class="opt-chips" id="settingsLang" role="group" aria-label="Language">
@@ -2431,11 +2453,11 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.5.1/purify.min.js" integrity="sha384-0wW2WsM7JTc/TTsxe+kNSzU+dvZH64ADzDeTAofsegjyZ0zHFqR13c2PNlRYidAV" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="data/material-identities.js?v=20261114-catalog"></script>
 <script src="pdfs.js?v=20261114-majors"></script>
-<script src="scripts/i18n.js?v=course-layout-1"></script>
-<script src="scripts/i18n-app.js?v=panorama-1"></script>
-<script src="scripts/data-utils.js?v=study-1"></script>
+<script src="scripts/i18n.js?v=regions-1"></script>
+<script src="scripts/i18n-app.js?v=regions-1"></script>
+<script src="scripts/data-utils.js?v=regions-1"></script>
 <script src="scripts/study-data.js?v=web-reader-3"></script>
-<script src="scripts/ui.js?v=course-layout-1"></script>
+<script src="scripts/ui.js?v=regions-1"></script>
 <script src="scripts/features.js?v=web-reader-3"></script>
 <script src="scripts/test-bank.js?v=20261114-radio"></script>
 <script src="scripts/pdf-loader.js?v=web-reader-3"></script>
@@ -2460,7 +2482,7 @@
 <script src="scripts/app-core.js?v=course-layout-1"></script>
 <script src="scripts/search-index.js?v=1"></script>
 <script src="scripts/pdf-reader.js?v=web-reader-3"></script>
-<script src="scripts/app-materials.js?v=study-2"></script>
+<script src="scripts/app-materials.js?v=regions-1"></script>
 <script src="data/compass-catalog.js?v=20261122-routes"></script>
 <script src="scripts/compass.js?v=search-1"></script>
 <script src="scripts/career.js?v=20261122-contrast"></script>
@@ -2473,8 +2495,8 @@
 <script src="scripts/tower-descent.js?v=20261127-records"></script>
 <script src="scripts/games.js?v=20261202-unepoly"></script>
 <script src="scripts/student-plus.js?v=study-1"></script>
-<script src="scripts/study-home.js?v=panorama-1"></script>
-<script src="scripts/app-screens.js?v=study-2"></script>
+<script src="scripts/study-home.js?v=regions-1"></script>
+<script src="scripts/app-screens.js?v=regions-1"></script>
 <script src="scripts/push.js?v=web-reader-3"></script>
 <script src="scripts/auth-dialog.js?v=20261112"></script>
 <script src="scripts/site-enhancements.js?v=20261120-policies"></script>

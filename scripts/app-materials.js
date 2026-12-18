@@ -16,8 +16,10 @@
   const EXTRA_COLOR = '#f59e0b';
 
   // Eyni tarixli materiallar kataloq sırasını saxlayır; tarixsizlər sonda qalır.
-  const newestFirst = entries => entries.toSorted((a, b) =>
-    (Date.parse(b.addedAt) || 0) - (Date.parse(a.addedAt) || 0));
+  const newestFirst = entries => entries
+    .map(entry => ({ entry, time: Date.parse(entry.addedAt) || 0 }))
+    .sort((a, b) => b.time - a.time)
+    .map(row => row.entry);
 
   const identities=(kind,file)=>typeof MATERIAL_IDENTITIES!=='undefined'?(MATERIAL_IDENTITIES[kind+'/'+file]||[]):[];
 

@@ -774,4 +774,4 @@ function applyTranslations() {
   });
 }
 
-document.addEventListener('DOMContentLoaded', () => applyI18n());
+document.addEventListener('DOMContentLoaded', applyTranslations);

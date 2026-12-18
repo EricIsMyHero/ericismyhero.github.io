@@ -4,7 +4,7 @@ import { stopDuringMigration } from '../lib/maintenance.js';
 // Açıq Telegram kanalının son postlarını (t.me/s/<kanal> veb önizləməsindən) oxuyub
 // qısa JSON kimi qaytarır. Brauzer t.me-dən birbaşa oxuya bilmir (CORS), ona görə sayt bu endpointi çağırır.
 //
-//   GET /api/telegram-news            → { channel, posts: [ { id, url, text, date } ] }   (ən yenisi birinci, 3 post)
+//   GET /api/telegram-news            → { channel, posts: [ { id, url, text, fullText, date } ] }   (ən yenisi birinci, 3 post)
 //   GET /api/telegram-news?limit=5    → 1–5 arası post
 //
 // Kanal adı TELEGRAM_CHANNEL mühit dəyişəni ilə dəyişdirilə bilər (standart: unecstudentshub).
@@ -75,6 +75,7 @@ export function parse(html, channel) {
       id: Number(idm[2]),
       url: `https://t.me/${channel}/${idm[2]}`,
       text: truncate(text, TEXT_LIMIT),
+      fullText: text,
       date
     });
   }

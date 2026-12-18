@@ -49,7 +49,7 @@
   }
 
   function readTgCache() {
-    const c = LS.getJSON('tg_news_cache:' + TG_CHANNEL, null);
+    const c = LS.getJSON('tg_news_full_v1:' + TG_CHANNEL, null);
     if (c && Array.isArray(c.posts)) { tgPosts = c.posts.slice(0, 3); tgFetchedAt = Number(c.ts) || 0; }
   }
 
@@ -68,7 +68,7 @@
       const posts = list.filter(x => x && Number(x.id) && typeof x.text === 'string' && x.text && /^https:\/\/t\.me\//.test(String(x.url || ''))).slice(0, 3);
       tgPosts = posts;
       tgFetchedAt = Date.now();
-      LS.setJSON('tg_news_cache:' + TG_CHANNEL, { ts: tgFetchedAt, posts });
+      LS.setJSON('tg_news_full_v1:' + TG_CHANNEL, { ts: tgFetchedAt, posts });
     } catch (e) {
       console.warn('[news] Teleqram postları oxunmadı:', e);
       if (!tgPosts) tgPosts = [];                     // köhnə keş varsa onu saxlayırıq
@@ -81,10 +81,14 @@
   }
 
   const seenIds = () => LS.getJSON('news_seen', []);
-  const tgSeenMax = () => Number(LS.getJSON('tg_seen_max:' + TG_CHANNEL, 0)) || 0;
+  const readKey = 'tg_read_v1:' + TG_CHANNEL;
+  const savedReads = LS.getJSON(readKey, []);
+  const readPosts = new Set(Array.isArray(savedReads) ? savedReads : []);
+  const legacyMax = Number(LS.getJSON('tg_seen_max:' + TG_CHANNEL, 0)) || 0;
+  const unread = post => post.id > legacyMax && !readPosts.has(post.id);
   const unseenCount = () =>
     (news || []).filter(n => !seenIds().includes(n.id)).length +
-    ((tgPosts || []).some(p => Number(p.id) > tgSeenMax()) ? 1 : 0);
+    ((tgPosts || []).some(unread) ? 1 : 0);
 
   function newsRow(n) {
     const ms = tsOf(n.fulfilledAt) || tsOf(n.createdAt);
@@ -97,18 +101,68 @@
   const telegramRow = () => `<a class="news-item" href="${TELEGRAM}" target="_blank" rel="noopener noreferrer">${ic('send')}
       <span class="news-text"><b>${esc(t('newsTelegram'))}</b><small>${esc(t('newsTelegramSub'))}</small></span>${ic('external-link', 'chev')}</a>`;
 
-  function tgRow(p) {
-    const ms = Date.parse(p.date || '');
-    const date = ms ? U.newsDate(ms) : '';
-    const parts = String(p.text).split(/\n+/);
-    const head = parts.shift();
-    const body = parts.join(' ').trim();
-    return `<a class="news-item news-item--tg" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${ic('send')}
-      <span class="news-text"><b class="tg-head">${esc(head)}</b>${body ? `<span class="tg-body">${esc(body)}</span>` : ''}<small>${esc(t('newsFromTelegramShort'))}${date ? ' · ' + esc(date) : ''}</small></span>
-      ${ic('external-link', 'chev')}</a>`;
+  function cover(p) {
+    const text = p.text.split('\n\n').slice(1).join(' ');
+    if (/^Oyunlar|oyunlar bölməsi/i.test(text) && !text.includes('Elektron-Test')) return 'games';
+    if (/Tələbə\+|endirim/i.test(text)) return 'plus';
+    return 'quiz';
   }
 
+  function tgRow(p) {
+    const date = Date.parse(p.date) ? U.newsDate(Date.parse(p.date)) : '';
+    const [head, ...rest] = p.text.split(/\n+/);
+    const badge = unread(p) ? `<span class="news-new">${esc(t('newsNew'))}</span>` : '';
+    return `<button type="button" class="news-item news-item--tg" data-article="${Number(p.id)}" aria-haspopup="dialog">
+      <img src="images/news-${cover(p)}.webp" alt="" width="110" height="82" loading="lazy" decoding="async">
+      <span class="news-text"><b class="tg-head">${esc(head)}</b>
+        <span class="tg-body">${esc(rest.join(' ').trim())}</span>
+        <small>${badge}${esc(date)}</small></span>
+      ${ic('chevron-right', 'chev')}</button>`;
+  }
+
+  function openArticle(button) {
+    const post = tgPosts?.find(p => String(p.id) === button.dataset.article);
+    if (!post) return;
+    const [title, ...lines] = (post.fullText || post.text).split('\n');
+    $('#articleTitle').textContent = title;
+    const body = $('#articleBody');
+    const paragraphs = lines.join('\n').trim().split(/\n{2,}/);
+    body.innerHTML = `<img src="images/news-${cover(post)}.webp" alt="" width="600" height="298">
+      <small>${esc(Date.parse(post.date) ? U.newsDate(Date.parse(post.date)) : '')}</small>
+      ${paragraphs.map(text => {
+        const tag = text.length < 60 && !text.includes('\n') && !text.startsWith('-') ? 'h3' : 'p';
+        return `<${tag}>${esc(text)}</${tag}>`;
+      }).join('')}
+      <a class="btn btn--secondary" href="${TELEGRAM}/${Number(post.id)}" target="_blank" rel="noopener noreferrer">${esc(t('newsSource'))}${ic('external-link')}</a>`;
+    body.scrollTop = 0;
+    if (unread(post)) {
+      readPosts.add(post.id);
+      LS.setJSON(readKey, Array.from(readPosts).slice(-80));
+      for (const badge of $$(`[data-article="${Number(post.id)}"] .news-new`)) badge.remove();
+      updateDots();
+    }
+    U.openSheet('sheet-article', button.closest('#sheet-news') ? newsOpener : button);
+  }
+
+  for (const list of [$('#homeNews'), $('#newsSheetList')]) {
+    list.addEventListener('click', event => {
+      const card = event.target.closest('[data-article]');
+      if (card) openArticle(card);
+    });
+  }
+
+  function updateDots() {
+    const unseen = unseenCount() > 0;
+    for (const dot of $$('#notifDot, #moreNewsDot')) dot.hidden = !unseen;
+  }
+
+  let lastNews, lastPosts, lastLang, newsOpener;
   function renderNews() {
+    // Reuse the cards across routes. Read badges change independently of the feed.
+    if (lastNews === news && lastPosts === tgPosts && lastLang === lang) return;
+    lastNews = news;
+    lastPosts = tgPosts;
+    lastLang = lang;
     const items = news || [];
     const tg = (tgPosts || []).slice(0, 3);
     const home = $('#homeNews');
@@ -128,19 +182,16 @@
       if (!html) html = `<div class="state-box">${ic('bell')}<h3>${esc(t('notifEmpty'))}</h3></div>`;
       sheet.innerHTML = html + telegramRow();
     }
-    const unseen = unseenCount() > 0;
-    const dot = $('#notifDot'), mdot = $('#moreNewsDot');
-    if (dot) dot.hidden = !unseen;
-    if (mdot) mdot.hidden = !unseen;
+    updateDots();
   }
 
   function openNews(opener) {
+    newsOpener = opener;
     renderNews();
     U.openSheet('sheet-news', opener);
-    loadTelegram();   // keş 10 dəq.-dən köhnədirsə yenilənir
+    loadTelegram();
     if (news && news.length) LS.setJSON('news_seen', Array.from(new Set(seenIds().concat(news.map(n => n.id)))).slice(-60));
-    if (tgPosts && tgPosts.length) LS.setJSON('tg_seen_max:' + TG_CHANNEL, Math.max(tgSeenMax(), ...tgPosts.map(p => Number(p.id) || 0)));
-    renderNews();
+    updateDots();
   }
 
   U.renderHome = function () {

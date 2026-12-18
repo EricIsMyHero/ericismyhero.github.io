@@ -158,12 +158,19 @@ function applyTheme(name, btn) {
 
 // ── Statistika ───────────────────────────────────────────────
 function computeStats() {
-  const totalSubjects = Object.keys(UNEC.getSubjectCatalog()).length;
-  const totalPdfs = UNEC.getIndex().length;
-  const legacyCourseCounter = document.getElementById('stat-courses');
-  if (legacyCourseCounter) legacyCourseCounter.textContent = '';
-  document.getElementById('stat-subjects').textContent = totalSubjects;
-  document.getElementById('stat-pdfs').textContent     = totalPdfs;
+  // Counting does not need the subject objects, search strings or sorted material index.
+  const subjects = new Set(), files = new Set();
+  for (const course of Object.values(data)) {
+    for (const [name, subject] of Object.entries(course.subjects)) {
+      subjects.add(name);
+      for (const pdf of subject.pdfs) files.add('pdf/' + pdf.file);
+    }
+  }
+  for (const items of Object.values(extrasData || {})) {
+    for (const pdf of items) files.add('pdf-extra/' + pdf.file);
+  }
+  document.getElementById('stat-subjects').textContent = subjects.size;
+  document.getElementById('stat-pdfs').textContent = files.size;
 }
 
 // ── Tema genişlənmə ──────────────────────────────────────────

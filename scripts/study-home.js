@@ -154,114 +154,184 @@
   };
 })();
 
-// Only the current landscape and, briefly, the incoming one are mounted.
+// The panorama keeps one visible picture and prepares only its immediate successor.
 (function () {
   'use strict';
-  const { $, LS, tr } = window.UNEC;
+  const { $, $$, LS, tr } = window.UNEC;
   const stage = $('.panorama');
   const next = $('#nextPanorama');
   const toggle = $('#togglePanorama');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const scenes = [
     ['baku', 'Bakı', 'Baku'],
+    ['shusha', 'Şuşa', 'Shusha'],
+    ['gabala', 'Qəbələ', 'Gabala'],
+    ['lankaran', 'Lənkəran', 'Lankaran'],
+    ['nakhchivan', 'Naxçıvan', 'Nakhchivan'],
+    ['gobustan', 'Qobustan', 'Gobustan'],
     ['goygol', 'Göygöl', 'Goygol'],
     ['sheki', 'Şəki', 'Sheki'],
     ['khinalig', 'Xınalıq', 'Khinalig']
   ];
-  let index = 0;
-  let visible = false;
-  let playing = !motion.matches && !navigator.connection?.saveData && LS.get('unec_panorama') !== 'paused';
-  let pan, loading = false;
+  let mode = LS.get('unec_scene_mode', 'auto');
+  let speed = LS.get('unec_speed', 'auto');
+  let playing = !motion.matches && LS.get('unec_panorama') !== 'paused';
+  let visible = false, lite, pan, loading = false, prepared, warmup, clock;
+  let index = 0, shown = '';
+  const duration = 14000;
+  const bakuHour = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Baku' });
+  function light() {
+    if (mode === 'day' || mode === 'dusk') return mode;
+    const hour = Number(bakuHour.format(new Date()));
+    return hour >= 7 && hour < 19 ? 'day' : 'dusk';
+  }
+  function key(i) {
+    return scenes[i][0] + '-' + light() + (lite ? '-small' : '');
+  }
 
-  function updateLabels() {
+  function labels() {
     const place = scenes[index][lang === 'en' ? 2 : 1];
     $('#panoramaName').textContent = place;
     next.title = tr('panoramaNext', { place });
     next.setAttribute('aria-label', next.title);
+    toggle.hidden = lite;
     toggle.title = t(playing ? 'panoramaPause' : 'panoramaPlay');
     toggle.setAttribute('aria-label', toggle.title);
     $('use', toggle).setAttribute('href', playing ? '#i-pause' : '#i-play');
+    for (const b of $$('[data-scene-mode]')) b.setAttribute('aria-pressed', String(b.dataset.sceneMode === mode));
+    for (const b of $$('[data-speed-mode]')) b.setAttribute('aria-pressed', String(b.dataset.speedMode === speed));
+    $('#speedHint').textContent = t(lite ? 'speedHintLite' : 'speedHintFull');
   }
 
-  function syncPlayback() {
-    if (playing && visible && !document.hidden) {
-      if (pan.playState === 'finished') advance(false);
-      else pan.play();
-    } else if (pan.playState !== 'finished') {
-      pan.pause();
+  function prepare(i, priority) {
+    const id = key(i);
+    if (prepared?.id === id) return prepared;
+    const picture = document.createElement('picture');
+    if (!lite) {
+      const source = document.createElement('source');
+      source.media = '(max-width: 740px)';
+      source.srcset = 'images/' + id + '-small.webp';
+      picture.append(source);
     }
+    const image = new Image();
+    image.alt = '';
+    image.fetchPriority = priority;
+    picture.append(image);
+    image.src = 'images/' + id + '.webp';
+    // A failed speculative request is handled when the view is actually needed.
+    const ready = image.decode().then(() => true, () => false);
+    return (prepared = { id, picture, image, ready });
   }
 
-  function startPan(image) {
-    if (pan) pan.pause();
-    pan = image.animate(
-      [{ transform: 'translateX(9%)' }, { transform: 'translateX(0)' }],
-      { duration: 14000, fill: 'both', easing: 'linear' }
-    );
-    pan.onfinish = () => advance(false);
-    syncPlayback();
-    updateLabels();
+  const active = () => visible && !document.hidden;
+  const rotating = () => active() && playing && !lite;
+  function sync() {
+    clearTimeout(warmup);
+    clearTimeout(clock);
+    if (active() && mode === 'auto') {
+      clock = setTimeout(sync, 60020 - Date.now() % 60000);
+    }
+    if (active() && shown !== key(index) && !loading) {
+      show(index, 'refresh');
+      return;
+    }
+    if (!pan) return;
+    if (!rotating()) {
+      if (pan.playState !== 'finished') pan.pause();
+      return;
+    }
+    if (pan.playState === 'finished') {
+      show((index + 1) % scenes.length, 'auto');
+      return;
+    }
+    pan.play();
+    warmup = setTimeout(() => {
+      if (rotating() && !loading) prepare((index + 1) % scenes.length, 'low');
+    }, Math.max(0, duration - 3500 - pan.currentTime));
   }
 
-  async function advance(manual) {
+  async function show(i, action) {
     if (loading) return;
     loading = true;
+    clearTimeout(warmup);
+    const requested = key(index);
     try {
-      // Keep the last good view on screen if a connection or an individual file fails.
-      for (let step = 1; step < scenes.length; step++) {
-        const candidate = (index + step) % scenes.length;
-        const base = 'images/' + scenes[candidate][0] + '-dusk';
-        const picture = document.createElement('picture');
-        const source = document.createElement('source');
-        source.media = '(max-width: 740px)';
-        source.srcset = base + '-small.webp';
-        const image = new Image();
-        image.alt = '';
-        picture.append(source, image);
-        image.src = base + '.webp';
-        try { await image.decode(); } catch { continue; }
-        if (!manual && (!playing || !visible || document.hidden)) return;
-        const old = stage.lastElementChild;
-        stage.append(picture);
-        index = candidate;
-        startPan(image);
-        if (!motion.matches) {
-          const fade = picture.animate([{ opacity: 0 }, { opacity: 1 }], {
-            duration: manual ? 450 : 1700, easing: 'ease-in-out'
-          });
-          await fade.finished;
+      for (let attempt = 0; attempt < scenes.length; attempt++) {
+        const candidate = (i + attempt) % scenes.length;
+        if (shown === key(candidate)) continue;
+        const view = prepare(candidate, shown ? 'auto' : 'high');
+        const ready = await view.ready;
+        prepared = null;
+        if (requested !== key(index) || (action === 'auto' && !rotating())) return;
+        if (!ready) {
+          if (lite) break;
+          continue;
         }
-        old.remove();
+        const old = stage.lastElementChild;
+        pan?.pause();
+        stage.append(view.picture);
+        index = candidate;
+        shown = view.id;
+        pan = lite ? null : view.image.animate(
+          [{ transform: 'translateX(9%)' }, { transform: 'translateX(0)' }],
+          { duration, fill: 'both', easing: 'linear' }
+        );
+        if (pan) pan.onfinish = () => sync();
+        labels();
+        sync();
+        if (old && !lite && !motion.matches) {
+          await view.picture.animate([{opacity: 0}, {opacity: 1}],
+            {duration: action === 'auto' ? 1700 : 450, easing: 'ease-in-out'}).finished;
+        }
+        old?.remove();
         return;
       }
       playing = false;
-      pan.pause();
-      updateLabels();
-      if (manual) window.UNEC.toast(t('panoramaMissing'), 'error');
+      labels();
+      if (action === 'manual') window.UNEC.toast(t('panoramaMissing'), 'error');
     } finally {
       loading = false;
+      if (requested !== key(index) && shown !== key(index)) sync();
     }
   }
 
-  next.addEventListener('click', () => advance(true));
+  function settings() {
+    const constrained = navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType || '') ||
+      navigator.hardwareConcurrency <= 2 || navigator.deviceMemory <= 2;
+    lite = speed === 'lite' || (speed === 'auto' && constrained);
+    document.documentElement.classList.toggle('lite-mode', lite);
+    prepared = null;
+    labels();
+    sync();
+  }
+  for (const button of $$('[data-scene-mode], [data-speed-mode]')) {
+    button.addEventListener('click', () => {
+      if (button.dataset.sceneMode) {
+        mode = button.dataset.sceneMode;
+        LS.set('unec_scene_mode', mode);
+      } else {
+        speed = button.dataset.speedMode;
+        LS.set('unec_speed', speed);
+      }
+      settings();
+    });
+  }
+  next.addEventListener('click', () => show((index + 1) % scenes.length, 'manual'));
   toggle.addEventListener('click', () => {
     playing = !playing;
     LS.set('unec_panorama', playing ? 'playing' : 'paused');
-    syncPlayback();
-    updateLabels();
+    sync();
+    labels();
   });
   motion.addEventListener('change', event => {
-    if (event.matches) {
-      playing = false;
-      syncPlayback();
-      updateLabels();
-    }
+    if (event.matches) { playing = false; sync(); labels(); }
   });
-  window.addEventListener('unec:langchange', updateLabels);
-  document.addEventListener('visibilitychange', syncPlayback);
-  startPan($('img', stage));
+  navigator.connection?.addEventListener?.('change', settings);
+  window.addEventListener('unec:langchange', labels);
+  document.addEventListener('visibilitychange', sync);
+  settings();
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
-    syncPlayback();
+    sync();
   }).observe(stage);
 })();

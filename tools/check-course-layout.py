@@ -27,16 +27,17 @@ def check_home(page, width):
     # Reduced-motion sessions start still, but allow manual navigation and explicit playback.
     animation = page.locator('.panorama img').last
     expect(page.locator('#togglePanorama use')).to_have_attribute('href', '#i-play')
+    expect(animation).to_be_visible()
     assert animation.evaluate('img => img.getAnimations()[0].playState') == 'paused'
-    for place in ['Göygöl', 'Şəki', 'Xınalıq', 'Bakı']:
+    for place in ['Şuşa', 'Qəbələ', 'Lənkəran', 'Naxçıvan', 'Qobustan', 'Göygöl', 'Şəki', 'Xınalıq', 'Bakı']:
         page.locator('#nextPanorama').click()
         expect(page.locator('#panoramaName')).to_have_text(place)
         expect(page.locator('.panorama picture')).to_have_count(1)
-        assert animation.evaluate('img => img.naturalWidth') == (900 if width <= 740 else 1620)
+        assert animation.evaluate('img => img.naturalWidth') == (900 if width <= 740 else 1536)
     page.locator('#togglePanorama').click()
     page.wait_for_function("document.querySelector('.panorama img').getAnimations()[0].playState === 'running'")
     animation.evaluate('img => img.getAnimations()[0].finish()')
-    expect(page.locator('#panoramaName')).to_have_text('Göygöl')
+    expect(page.locator('#panoramaName')).to_have_text('Şuşa')
     page.locator('#togglePanorama').click()
     expect(page.locator('#togglePanorama use')).to_have_attribute('href', '#i-play')
     why = page.locator('#homeWhy')
@@ -82,6 +83,7 @@ def check(browser, width):
     page.route('**/*', serve)
     errors = []
     page.on('pageerror', lambda error: errors.append(error))
+    page.add_init_script("localStorage.setItem('unec_speed','full');localStorage.setItem('unec_scene_mode','day')")
     check_home(page, width)
     page.goto('http://localhost/?splash=off#/functions')
     expect(page.locator('#functionsList .function-card')).to_have_count(13)
