@@ -23502,6 +23502,35 @@ window.UNEC_COMPASS_DATA = [
 })();
 
 ;
+// Choose only local artwork. The Telegram caption can be longer than its card excerpt.
+(function (U) {
+  'use strict';
+  const covers = new Map([
+    ['game', 'games'], ['games', 'games'], ['oyun', 'games'],
+    ['pdf', 'pdf'],
+    ['sneekpeek', 'sneakpeek'], ['sneakpeek', 'sneakpeek'], ['teaser', 'sneakpeek'],
+    ['maintenance', 'maintenance'], ['texniki', 'maintenance'],
+    ['quiz', 'quiz'], ['test', 'quiz'],
+    ['plus', 'plus'], ['endirim', 'plus']
+  ]);
+
+  U.newsCover = function ({ text, fullText }) {
+    // Match complete tags, not URL fragments, partial words or a truncated hashtag.
+    const caption = fullText || text;
+    for (const [, name] of caption.matchAll(/(?:^|[\s([{«“‘,;:!])#([\p{L}\p{M}\p{N}_]+)/gu)) {
+      const cover = covers.get(name.toLowerCase());
+      if (cover) return cover;
+    }
+
+    // Preserve the existing artwork for posts published before tags were introduced.
+    const body = text.split('\n\n').slice(1).join(' ');
+    if (/^Oyunlar|oyunlar bölməsi/i.test(body) && !body.includes('Elektron-Test')) return 'games';
+    if (/Tələbə\+|endirim/i.test(body)) return 'plus';
+    return 'quiz';
+  };
+})(window.UNEC);
+
+;
 // ============================================================
 // APP-SCREENS.JS — Ana səhifə (yeniliklər),
 // "Daha çox" səhifəsi, tənzimləmələr, GPA addımlayıcı, başlanğıc.
@@ -23606,19 +23635,12 @@ window.UNEC_COMPASS_DATA = [
   const telegramRow = () => `<a class="news-item" href="${TELEGRAM}" target="_blank" rel="noopener noreferrer">${ic('send')}
       <span class="news-text"><b>${esc(t('newsTelegram'))}</b><small>${esc(t('newsTelegramSub'))}</small></span>${ic('external-link', 'chev')}</a>`;
 
-  function cover(p) {
-    const text = p.text.split('\n\n').slice(1).join(' ');
-    if (/^Oyunlar|oyunlar bölməsi/i.test(text) && !text.includes('Elektron-Test')) return 'games';
-    if (/Tələbə\+|endirim/i.test(text)) return 'plus';
-    return 'quiz';
-  }
-
   function tgRow(p) {
     const date = Date.parse(p.date) ? U.newsDate(Date.parse(p.date)) : '';
     const [head, ...rest] = p.text.split(/\n+/);
     const badge = unread(p) ? `<span class="news-new">${esc(t('newsNew'))}</span>` : '';
     return `<button type="button" class="news-item news-item--tg" data-article="${Number(p.id)}" aria-haspopup="dialog">
-      <img src="images/news-${cover(p)}.webp" alt="" width="110" height="82" loading="lazy" decoding="async">
+      <img src="images/news-${U.newsCover(p)}.webp" alt="" width="110" height="82" loading="lazy" decoding="async">
       <span class="news-text"><b class="tg-head">${esc(head)}</b>
         <span class="tg-body">${esc(rest.join(' ').trim())}</span>
         <small>${badge}${esc(date)}</small></span>
@@ -23632,7 +23654,7 @@ window.UNEC_COMPASS_DATA = [
     $('#articleTitle').textContent = title;
     const body = $('#articleBody');
     const paragraphs = lines.join('\n').trim().split(/\n{2,}/);
-    body.innerHTML = `<img src="images/news-${cover(post)}.webp" alt="" width="600" height="298">
+    body.innerHTML = `<img src="images/news-${U.newsCover(post)}.webp" alt="" width="600" height="298">
       <small>${esc(Date.parse(post.date) ? U.newsDate(Date.parse(post.date)) : '')}</small>
       ${paragraphs.map(text => {
         const tag = text.length < 60 && !text.includes('\n') && !text.startsWith('-') ? 'h3' : 'p';

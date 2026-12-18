@@ -7,12 +7,24 @@
 <title>UNEC Students Hub · Sınaq hesabatı</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#e8f1ff;background:#050e20;font:16px/1.6 system-ui,sans-serif}main{max-width:960px;padding:28px clamp(18px,5vw,64px) 72px;margin:auto}a{color:#84cfff;text-underline-offset:4px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid #2e415f;padding-bottom:20px}header a{font-weight:600}h1{font-size:clamp(1.8rem,5vw,2.7rem);line-height:1.15;letter-spacing:-.025em;margin:40px 0 12px}p,li{color:#c5d3e9;max-width:75ch}h2{margin-top:38px;font-size:1.3rem}b,strong{color:#fff}th{text-align:left;font-size:.92rem;color:#91d5ff}td,th{font-variant-numeric:tabular-nums;padding:10px;border-bottom:1px solid #29415d}table{width:100%;border-collapse:collapse}li{margin:.7em 0}ul,ol{padding-left:22px}small{display:block;margin-top:12px;color:#aac0de}img{display:block;width:100%;border-radius:14px;margin:26px 0}article{margin-top:20px;overflow:auto}nav{display:flex;gap:16px;flex-wrap:wrap;font-weight:600}footer{margin-top:38px;border-top:1px solid #2e415f;padding-top:18px}@media(max-width:550px){td,th{padding:7px 4px;font-size:.82rem}h2{font-size:1.16rem}body{font-size:15px}}
+#tags{margin-top:28px;background:#0b1931;border:1px solid #263d5e;border-radius:22px;padding:clamp(14px,3vw,28px);scroll-margin-top:14px}
+#tags h2{margin:0}#tags p{margin:6px 0 18px}#tags small{margin-top:16px}
+.tag-grid{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:22px}
+.examples{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.examples button{background:#142946;color:#d1e7ff;font:600 .9rem system-ui;padding:8px 12px;border-radius:24px;border:1px solid #2b517e;cursor:pointer}
+.examples button:hover{border-color:#9ccfff}
+.examples button[aria-pressed=true]{color:#001633;background:#7ec8ff}
+#tags label,figcaption{font-weight:600}
+#caption{font:inherit;font-size:16px;background:#041022;color:#fff;border-radius:12px;padding:10px 14px;border:1px solid #3b5577;display:block;width:100%;margin-top:5px;resize:vertical}
+#tags figure{margin:0;min-width:0}
+#cover{height:auto;margin:0 0 10px}
+@media(max-width:700px){.tag-grid{grid-template-columns:1fr;gap:14px}.examples button{font-size:.84rem;padding:8px 10px}#caption{height:98px}}
 </style>
 <main>
 <header><strong>UNEC Students Hub</strong><a href="/#/home">Sınaq səhifəsinə qayıt →</a></header>
 <h1>Dizayn və performans auditi</h1>
 <p>Bu sınaq versiyasında doqquz məkan üçün gündüz və gecə panoramalarını, yeni xəbər kartlarını və yüngül rejimi yoxlaya bilərsiniz.</p>
-<nav><a href="#views">Panoramalar</a><a href="#news">Xəbərlər</a><a href="#wasm">Sürət müqayisəsi</a></nav>
+<nav><a href="#tags">Şəkil seçimi</a><a href="#views">Panoramalar</a><a href="#news">Xəbərlər</a><a href="#wasm">Sürət müqayisəsi</a></nav>
 <img src="/images/shusha-day-small.webp" width="900" height="300" style="height:auto" alt="Şuşanın gündüz panoramasının illüstrasiyası">
 <h2 id="views">Panoramalar necə işləyir?</h2>
 <p>Məkan adına toxunaraq Bakı, Şuşa, Qəbələ, Lənkəran, Naxçıvan, Qobustan, Göygöl, Şəki və Xınalıq arasında keçid edin. Yeni mənzərələr süni intellektlə hazırlanmış illüstrasiyalardır.</p>
@@ -23,6 +35,49 @@
 </ul>
 <h2 id="news">Son yeniliklər</h2>
 <p>Şəkilli kartı açanda xəbəri saytdan çıxmadan oxuya bilərsiniz. “Yeni” nişanı yalnız açdığınız xəbərdən silinir. Oxu tarixçəsi həmin brauzerdə saxlanır. Sınaq üçün açıq Teleqram kanalından üç paylaşımın tam mətni götürülüb. Bu nüsxə avtomatik yenilənmir.</p>
+<section id="tags" aria-labelledby="tagTitle">
+<h2 id="tagTitle">Xəbər şəklini etiketlə seç</h2>
+<p>Etiketə toxun və ya paylaşımın mətnini yaz. İlk tanınan etiket şəkli seçir. Bu sınaq heç nə paylaşmır.</p>
+<div class="tag-grid">
+<div>
+<div class="examples">
+<button>#game</button><button>#pdf</button><button>#sneekpeek</button>
+<button>#maintenance</button><button>#test</button><button>#plus</button>
+</div>
+<label for="caption">Paylaşım mətni</label>
+<textarea rows="4" id="caption" maxlength="4096" spellcheck="false">Yeni dərs materialları
+
+#pdf</textarea>
+</div>
+<figure>
+<img width="600" height="298" id="cover" src="images/news-pdf.webp" alt="">
+<figcaption id="coverName" aria-live="polite"></figcaption>
+</figure>
+</div>
+<small>Gələcək yeniliklər üçün həm #sneekpeek, həm də #sneakpeek işləyir. Etiket olmadıqda əvvəlki qayda ilə şəkil seçilir.</small>
+</section>
+<script>window.UNEC = {};</script>
+<script src="/scripts/news-cover.js"></script>
+<script>
+  const input = document.getElementById('caption');
+  const titles = { games:'Oyunlar', pdf:'PDF materialları', sneakpeek:'Gələcək yeniliklər', maintenance:'Texniki işlər', quiz:'Sınaqlar', plus:'Tələbə+' };
+  function updateCover() {
+    const cover = UNEC.newsCover({text: input.value});
+    document.getElementById('cover').src = 'images/news-' + cover + '.webp';
+    document.getElementById('coverName').textContent = titles[cover];
+    for (const button of document.querySelectorAll('.examples button')) {
+      button.setAttribute('aria-pressed', String(UNEC.newsCover({text:button.textContent}) === cover));
+    }
+  }
+  for (const button of document.querySelectorAll('.examples button')) {
+    button.onclick = () => {
+      input.value = 'UNEC Students Hub\n\n' + button.textContent;
+      updateCover();
+    };
+  }
+  input.oninput = updateCover;
+  updateCover();
+</script>
 <h2 id="wasm">JavaScript və Rust + WebAssembly</h2>
 <p><strong>Axtarışda Rust + WASM daha sürətli oldu.</strong> 167 material üzrə əvvəlcədən hazırlanmış indeksdə 10 fərqli sorğunu hər dövrədə 100 dəfə təkrarladıq. Nəticələr və onların sırası eyni oldu.</p>
 <article><table>
