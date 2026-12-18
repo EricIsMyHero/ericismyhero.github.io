@@ -2815,7 +2815,10 @@ Object.assign(I18N.az, {
   homeEdit: 'Düzəlt',
   homeAdd: 'Keçid əlavə et (yer {n})',
   homeRemove: '{name} keçidini sil',
-  homeFull: 'Yeni keçid əlavə etmək üçün əvvəlcə birini sil.',
+  homeFull: 'Yerini dəyişmək üçün ikonu sürüklə və ya oxlardan istifadə et.',
+  homeLeft: 'Sola çək', homeRight: 'Sağa çək', homeColor: 'İkonun rəngi',
+  homePalette: 'Standart,Mavi,Firuzəyi,Yaşıl,Narıncı,Çəhrayı,Bənövşəyi,Öz rəngini seç',
+  homeReordered: 'Keçidlərin sırası dəyişdi.',
   homeSelect: 'Seçilmiş yerə əlavə etmək üçün aşağıdan bir ikon seç.',
   functionsSearch: 'Funksiya axtar',
   functionsCategories: 'Funksiya kateqoriyaları',
@@ -3097,7 +3100,10 @@ Object.assign(I18N.en, {
   homeEdit: 'Edit',
   homeAdd: 'Add a shortcut to slot {n}',
   homeRemove: 'Remove {name}',
-  homeFull: 'Remove a shortcut first to make room for a new one.',
+  homeFull: 'Drag an icon or use the arrows to move it.',
+  homeLeft: 'Move left', homeRight: 'Move right', homeColor: 'Icon color',
+  homePalette: 'Default,Blue,Teal,Green,Orange,Pink,Purple,Custom color',
+  homeReordered: 'Shortcuts reordered.',
   homeSelect: 'Choose an icon below for the selected slot.',
   functionsSearch: 'Search features',
   functionsCategories: 'Feature categories',
@@ -4228,7 +4234,7 @@ document.addEventListener('DOMContentLoaded', function () {
 // Account-scoped study records with offline edits and three-way cloud merging.
 (function () {
   'use strict';
-  const KEYS = ['favorites', 'unec_compass_saved', 'unec_gpa_subjects', 'unec_gpa_history', 'exam_countdowns'];
+  const KEYS = ['favorites', 'unec_compass_saved', 'unec_gpa_subjects', 'unec_gpa_history', 'exam_countdowns', 'home_shortcuts'];
   const PREFIX = 'unec_study_v1:';
   const endpoint = 'https://ericismyhero-github-io.vercel.app/api/push';
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -4254,6 +4260,7 @@ document.addEventListener('DOMContentLoaded', function () {
   try {
     if (!localStorage.getItem(PREFIX + 'migrated')) {
       for (const key of KEYS) {
+        if (key === 'home_shortcuts') continue; // Scoped legacy slots migrate in study-home.js.
         let value;
         try { value = JSON.parse(localStorage.getItem(key) || '[]'); } catch (_) { continue; }
         if (!Array.isArray(value) || !value.length) continue;
@@ -4264,7 +4271,7 @@ document.addEventListener('DOMContentLoaded', function () {
       }
       if (persist()) {
         localStorage.setItem(PREFIX + 'migrated', '1');
-        KEYS.forEach(key => localStorage.removeItem(key));
+        KEYS.filter(key => key !== 'home_shortcuts').forEach(key => localStorage.removeItem(key));
       }
     }
   } catch (_) {}
@@ -4279,6 +4286,8 @@ document.addEventListener('DOMContentLoaded', function () {
     if (keys.includes('favorites')) window.dispatchEvent(new CustomEvent('unec:favchange'));
   }
   function merge(key, latest, base, value) {
+    // A row of four slots is atomic. Never let a guest layout replace an existing account.
+    if (key === 'home_shortcuts') return !base.length && latest.length ? latest : value;
     if (key === 'favorites' || key === 'unec_compass_saved') {
       const removed = new Set(base.filter(v => !value.includes(v)));
       return [...new Set([...latest.filter(v => !removed.has(v)), ...value.filter(v => !base.includes(v))])];
@@ -4368,7 +4377,8 @@ document.addEventListener('DOMContentLoaded', function () {
       if (same(value, state.values[key])) return;
       state.values[key] = value;
       if (!state.dirty.includes(key)) state.dirty.push(key);
-      persist(); setStatus(user ? 'pending' : 'guest'); schedule();
+      const saved = persist(); setStatus(user ? 'pending' : 'guest'); schedule();
+      return saved;
     },
     setUser, sync,
     getStatus: () => status,
@@ -23216,56 +23226,93 @@ window.UNEC_COMPASS_DATA = [
   const defaults = ['tests', 'gpa', 'curriculum', 'compass'];
   const entries = new Map(U.shortcutEntries.map(item => [item.id, item]));
   const storageKey = () => 'unec_shortcuts_v1:' + (getCurrentUser()?.uid || 'guest');
+  const store = window.UNECStudy;
+  const key = 'home_shortcuts';
+  const colors = $('#shortcutColors');
+  const palette = ['', '#3187ff', '#00bcb6', '#32c56c', '#ff982a', '#fc518c', '#995bff'];
+  const normalize = row => {
+    const used = new Set();
+    return row.map(slot => {
+      const id = typeof slot === 'string' ? slot : slot?.id;
+      if (!entries.has(id) || used.has(id)) return null;
+      used.add(id);
+      return { id, color: typeof slot.color === 'string' && /^#[0-9a-f]{6}$/i.test(slot.color) ? slot.color : '' };
+    });
+  };
   let draft, target, editingKey;
 
   function readShortcuts() {
-    const saved = LS.getJSON(storageKey(), defaults);
-    if (!Array.isArray(saved) || saved.length !== defaults.length) return defaults.slice();
-    // Keep empty slots stable across reloads. Never read URLs, labels or icons from storage.
-    return saved.map((id, i) => entries.has(id) && saved.indexOf(id) === i ? id : null);
+    const saved = JSON.parse(store.getItem(key));
+    if (saved.length === defaults.length) return normalize(saved);
+    const legacy = LS.getJSON(storageKey(), null);
+    if (!Array.isArray(legacy) || legacy.length !== defaults.length) return normalize(defaults);
+    const migrated = normalize(legacy);
+    if (store.setItem(key, JSON.stringify(migrated))) {
+      try { localStorage.removeItem(storageKey()); } catch (_) {}
+    }
+    return migrated;
   }
 
-  const tone = item => item.fc ? ` style="--tone:var(--fc-${item.fc},var(--accent))"` : '';
+  const iconColor = (item, color) => color || (item.fc ? `var(--fc-${item.fc},var(--accent))` : 'var(--accent)');
+  const tone = (item, color) => ` style="--tone:${iconColor(item, color)}"`;
   function renderShortcuts() {
-    shortcuts.innerHTML = readShortcuts().map((id, i) => {
-      if (!id) {
+    shortcuts.innerHTML = readShortcuts().map((slot, i) => {
+      if (!slot) {
         const add = esc(tr('homeAdd', { n: i + 1 }));
         return `<button class="shortcut vacant" type="button" data-add="${i}" aria-label="${add}" aria-haspopup="dialog" aria-controls="sheet-shortcuts">${ic('plus')}</button>`;
       }
-      const item = entries.get(id);
-      return `<a class="shortcut" href="#${esc(item.route)}" aria-label="${esc(t(item.key))}" data-function-id="${id}"${tone(item)}>${ic(item.icon)}<span>${esc(t(item.key))}</span></a>`;
+      const item = entries.get(slot.id);
+      return `<a class="shortcut" href="#${esc(item.route)}" draggable="false" data-slot="${i}" aria-label="${esc(t(item.key))}" data-function-id="${item.id}"${tone(item, slot.color)}>${ic(item.icon)}<span>${esc(t(item.key))}</span></a>`;
     }).join('');
   }
 
   function renderEditor() {
-    slots.innerHTML = draft.map((id, i) => {
-      if (!id) {
-        return `<button class="shortcut vacant" type="button" data-slot="${i}" aria-pressed="${target === i}"
-          aria-label="${esc(tr('homeAdd', { n: i + 1 }))}">${ic('plus')}</button>`;
-      }
-      const item = entries.get(id);
-      return `<button class="shortcut" type="button" data-remove="${i}"${tone(item)}
-        aria-label="${esc(tr('homeRemove', { name: t(item.key) }))}">${ic(item.icon)}
-        <span class="remove-mark">${ic('minus')}</span></button>`;
+    slots.innerHTML = draft.map((slot, i) => {
+      const item = entries.get(slot?.id);
+      const name = item ? t(item.key) : tr('homeAdd', { n: i + 1 });
+      return `<div class="shortcut-slot">
+        <button class="shortcut${item ? '' : ' vacant'}" type="button" data-slot="${i}" aria-pressed="${target === i}"
+          aria-label="${esc(name)}"${item ? tone(item, slot.color) : ''}>${ic(item?.icon || 'plus')}</button>
+        ${item ? `<button type="button" class="remove-mark" data-remove="${i}" aria-label="${esc(tr('homeRemove', { name }))}">${ic('minus')}</button>` : ''}
+      </div>`;
     }).join('');
-    $('#shortcutHint').textContent = target < 0 ? t('homeFull') : t('homeSelect');
+    const current = draft[target];
+    $('#shortcutTools').hidden = !current;
+    $('#shortcutHint').textContent = t(current ? 'homeFull' : 'homeSelect');
+    if (current) {
+      $('#shortcutName').textContent = t(entries.get(current.id).key);
+      $('#shortcutLeft').disabled = target === 0;
+      $('#shortcutRight').disabled = target === draft.length - 1;
+      for (const button of $$('[data-color]', colors)) {
+        button.setAttribute('aria-pressed', String(button.dataset.color === current.color));
+      }
+      const custom = $('input', colors);
+      custom.value = current.color || palette[1];
+      custom.parentElement.classList.toggle('chosen', !palette.includes(current.color));
+      custom.parentElement.style.setProperty('--swatch', custom.value);
+    }
     for (const button of $$('button', options)) {
-      const selected = draft.includes(button.dataset.choice);
-      button.setAttribute('aria-pressed', String(selected));
-      button.disabled = !selected && target < 0;
+      const selected = draft.find(slot => slot?.id === button.dataset.choice);
+      button.setAttribute('aria-pressed', String(!!selected));
+      button.disabled = !selected && !draft.includes(null);
+      button.style.setProperty('--tone', iconColor(entries.get(button.dataset.choice), selected?.color));
     }
   }
 
   function openEditor(opener, index) {
     editingKey = storageKey();
     draft = readShortcuts();
-    target = index ?? draft.indexOf(null);
+    target = index ?? Math.max(0, draft.indexOf(null));
+    const names = t('homePalette').split(',');
+    colors.innerHTML = palette.map((color, i) =>
+      `<button type="button" data-color="${color}" style="--swatch:${color || 'var(--accent)'}" title="${esc(names[i])}" aria-label="${esc(names[i])}">${i ? '' : ic('rotate')}</button>`
+    ).join('') + `<label title="${esc(names.at(-1))}">${ic('palette')}<input type="color" aria-label="${esc(names.at(-1))}"></label>`;
     options.innerHTML = U.shortcutEntries.map(item =>
-      `<button type="button" data-choice="${item.id}"${tone(item)}>${ic(item.icon)}<span>${esc(t(item.key))}</span>${ic('check')}</button>`
+      `<button type="button" data-choice="${item.id}">${ic(item.icon)}<span>${esc(t(item.key))}</span>${ic('check')}</button>`
     ).join('');
     options.scrollTop = 0;
     renderEditor();
-    U.openSheet('sheet-shortcuts', opener, () => { draft = null; });
+    U.openSheet('sheet-shortcuts', opener, () => { cancelEditor(); draft = null; });
   }
 
   edit.addEventListener('click', () => openEditor(edit));
@@ -23273,38 +23320,135 @@ window.UNEC_COMPASS_DATA = [
     const add = event.target.closest('[data-add]');
     if (add) openEditor(add, Number(add.dataset.add));
   });
-
   slots.addEventListener('click', event => {
     const button = event.target.closest('button');
-    if (!button) return;
+    if (!button || !draft) return;
     target = Number(button.dataset.remove ?? button.dataset.slot);
-    draft[target] = null;
+    if (button.hasAttribute('data-remove')) draft[target] = null;
     renderEditor();
-    slots.children[target].focus({ preventScroll: true });
+    slots.querySelector(`[data-slot="${target}"]`).focus({ preventScroll: true });
   });
-
+  colors.addEventListener('click', event => {
+    const button = event.target.closest('[data-color]');
+    if (!button || !draft?.[target]) return;
+    draft[target].color = button.dataset.color;
+    renderEditor();
+  });
+  colors.addEventListener('input', event => {
+    if (!draft?.[target]) return;
+    draft[target].color = event.target.value;
+    renderEditor();
+  });
   options.addEventListener('click', event => {
     const button = event.target.closest('[data-choice]');
     if (!button || button.disabled) return;
     const id = button.dataset.choice;
-    const index = draft.indexOf(id);
+    const index = draft.findIndex(slot => slot?.id === id);
     if (index >= 0) {
       draft[index] = null;
       target = index;
-    } else if (target >= 0) {
-      draft[target] = id;
-      target = draft.indexOf(null);
+    } else {
+      if (draft[target]) target = draft.indexOf(null);
+      draft[target] = { id, color: '' };
     }
     renderEditor();
   });
 
+  function move(row, from, to) {
+    row.splice(to, 0, row.splice(from, 1)[0]);
+    if (row === draft) {
+      target = to;
+      renderEditor();
+    } else {
+      store.setItem(key, JSON.stringify(row));
+      renderShortcuts();
+      U.toast(t('homeReordered'));
+    }
+  }
+  $('#shortcutLeft').onclick = () => move(draft, target, target - 1);
+  $('#shortcutRight').onclick = () => move(draft, target, target + 1);
+
+  // Keep ordinary taps and vertical page scrolling native. Capture the original
+  // button so a held or dragged link cannot activate the item beneath it.
+  function bindGestures(container) {
+    const home = container === shortcuts;
+    let gesture, suppressClick = false;
+    function cancel() {
+      if (!gesture) return;
+      clearTimeout(gesture.timer);
+      gesture.el.classList.remove('dragging');
+      gesture.el.style.removeProperty('translate');
+      container.querySelector('.drop-target')?.classList.remove('drop-target');
+      gesture = null;
+    }
+    container.addEventListener('pointerdown', e => {
+      if (!e.isPrimary || e.button !== 0) return;
+      cancel();
+      suppressClick = false;
+      const el = e.target.closest('[data-slot]:not(.vacant)');
+      if (!el) return;
+      const from = Number(el.dataset.slot);
+      const g = gesture = { el, from, pointer: e.pointerId, x: e.clientX, y: e.clientY, rect: container.getBoundingClientRect() };
+      el.setPointerCapture(e.pointerId);
+      if (home) g.timer = setTimeout(() => {
+        suppressClick = true;
+        cancel();
+        openEditor(el, from);
+      }, 480);
+    });
+    container.addEventListener('pointermove', e => {
+      const g = gesture;
+      if (!g || g.pointer !== e.pointerId) return;
+      const dx = e.clientX - g.x, dy = e.clientY - g.y;
+      if (!g.dragging && Math.hypot(dx, dy) < 8) return;
+      clearTimeout(g.timer);
+      suppressClick = true;
+      if (!g.dragging && Math.abs(dy) > Math.abs(dx)) return cancel();
+      g.dragging = true;
+      g.el.classList.add('dragging');
+      g.el.style.translate = dx + 'px 0';
+      const { rect } = g;
+      const x = (e.clientX - rect.left) / rect.width;
+      g.to = x >= 0 && x < 1 && e.clientY >= rect.top - 20 && e.clientY <= rect.bottom + 20
+        ? Math.floor(x * container.children.length) : -1;
+      Array.from(container.children).forEach((child, i) => child.classList.toggle('drop-target', i === g.to && i !== g.from));
+    });
+    container.addEventListener('pointerup', e => {
+      const g = gesture;
+      if (!g || g.pointer !== e.pointerId) return;
+      cancel();
+      if (g.dragging && g.to >= 0 && g.from !== g.to && g.el.isConnected && (home || draft)) {
+        move(home ? readShortcuts() : draft, g.from, g.to);
+      }
+    });
+    for (const type of ['pointercancel', 'lostpointercapture']) container.addEventListener(type, cancel);
+    window.addEventListener('blur', cancel);
+    container.addEventListener('contextmenu', e => {
+      if (e.target.closest('[data-slot]')) e.preventDefault();
+    });
+    container.addEventListener('click', e => {
+      if (suppressClick && e.detail) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
+    }, true);
+    return cancel;
+  }
+  const cancelHome = bindGestures(shortcuts);
+  const cancelEditor = bindGestures(slots);
+  window.addEventListener('unec:studychange', event => {
+    if (!event.detail.keys.includes(key)) return;
+    cancelHome();
+    if (draft && editingKey !== storageKey()) U.closeSheet();
+    renderShortcuts();
+  });
   $('#resetShortcuts').addEventListener('click', () => {
-    draft = defaults.slice();
-    target = -1;
+    draft = normalize(defaults);
+    target = 0;
     renderEditor();
   });
   $('#saveShortcuts').addEventListener('click', () => {
-    if (editingKey === storageKey()) LS.setJSON(editingKey, draft);
+    if (editingKey === storageKey()) store.setItem(key, JSON.stringify(draft));
     U.closeSheet();
     renderShortcuts();
     edit.focus({ preventScroll: true });
@@ -24726,7 +24870,7 @@ window.UNEC_COMPASS_DATA = [
   Object.assign(copy.az, { sync: 'Təhsil qeydləri', retry: 'Sinxronlaşdır', syncing: 'Qeydlər hesabınla sinxronlaşdırılır…', saved: 'Qeydlər hesabınla sinxronlaşdırılıb.', pending: 'Qeydlər cihazda saxlanılıb. Sinxronlaşma gözləyir.', errorSync: 'Sinxronlaşma alınmadı. Qeydlər cihazda saxlanılıb; yenidən yoxla.' });
   Object.assign(copy.en, { sync: 'Study records', retry: 'Sync now', syncing: 'Syncing records with your account…', saved: 'Records are synced with your account.', pending: 'Records are saved on this device and waiting to sync.', errorSync: 'Sync failed. Records are saved on this device; please retry.' });
   const text = () => copy[lang] || copy.az;
-  const localKeys = uid => ['favorites', 'unec_compass_saved', 'unec_gpa_subjects', 'unec_gpa_history', 'unec_selected_specialty', 'exam_countdowns', 'unec_completed_' + uid, 'unec_curriculum_overrides_' + uid, 'unec_semester_look_v1:' + uid, 'unec_semester_closet_v1:' + uid];
+  const localKeys = uid => ['favorites', 'unec_compass_saved', 'unec_gpa_subjects', 'unec_gpa_history', 'unec_selected_specialty', 'exam_countdowns', 'home_shortcuts', 'unec_completed_' + uid, 'unec_curriculum_overrides_' + uid, 'unec_semester_look_v1:' + uid, 'unec_semester_closet_v1:' + uid];
   let busy = false;
   async function call(action, user, extra = {}) {
     const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, idToken: await user.getIdToken(), ...extra }) });

@@ -11298,6 +11298,159 @@ body[data-route="home"] #ai-button { display: none; }
   }
 }
 
+/* Shared glass surfaces. Opaque by default on constrained devices and without blur. */
+:root {
+  --glass-tint: 100%;
+  --glass-filter: none;
+  --glass-edge: color-mix(in srgb, var(--text) 14%, transparent);
+  --glass-gleam: inset 0 1px 0 #ffffff16;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root:not(.lite-mode) {
+    --glass-tint: 79%;
+    --glass-filter: blur(20px) saturate(135%);
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  :root:not(.lite-mode) { --glass-tint: 100%; --glass-filter: none; }
+}
+.app-header, .bottom-nav, .app-sidebar,
+body :is(.sheet, .drawer, .thanks-modal, .report-modal, .qr-pay-modal, .quiz-results-modal), #authOverlay .auth-modal {
+  --glass-base: var(--color-background-alt);
+  background:
+    linear-gradient(115deg, color-mix(in srgb, var(--accent) 8%, transparent), transparent 54%, #ffffff06),
+    color-mix(in srgb, var(--glass-base) var(--glass-tint), transparent);
+  border-color: var(--glass-edge);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+}
+.app-header {
+  border-bottom: 1px solid var(--glass-edge);
+  box-shadow: 0 5px 20px #0005140a;
+}
+.bottom-nav { box-shadow: var(--glass-gleam), 0 -8px 24px #00051422; }
+.app-sidebar {
+  background-image: radial-gradient(ellipse 140% 44% at 0 0, color-mix(in srgb, var(--accent) 13%, transparent), transparent),
+    linear-gradient(155deg, #ffffff08, transparent 54%, color-mix(in srgb, var(--accent) 6%, transparent));
+  box-shadow: inset -1px 0 0 #ffffff06;
+}
+.app-sidebar .nav-link[aria-current], .bn-item[aria-current="page"] {
+  box-shadow: inset 0 1px 1px #ffffff30, inset 0 0 0 1px color-mix(in srgb, var(--accent) 24%, transparent);
+}
+body :is(.sheet, .drawer, .thanks-modal, .report-modal, .qr-pay-modal, .quiz-results-modal), #authOverlay .auth-modal {
+  --glass-base: color-mix(in srgb, var(--color-background-alt) 72%, var(--surface));
+  background-color: color-mix(in srgb, var(--glass-base) min(100%, var(--glass-tint) + 10%), transparent);
+  box-shadow: var(--glass-gleam), var(--shadow-float);
+}
+.shortcut:not(.vacant), #homeShortcuts .shortcut:not(.vacant) {
+  background:
+    linear-gradient(145deg, #ffffff17, transparent 50%, #ffffff03),
+    linear-gradient(135deg, color-mix(in srgb, var(--tone) 22%, transparent), color-mix(in srgb, var(--tone) 7%, transparent)),
+    color-mix(in srgb, var(--color-background-alt) var(--glass-tint), transparent);
+  box-shadow: inset 0 1px 1px #ffffff25, 0 4px 12px #00051412;
+  border-color: color-mix(in srgb, var(--tone) 35%, var(--glass-edge));
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+}
+.shortcut:not(.vacant) .ic { color: color-mix(in srgb, var(--tone) 60%, var(--text)); }
+@container study (min-width: 680px) {
+  #homeShortcuts .shortcut:not(.vacant) {
+    background: linear-gradient(140deg, #ffffff0e, transparent 58%),
+      color-mix(in srgb, var(--surface) var(--glass-tint), transparent);
+    border-color: var(--glass-edge);
+  }
+  #homeShortcuts .shortcut:not(.vacant) .ic {
+    background: linear-gradient(135deg, #ffffff12, transparent),
+      color-mix(in srgb, var(--tone) 16%, transparent);
+    box-shadow: inset 0 1px 1px #ffffff21, inset 0 0 0 1px color-mix(in srgb, var(--tone) 27%, transparent);
+  }
+  #homeShortcuts .shortcut:not(.vacant):hover { border-color: var(--tone); }
+}
+
+/* Horizontal sorting leaves the phone's vertical page gesture available. */
+.shortcut[data-slot] {
+  touch-action: pan-y pinch-zoom;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#shortcutSlots .shortcut { touch-action: none; cursor: grab; }
+#shortcutSlots .shortcut.vacant { cursor: pointer; }
+.shortcut-slot { position: relative; }
+#shortcutSlots .remove-mark {
+  cursor: pointer;
+  right: -9px;
+  top: -9px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+}
+.remove-mark::before { content: ''; position: absolute; inset: -5px; }
+#shortcutSlots .shortcut[aria-pressed=true] { outline-color: var(--accent2); }
+#shortcutSlots .shortcut.dragging, #homeShortcuts .shortcut.dragging {
+  cursor: grabbing;
+  z-index: 3;
+  box-shadow: 0 10px 26px #00052a55;
+  background-color: var(--surface);
+  outline: 2px solid var(--accent2);
+}
+.shortcut-slot:has(.dragging) { z-index: 3; }
+.shortcut-slot:has(.dragging) .remove-mark { visibility: hidden; }
+#homeShortcuts .drop-target, #shortcutSlots .drop-target .shortcut {
+  outline: 2px dashed var(--accent2);
+  outline-offset: 3px;
+}
+#shortcutTools[hidden] { display: none; }
+.shortcut-toolbar, #shortcutColors {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.shortcut-toolbar { margin: 5px 0 8px; }
+#shortcutName { margin-right: auto; font-size: .94rem; }
+.shortcut-toolbar button { width: 38px; height: 36px; background: var(--color-primary-soft); border-radius: 12px; }
+.shortcut-toolbar button:disabled { opacity: .42; cursor: default; }
+#shortcutColors { justify-content: space-between; gap: 0; }
+#shortcutColors :is(button, label) {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: min(12%, 42px);
+  height: 40px;
+  padding: 0;
+  border: 0;
+  color: var(--text);
+  background: none;
+  cursor: pointer;
+  border-radius: 50%;
+}
+#shortcutColors :is(button, label)::before {
+  content: '';
+  width: clamp(23px, 7.5vw, 29px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #ffffff44, transparent 58%), var(--swatch);
+  box-shadow: inset 0 0 0 1px #ffffff40;
+}
+#shortcutColors [data-color=""]::before, #shortcutColors label:not(.chosen)::before {
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--glass-edge);
+}
+#shortcutColors :is([aria-pressed=true], .chosen)::before {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+#shortcutColors .ic { position: absolute; font-size: 17px; }
+#shortcutColors label.chosen .ic { color: white; filter: drop-shadow(0 1px 2px black); }
+#shortcutColors input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+#shortcutColors label:focus-within { outline: 2px solid var(--accent2); }
+#shortcutTools, #shortcutSlots, #shortcutHint { flex-shrink: 0; }
+#shortcutOptions { min-height: 0; }
+@media (max-height: 570px) {
+  #sheet-shortcuts { overflow-y: auto; overscroll-behavior: contain; }
+  #shortcutOptions { flex-shrink: 0; overflow: visible; }
+}
+
 /* Shared auth dialog, scoped so dashboard and floating controls are untouched. */
 #authOverlay { background:rgba(1,8,20,.76); backdrop-filter:blur(12px); padding:24px 16px; overflow-y:auto; overscroll-behavior:contain; }
 #authOverlay .auth-modal { width:100%; max-width:460px; margin:auto; padding:32px; max-height:calc(100dvh - 48px); overflow-y:auto; overscroll-behavior:contain; border-radius:24px; background:var(--surface); border:1px solid var(--border); box-shadow:0 32px 100px #0005; }
