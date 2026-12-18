@@ -2681,7 +2681,7 @@ function applyTranslations() {
   });
 }
 
-document.addEventListener('DOMContentLoaded', () => applyI18n());
+document.addEventListener('DOMContentLoaded', applyTranslations);
 
 ;
 // ============================================================
@@ -2778,6 +2778,18 @@ Object.assign(I18N.az, {
   sidebarFold: 'Menyunu yığ',
   sidebarExpand: 'Menyunu genişləndir',
   homeWelcome: 'Xoş gəldin!',
+  sceneSetting: 'Panoramanın işığı',
+  sceneAuto: 'Avtomatik',
+  sceneDay: 'Gündüz',
+  sceneNight: 'Gecə',
+  sceneHint: 'Avtomatik rejimdə gündüz Bakı vaxtı ilə 07:00–19:00 arasıdır.',
+  speedSetting: 'Performans',
+  speedLite: 'Yüngül',
+  speedFull: 'Tam',
+  speedHintLite: 'Yüngül rejim aktivdir. Kiçik şəkillər yüklənir. Mənzərəni dəyişmək üçün yerin adına toxun.',
+  speedHintFull: 'Tam rejim aktivdir. Yüngül rejim avtomatik keçidləri və fon bulanıqlığını söndürür.',
+  newsNew: 'Yeni',
+  newsSource: 'Teleqramda aç',
   panoramaNext: '{place} · Növbəti mənzərə',
   panoramaPause: 'Panoramanı dayandır',
   panoramaPlay: 'Panoramanı hərəkətə gətir',
@@ -3048,6 +3060,18 @@ Object.assign(I18N.en, {
   sidebarFold: 'Collapse sidebar',
   sidebarExpand: 'Expand sidebar',
   homeWelcome: 'Welcome!',
+  sceneSetting: 'Panorama lighting',
+  sceneAuto: 'Automatic',
+  sceneDay: 'Day',
+  sceneNight: 'Night',
+  sceneHint: 'Automatic uses daylight from 07:00 to 19:00 Baku time.',
+  speedSetting: 'Performance',
+  speedLite: 'Light',
+  speedFull: 'Full',
+  speedHintLite: 'Light mode uses smaller images. Tap the place name to change views.',
+  speedHintFull: 'Full mode is active. Light mode turns off automatic transitions and background blur.',
+  newsNew: 'New',
+  newsSource: 'Open in Telegram',
   panoramaNext: '{place} · Next view',
   panoramaPause: 'Pause panorama',
   panoramaPlay: 'Play panorama',
@@ -4158,12 +4182,19 @@ function applyTheme(name, btn) {
 
 // ── Statistika ───────────────────────────────────────────────
 function computeStats() {
-  const totalSubjects = Object.keys(UNEC.getSubjectCatalog()).length;
-  const totalPdfs = UNEC.getIndex().length;
-  const legacyCourseCounter = document.getElementById('stat-courses');
-  if (legacyCourseCounter) legacyCourseCounter.textContent = '';
-  document.getElementById('stat-subjects').textContent = totalSubjects;
-  document.getElementById('stat-pdfs').textContent     = totalPdfs;
+  // Counting does not need the subject objects, search strings or sorted material index.
+  const subjects = new Set(), files = new Set();
+  for (const course of Object.values(data)) {
+    for (const [name, subject] of Object.entries(course.subjects)) {
+      subjects.add(name);
+      for (const pdf of subject.pdfs) files.add('pdf/' + pdf.file);
+    }
+  }
+  for (const items of Object.values(extrasData || {})) {
+    for (const pdf of items) files.add('pdf-extra/' + pdf.file);
+  }
+  document.getElementById('stat-subjects').textContent = subjects.size;
+  document.getElementById('stat-pdfs').textContent = files.size;
 }
 
 // ── Tema genişlənmə ──────────────────────────────────────────
@@ -5275,7 +5306,7 @@ function closeTermsModal() {
 // ── Başlanğıc ─────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', function () {
   try { computeStats(); }      catch(e) { console.warn('computeStats:', e); }
-  try { applyTranslations(); } catch(e) { console.warn('applyTranslations:', e); }
+  // i18n.js already applies translations on DOMContentLoaded.
   try { renderCourses(); }     catch(e) { console.warn('renderCourses:', e); }
   try { initSearch(); }        catch(e) { console.warn('initSearch:', e); }
 });
@@ -16648,8 +16679,10 @@ window.BADGE_DEFS = BADGE_DEFS;
   const EXTRA_COLOR = '#f59e0b';
 
   // Eyni tarixli materiallar kataloq sırasını saxlayır; tarixsizlər sonda qalır.
-  const newestFirst = entries => entries.toSorted((a, b) =>
-    (Date.parse(b.addedAt) || 0) - (Date.parse(a.addedAt) || 0));
+  const newestFirst = entries => entries
+    .map(entry => ({ entry, time: Date.parse(entry.addedAt) || 0 }))
+    .sort((a, b) => b.time - a.time)
+    .map(row => row.entry);
 
   const identities=(kind,file)=>typeof MATERIAL_IDENTITIES!=='undefined'?(MATERIAL_IDENTITIES[kind+'/'+file]||[]):[];
 
@@ -23286,115 +23319,185 @@ window.UNEC_COMPASS_DATA = [
   };
 })();
 
-// Only the current landscape and, briefly, the incoming one are mounted.
+// The panorama keeps one visible picture and prepares only its immediate successor.
 (function () {
   'use strict';
-  const { $, LS, tr } = window.UNEC;
+  const { $, $$, LS, tr } = window.UNEC;
   const stage = $('.panorama');
   const next = $('#nextPanorama');
   const toggle = $('#togglePanorama');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const scenes = [
     ['baku', 'Bakı', 'Baku'],
+    ['shusha', 'Şuşa', 'Shusha'],
+    ['gabala', 'Qəbələ', 'Gabala'],
+    ['lankaran', 'Lənkəran', 'Lankaran'],
+    ['nakhchivan', 'Naxçıvan', 'Nakhchivan'],
+    ['gobustan', 'Qobustan', 'Gobustan'],
     ['goygol', 'Göygöl', 'Goygol'],
     ['sheki', 'Şəki', 'Sheki'],
     ['khinalig', 'Xınalıq', 'Khinalig']
   ];
-  let index = 0;
-  let visible = false;
-  let playing = !motion.matches && !navigator.connection?.saveData && LS.get('unec_panorama') !== 'paused';
-  let pan, loading = false;
+  let mode = LS.get('unec_scene_mode', 'auto');
+  let speed = LS.get('unec_speed', 'auto');
+  let playing = !motion.matches && LS.get('unec_panorama') !== 'paused';
+  let visible = false, lite, pan, loading = false, prepared, warmup, clock;
+  let index = 0, shown = '';
+  const duration = 14000;
+  const bakuHour = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Baku' });
+  function light() {
+    if (mode === 'day' || mode === 'dusk') return mode;
+    const hour = Number(bakuHour.format(new Date()));
+    return hour >= 7 && hour < 19 ? 'day' : 'dusk';
+  }
+  function key(i) {
+    return scenes[i][0] + '-' + light() + (lite ? '-small' : '');
+  }
 
-  function updateLabels() {
+  function labels() {
     const place = scenes[index][lang === 'en' ? 2 : 1];
     $('#panoramaName').textContent = place;
     next.title = tr('panoramaNext', { place });
     next.setAttribute('aria-label', next.title);
+    toggle.hidden = lite;
     toggle.title = t(playing ? 'panoramaPause' : 'panoramaPlay');
     toggle.setAttribute('aria-label', toggle.title);
     $('use', toggle).setAttribute('href', playing ? '#i-pause' : '#i-play');
+    for (const b of $$('[data-scene-mode]')) b.setAttribute('aria-pressed', String(b.dataset.sceneMode === mode));
+    for (const b of $$('[data-speed-mode]')) b.setAttribute('aria-pressed', String(b.dataset.speedMode === speed));
+    $('#speedHint').textContent = t(lite ? 'speedHintLite' : 'speedHintFull');
   }
 
-  function syncPlayback() {
-    if (playing && visible && !document.hidden) {
-      if (pan.playState === 'finished') advance(false);
-      else pan.play();
-    } else if (pan.playState !== 'finished') {
-      pan.pause();
+  function prepare(i, priority) {
+    const id = key(i);
+    if (prepared?.id === id) return prepared;
+    const picture = document.createElement('picture');
+    if (!lite) {
+      const source = document.createElement('source');
+      source.media = '(max-width: 740px)';
+      source.srcset = 'images/' + id + '-small.webp';
+      picture.append(source);
     }
+    const image = new Image();
+    image.alt = '';
+    image.fetchPriority = priority;
+    picture.append(image);
+    image.src = 'images/' + id + '.webp';
+    // A failed speculative request is handled when the view is actually needed.
+    const ready = image.decode().then(() => true, () => false);
+    return (prepared = { id, picture, image, ready });
   }
 
-  function startPan(image) {
-    if (pan) pan.pause();
-    pan = image.animate(
-      [{ transform: 'translateX(9%)' }, { transform: 'translateX(0)' }],
-      { duration: 14000, fill: 'both', easing: 'linear' }
-    );
-    pan.onfinish = () => advance(false);
-    syncPlayback();
-    updateLabels();
+  const active = () => visible && !document.hidden;
+  const rotating = () => active() && playing && !lite;
+  function sync() {
+    clearTimeout(warmup);
+    clearTimeout(clock);
+    if (active() && mode === 'auto') {
+      clock = setTimeout(sync, 60020 - Date.now() % 60000);
+    }
+    if (active() && shown !== key(index) && !loading) {
+      show(index, 'refresh');
+      return;
+    }
+    if (!pan) return;
+    if (!rotating()) {
+      if (pan.playState !== 'finished') pan.pause();
+      return;
+    }
+    if (pan.playState === 'finished') {
+      show((index + 1) % scenes.length, 'auto');
+      return;
+    }
+    pan.play();
+    warmup = setTimeout(() => {
+      if (rotating() && !loading) prepare((index + 1) % scenes.length, 'low');
+    }, Math.max(0, duration - 3500 - pan.currentTime));
   }
 
-  async function advance(manual) {
+  async function show(i, action) {
     if (loading) return;
     loading = true;
+    clearTimeout(warmup);
+    const requested = key(index);
     try {
-      // Keep the last good view on screen if a connection or an individual file fails.
-      for (let step = 1; step < scenes.length; step++) {
-        const candidate = (index + step) % scenes.length;
-        const base = 'images/' + scenes[candidate][0] + '-dusk';
-        const picture = document.createElement('picture');
-        const source = document.createElement('source');
-        source.media = '(max-width: 740px)';
-        source.srcset = base + '-small.webp';
-        const image = new Image();
-        image.alt = '';
-        picture.append(source, image);
-        image.src = base + '.webp';
-        try { await image.decode(); } catch { continue; }
-        if (!manual && (!playing || !visible || document.hidden)) return;
-        const old = stage.lastElementChild;
-        stage.append(picture);
-        index = candidate;
-        startPan(image);
-        if (!motion.matches) {
-          const fade = picture.animate([{ opacity: 0 }, { opacity: 1 }], {
-            duration: manual ? 450 : 1700, easing: 'ease-in-out'
-          });
-          await fade.finished;
+      for (let attempt = 0; attempt < scenes.length; attempt++) {
+        const candidate = (i + attempt) % scenes.length;
+        if (shown === key(candidate)) continue;
+        const view = prepare(candidate, shown ? 'auto' : 'high');
+        const ready = await view.ready;
+        prepared = null;
+        if (requested !== key(index) || (action === 'auto' && !rotating())) return;
+        if (!ready) {
+          if (lite) break;
+          continue;
         }
-        old.remove();
+        const old = stage.lastElementChild;
+        pan?.pause();
+        stage.append(view.picture);
+        index = candidate;
+        shown = view.id;
+        pan = lite ? null : view.image.animate(
+          [{ transform: 'translateX(9%)' }, { transform: 'translateX(0)' }],
+          { duration, fill: 'both', easing: 'linear' }
+        );
+        if (pan) pan.onfinish = () => sync();
+        labels();
+        sync();
+        if (old && !lite && !motion.matches) {
+          await view.picture.animate([{opacity: 0}, {opacity: 1}],
+            {duration: action === 'auto' ? 1700 : 450, easing: 'ease-in-out'}).finished;
+        }
+        old?.remove();
         return;
       }
       playing = false;
-      pan.pause();
-      updateLabels();
-      if (manual) window.UNEC.toast(t('panoramaMissing'), 'error');
+      labels();
+      if (action === 'manual') window.UNEC.toast(t('panoramaMissing'), 'error');
     } finally {
       loading = false;
+      if (requested !== key(index) && shown !== key(index)) sync();
     }
   }
 
-  next.addEventListener('click', () => advance(true));
+  function settings() {
+    const constrained = navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType || '') ||
+      navigator.hardwareConcurrency <= 2 || navigator.deviceMemory <= 2;
+    lite = speed === 'lite' || (speed === 'auto' && constrained);
+    document.documentElement.classList.toggle('lite-mode', lite);
+    prepared = null;
+    labels();
+    sync();
+  }
+  for (const button of $$('[data-scene-mode], [data-speed-mode]')) {
+    button.addEventListener('click', () => {
+      if (button.dataset.sceneMode) {
+        mode = button.dataset.sceneMode;
+        LS.set('unec_scene_mode', mode);
+      } else {
+        speed = button.dataset.speedMode;
+        LS.set('unec_speed', speed);
+      }
+      settings();
+    });
+  }
+  next.addEventListener('click', () => show((index + 1) % scenes.length, 'manual'));
   toggle.addEventListener('click', () => {
     playing = !playing;
     LS.set('unec_panorama', playing ? 'playing' : 'paused');
-    syncPlayback();
-    updateLabels();
+    sync();
+    labels();
   });
   motion.addEventListener('change', event => {
-    if (event.matches) {
-      playing = false;
-      syncPlayback();
-      updateLabels();
-    }
+    if (event.matches) { playing = false; sync(); labels(); }
   });
-  window.addEventListener('unec:langchange', updateLabels);
-  document.addEventListener('visibilitychange', syncPlayback);
-  startPan($('img', stage));
+  navigator.connection?.addEventListener?.('change', settings);
+  window.addEventListener('unec:langchange', labels);
+  document.addEventListener('visibilitychange', sync);
+  settings();
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
-    syncPlayback();
+    sync();
   }).observe(stage);
 })();
 
@@ -23423,7 +23526,7 @@ window.UNEC_COMPASS_DATA = [
   const TG_TTL = 10 * 60 * 1000;   // 10 dəq.: bundan tez-tez yenidən sorğu göndərmirik
   let news = null;       // null = hələ yüklənməyib
   let newsLoading = false;
-  let tgPosts = [{"id": 81, "url": "https://t.me/unecstudentshub/81", "text": "UNEC Students Hub v1.1.29\n\nElektron-Testdə PDF üzrə sual aralığı seçimi, Oyunlar bölməsində Unepoly, yeni UNEC Students Hub loqosu və yenilənmiş Android sınaq tətbiqi bu buraxılışdadır.\n\nElektron-Test\n\n- Fənni və PDF-i…", "date": "2026-12-02T18:40:27.000Z"}, {"id": 79, "url": "https://t.me/unecstudentshub/79", "text": "UNEC Students Hub v1.1.28\n\nOyunlar bölməsi üç oyun, qlobal Arena rekordları və Semestr Xalı ilə alış edilən Tələbə qarderobu ilə genişləndi.\n\nOyunlar\n\n- Halqadan çıxış oyununda üç çətinlikdən birini seç. Hər çətinlikdə…", "date": "2026-11-29T09:10:30.000Z"}, {"id": 78, "url": "https://t.me/unecstudentshub/78", "text": "UNEC Students Hub v1.1.27\n\nYeni Tələbə+ üstünlükləri kataloqu və Korpuslararası Marşrut Bələdçisi əlavə olundu. Profil kartları vahid görünüşə keçdi, bütün temalarda oxunaqlılıq yaxşılaşdırıldı və admin panelində elan…", "date": "2026-11-24T05:48:17.000Z"}];    // null = hələ yüklənməyib; [] = yoxdur / oxunmadı
+  let tgPosts = [{"id": 81, "url": "https://t.me/unecstudentshub/81", "text": "UNEC Students Hub v1.1.29\n\nElektron-Testdə PDF üzrə sual aralığı seçimi, Oyunlar bölməsində Unepoly, yeni UNEC Students Hub loqosu və yenilənmiş Android sınaq tətbiqi bu buraxılışdadır.\n\nElektron-Test\n\n- Fənni və PDF-i…", "fullText": "UNEC Students Hub v1.1.29\n\nElektron-Testdə PDF üzrə sual aralığı seçimi, Oyunlar bölməsində Unepoly, yeni UNEC Students Hub loqosu və yenilənmiş Android sınaq tətbiqi bu buraxılışdadır.\n\nElektron-Test\n\n- Fənni və PDF-i seçdikdən sonra Sual aralığını seç seçimini aktivləşdir. Məsələn, 21–40 yazanda həmin PDF-də bu aralıqda olan və sınaqda istifadə edilə bilən suallar daxil edilir.\n- Sual sayı və ayrılan vaxt sınaqdan əvvəl görünür. Hər suala bir dəqiqə verilir və bir sınaqda ən çox 50 sual seçmək olur. Sınaq başlayanda gündəlik limitdən bir sınaq haqqı çıxılır.\n\nUnepoly\n\n- Azərbaycanca, manatla oynanan 3D kampus strategiya oyunudur. Eyni cihazda 2–4 iştirakçı ilə, dostlarla və ya botlara qarşı oynamaq olur. Auditoriyalar, korpuslar və digər kampus sahələri alına bilir. Kristal zalı ən bahalı sahədir. Oyunda Dekanlığa göndəriş də var.\n- Lövhəni siçan və ya barmaqla sürüşdürmək olur. Kamera növbənin əvvəlində oyunçuya yaxınlaşır və gediş boyu fiquru izləyir. Animasiya və bot gedişləri üçün 1×, 2×, 3× sürətlər mövcuddur.\n- Sahələr üç səviyyədə inkişaf edir. Modellər hər səviyyədə dəyişir və son səviyyə qızılı görünür.\n\nGörünüş və naviqasiya\n\n- Yeni qalxan loqosu saytın başlığında, idarəetmə panelində, brauzer ikonlarında və paylaşım şəklində tətbiq olundu.\n- Açılış animasiyasında mavi fon, qızılı lentlər və korpus silueti üzərində yeni qalxan və UNEC Students Hub yazısı ardıcıl görünür. Açılış animasiyasına bax - https://unecstudentshub.com/?splash=full\n- Faydalı alətlər bölməsində Tələbə Kompası firuzəyi, Karyera elanları kobalt mavisi, TələbəPlus qızılı və Oyunlar bənövşəyi rənglə seçilir.\n\nAndroid\n\n- Android 1.2.3 ayrıca versiyalanan imzalı sınaq APK-sıdır və Android 8.0-dan başlayaraq dəstəklənir. Tətbiqin onlayn ekranı canlı saytı açır. İnternet olmadıqda yerli alətlər və paketə daxil edilmiş Unepoly əlçatandır.\n- Açılış inteqrasiyasındakı qeydiyyat xətası düzəldildi. Ana ekran ikonunda qalxan kiçildilib mərkəzləndi ki, Android-in ikon maskası kənarlarını kəsməsin.\n- APK keçidi Daha çox bölməsində Görünüş və dil sətrinin altındadır. Əvvəlki imzalı sınaq APK-sının üzərindən yeniləmək olur.\n\nYoxlamalar\n\n- Sual aralığı Menecment PDF-i ilə mobil və masaüstü brauzerlərdə, limitin hesablanması isə sınaq hesabı simulyasiyasında yoxlanıldı. Alət rəngləri 11 temada sınaqdan keçirildi.\n- Saytın avtomatik testləri və Android-in ikon boşluğu daxil olmaqla 9 avtomatik testi keçdi. Bu buraxılış üzrə fiziki Android cihazında sınaq aparılmadı.\n\nTam dəyişiklik tarixçəsi: https://github.com/EricIsMyHero/ericismyhero.github.io/compare/v1.1.28...v1.1.29", "date": "2026-12-02T18:40:27.000Z"}, {"id": 79, "url": "https://t.me/unecstudentshub/79", "text": "UNEC Students Hub v1.1.28\n\nOyunlar bölməsi üç oyun, qlobal Arena rekordları və Semestr Xalı ilə alış edilən Tələbə qarderobu ilə genişləndi.\n\nOyunlar\n\n- Halqadan çıxış oyununda üç çətinlikdən birini seç. Hər çətinlikdə…", "fullText": "UNEC Students Hub v1.1.28\n\nOyunlar bölməsi üç oyun, qlobal Arena rekordları və Semestr Xalı ilə alış edilən Tələbə qarderobu ilə genişləndi.\n\nOyunlar\n\n- Halqadan çıxış oyununda üç çətinlikdən birini seç. Hər çətinlikdə üç mərhələ var. Halqaların sürəti və başlanğıc mövqeyi fərqlənir. Hər keçilən halqa əlavə 3 saniyə verir.\n- Qüllə enişi perspektivli 3D görünüşdə 18 platformadan ibarətdir. Hər platformada üç sikkə var. Orb qısa müddətə bütün hissələri qırmağa imkan verir.\n- UNEC · Semestr Müdafiəsi 15 həftəlik kampaniya və Sonsuz rejim təqdim edir. Tələbə müdafiəçilərini qur, təqaüdü artır və kampusu imtahan dalğalarından qoru.\n\nArena rekordları və Tələbə qarderobu\n\n- Arena rekordları hər oyunun və kateqoriyanın qlobal nəticələrini qonaqlara da göstərir. Oyunçu adı e-poçtun @ işarəsindən əvvəlki hissəsidir. Cədvəldə seçilmiş avatar və qələbə pozası da görünür.\n- Qarderoba 50 yeni kosmetika əlavə olundu. Geyim, baş geyimi və əl aksesuarlarına üz ifadələri, fonlar, auralar, maskotlar, profil çərçivələri və qələbə pozaları qoşuldu.\n- Kosmetika alışları 50–500 Semestr Xalı arasındadır. Alış yalnız xərclənə bilən balansdan çıxılır. Dashboard ümumi qazancı, xərclənən xalı və qalan balansı ayrı göstərir. İnventar və balans həmin brauzerdə hesaba bağlı saxlanılır.\n- Avatar tipi bölməsində Qız və Oğlan görünüşləri pulsuz seçilir.\n\nKaryera lövhəsi\n\n- Admin panelində hazır elan mətnini yapışdırıb Elana çevir ilə sahələri doldurmaq olur. Mətn yoxlanıb qaralama kimi saxlanıla və ya Təsdiqlə və paylaş ilə yayımlana bilər. Telegram paylaşımı mövcud karyera inteqrasiyasından istifadə edir.\n\nYoxlamalar və yayım\n\n- 186 JavaScript və 3 Python testi keçdi. Saytın yaradılan faylları da yoxlandı. Brauzer sınaqlarına mobil alış, avatar seçimi, Arena görünüşü və Semestr Müdafiəsinin balans mexanikaları daxil idi.\n- İnterfeys GitHub Pages üzərindən yayımlanır. Qlobal Arena rekordları və gündəlik sıralama üçün Vercel-də ai-vercel backend-inin bu versiyası işləməlidir.\n\nTam dəyişiklik tarixçəsi · https://github.com/EricIsMyHero/ericismyhero.github.io/compare/v1.1.27...v1.1.28", "date": "2026-11-29T09:10:30.000Z"}, {"id": 78, "url": "https://t.me/unecstudentshub/78", "text": "UNEC Students Hub v1.1.27\n\nYeni Tələbə+ üstünlükləri kataloqu və Korpuslararası Marşrut Bələdçisi əlavə olundu. Profil kartları vahid görünüşə keçdi, bütün temalarda oxunaqlılıq yaxşılaşdırıldı və admin panelində elan…", "fullText": "UNEC Students Hub v1.1.27\n\nYeni Tələbə+ üstünlükləri kataloqu və Korpuslararası Marşrut Bələdçisi əlavə olundu. Profil kartları vahid görünüşə keçdi, bütün temalarda oxunaqlılıq yaxşılaşdırıldı və admin panelində elan hazırlamaq asanlaşdı.\n\n✨ Yeniliklər\n\n💳 Tələbə+ üstünlükləri\n\n- Funksiyalar bölməsindən 17 kateqoriyada 137 təklifi açmaq olur. Kataloqda 104 TələbəPlus təklifi, 9 digər yerli tələbə təklifi və 24 onlayn tələbə proqramı var.\n- Brend, xidmət və ya ünvan üzrə axtarış et, təklifləri kateqoriyaya və istifadə üsuluna görə süz. Ən yüksək faizi əvvəl göstərmək və ya brend adına görə sıralamaq mümkündür. Ürək düyməsi ilə saxladığın təkliflər həmin brauzerdə qalır.\n- Önizləmə kartında brendin loqosu və ya nişanı, kateqoriyası, adı və endirim faizi və ya təklifin növü göstərilir. QR, kart, Visa PayCity, tələbə vəsiqəsi və onlayn istifadə üsullarının ayrıca ikonları var.\n- Şərtlərə bax səhifəsində təklifdən istifadə addımlarını, uyğunluq şərtlərini, məlum filial ünvanlarını və iş saatlarını gör. Faizli yerli təkliflər üçün kalkulyator təxmini qənaəti və ödəniləcək məbləği hesablayır. Kataloqdan TalabaPlus tətbiqinə və Birbank kart məlumatına keçid var.\n\n🧭 Korpuslararası Marşrut Bələdçisi\n\n- Tələbə Kompası bölməsində İçərişəhər, Gənclik, Nizami və Semaşko korpusları arasında 12 istiqamət üçün marşrut seçimi əlavə olundu. Korpusları seçmək və gediş istiqamətini bir düymə ilə dəyişmək olur.\n- Uyğun marşrutlarda metro stansiyaları, avtobus nömrələri, dayanacaq kodları, keçidlər və piyada variantları göstərilir. Google Maps keçidi cari marşrutu xəritədə yoxlamağa imkan verir.\n\n🎨 Görünüş və profil\n\n- 11 temada mətn, ikon, seçili düymə və forma sahələrinin kontrastı yaxşılaşdırıldı. Gecə temasında ağ fonda seçilmiş kurs, ixtisas və bölmə düymələrinin yazısı tünd görünür.\n- Başlıqdakı profil düyməsi, Dashboard və Daha çox eyni avatar üslubundan istifadə edir. Google kimi giriş provayderi şəkil təqdim etdikdə və ya hesabda şəkil saxlanıldıqda o göstərilir. Şəkil əlçatan olmadıqda adın baş hərfi görünür.\n- Ana səhifədə Son yeniliklər bölməsinin yanındakı Bütününü gör keçidi çıxarıldı.\n\n🛠️ Admin paneli və karyera elanları\n\n- Karyera elanının bütün məlumat sahələri istəyə bağlıdır. Boş qaralamanı saxlamaq olur. Yayımlanmış elanda doldurulan məlumatlar görünür və müraciət düyməsi yalnız link əlavə ediləndə göstərilir.\n- Şirkət və ya təşkilat limiti 100-dən 500 simvola, elan təsviri isə 2 000-dən 8 000 simvola qaldırıldı. Proqramın adı və tarix/saat hər biri 300, məkan 500, müraciət linki isə 2 048 simvol qəbul edir. Tam təsvir saytda saxlanılır. Telegram-da mətn platformanın limitinə uyğun qısaldılır.\n- Bildiriş başlığı və mətni, eləcə də iş sahəsində tapşırığın adı istəyə bağlıdır. Boş bildiriş başlığı üçün UNEC Students Hub adı göstərilir.\n\n🧪 Yoxlamalar\n\n- 170 JavaScript və 3 Python testi keçdi. Saytın yaradılan faylları, material tarixləri və JavaScript sintaksisi yoxlandı.\n- Brauzerdə temaların kontrastı, profil şəklinin görünüşü, təkliflərin axtarışı və saxlanması, korpus seçimi və admin qaralamaları sınaqdan keçirildi. Admin və hesab sınaqları izolə edilmiş məlumatlarla aparıldı.\n\n🚀 Yayımlama\n\nSaytın interfeysi GitHub Pages üzərindən yayımlanır. Elan sahələrinin istəyə bağlı olması və artırılmış simvol limitlərinin tətbiqi üçün Vercel-də ai-vercel backend-inin bu versiyası işləməlidir.\n\nTam dəyişiklik tarixçəsi · https://github.com/EricIsMyHero/ericismyhero.github.io/compare/v1.1.26...v1.1.27", "date": "2026-11-24T05:48:17.000Z"}];    // null = hələ yüklənməyib; [] = yoxdur / oxunmadı
   let tgLoading = false;
   let tgFetchedAt = 0;
 
@@ -23450,7 +23553,7 @@ window.UNEC_COMPASS_DATA = [
   }
 
   function readTgCache() {
-    const c = LS.getJSON('tg_news_cache:' + TG_CHANNEL, null);
+    const c = LS.getJSON('tg_news_full_v1:' + TG_CHANNEL, null);
     if (c && Array.isArray(c.posts)) { tgPosts = c.posts.slice(0, 3); tgFetchedAt = Number(c.ts) || 0; }
   }
 
@@ -23470,7 +23573,7 @@ window.UNEC_COMPASS_DATA = [
       const posts = list.filter(x => x && Number(x.id) && typeof x.text === 'string' && x.text && /^https:\/\/t\.me\//.test(String(x.url || ''))).slice(0, 3);
       tgPosts = posts;
       tgFetchedAt = Date.now();
-      LS.setJSON('tg_news_cache:' + TG_CHANNEL, { ts: tgFetchedAt, posts });
+      LS.setJSON('tg_news_full_v1:' + TG_CHANNEL, { ts: tgFetchedAt, posts });
     } catch (e) {
       console.warn('[news] Teleqram postları oxunmadı:', e);
       if (!tgPosts) tgPosts = [];                     // köhnə keş varsa onu saxlayırıq
@@ -23483,10 +23586,14 @@ window.UNEC_COMPASS_DATA = [
   }
 
   const seenIds = () => LS.getJSON('news_seen', []);
-  const tgSeenMax = () => Number(LS.getJSON('tg_seen_max:' + TG_CHANNEL, 0)) || 0;
+  const readKey = 'tg_read_v1:' + TG_CHANNEL;
+  const savedReads = LS.getJSON(readKey, []);
+  const readPosts = new Set(Array.isArray(savedReads) ? savedReads : []);
+  const legacyMax = Number(LS.getJSON('tg_seen_max:' + TG_CHANNEL, 0)) || 0;
+  const unread = post => post.id > legacyMax && !readPosts.has(post.id);
   const unseenCount = () =>
     (news || []).filter(n => !seenIds().includes(n.id)).length +
-    ((tgPosts || []).some(p => Number(p.id) > tgSeenMax()) ? 1 : 0);
+    ((tgPosts || []).some(unread) ? 1 : 0);
 
   function newsRow(n) {
     const ms = tsOf(n.fulfilledAt) || tsOf(n.createdAt);
@@ -23499,18 +23606,68 @@ window.UNEC_COMPASS_DATA = [
   const telegramRow = () => `<a class="news-item" href="${TELEGRAM}" target="_blank" rel="noopener noreferrer">${ic('send')}
       <span class="news-text"><b>${esc(t('newsTelegram'))}</b><small>${esc(t('newsTelegramSub'))}</small></span>${ic('external-link', 'chev')}</a>`;
 
-  function tgRow(p) {
-    const ms = Date.parse(p.date || '');
-    const date = ms ? U.newsDate(ms) : '';
-    const parts = String(p.text).split(/\n+/);
-    const head = parts.shift();
-    const body = parts.join(' ').trim();
-    return `<a class="news-item news-item--tg" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${ic('send')}
-      <span class="news-text"><b class="tg-head">${esc(head)}</b>${body ? `<span class="tg-body">${esc(body)}</span>` : ''}<small>${esc(t('newsFromTelegramShort'))}${date ? ' · ' + esc(date) : ''}</small></span>
-      ${ic('external-link', 'chev')}</a>`;
+  function cover(p) {
+    const text = p.text.split('\n\n').slice(1).join(' ');
+    if (/^Oyunlar|oyunlar bölməsi/i.test(text) && !text.includes('Elektron-Test')) return 'games';
+    if (/Tələbə\+|endirim/i.test(text)) return 'plus';
+    return 'quiz';
   }
 
+  function tgRow(p) {
+    const date = Date.parse(p.date) ? U.newsDate(Date.parse(p.date)) : '';
+    const [head, ...rest] = p.text.split(/\n+/);
+    const badge = unread(p) ? `<span class="news-new">${esc(t('newsNew'))}</span>` : '';
+    return `<button type="button" class="news-item news-item--tg" data-article="${Number(p.id)}" aria-haspopup="dialog">
+      <img src="images/news-${cover(p)}.webp" alt="" width="110" height="82" loading="lazy" decoding="async">
+      <span class="news-text"><b class="tg-head">${esc(head)}</b>
+        <span class="tg-body">${esc(rest.join(' ').trim())}</span>
+        <small>${badge}${esc(date)}</small></span>
+      ${ic('chevron-right', 'chev')}</button>`;
+  }
+
+  function openArticle(button) {
+    const post = tgPosts?.find(p => String(p.id) === button.dataset.article);
+    if (!post) return;
+    const [title, ...lines] = (post.fullText || post.text).split('\n');
+    $('#articleTitle').textContent = title;
+    const body = $('#articleBody');
+    const paragraphs = lines.join('\n').trim().split(/\n{2,}/);
+    body.innerHTML = `<img src="images/news-${cover(post)}.webp" alt="" width="600" height="298">
+      <small>${esc(Date.parse(post.date) ? U.newsDate(Date.parse(post.date)) : '')}</small>
+      ${paragraphs.map(text => {
+        const tag = text.length < 60 && !text.includes('\n') && !text.startsWith('-') ? 'h3' : 'p';
+        return `<${tag}>${esc(text)}</${tag}>`;
+      }).join('')}
+      <a class="btn btn--secondary" href="${TELEGRAM}/${Number(post.id)}" target="_blank" rel="noopener noreferrer">${esc(t('newsSource'))}${ic('external-link')}</a>`;
+    body.scrollTop = 0;
+    if (unread(post)) {
+      readPosts.add(post.id);
+      LS.setJSON(readKey, Array.from(readPosts).slice(-80));
+      for (const badge of $$(`[data-article="${Number(post.id)}"] .news-new`)) badge.remove();
+      updateDots();
+    }
+    U.openSheet('sheet-article', button.closest('#sheet-news') ? newsOpener : button);
+  }
+
+  for (const list of [$('#homeNews'), $('#newsSheetList')]) {
+    list.addEventListener('click', event => {
+      const card = event.target.closest('[data-article]');
+      if (card) openArticle(card);
+    });
+  }
+
+  function updateDots() {
+    const unseen = unseenCount() > 0;
+    for (const dot of $$('#notifDot, #moreNewsDot')) dot.hidden = !unseen;
+  }
+
+  let lastNews, lastPosts, lastLang, newsOpener;
   function renderNews() {
+    // Reuse the cards across routes. Read badges change independently of the feed.
+    if (lastNews === news && lastPosts === tgPosts && lastLang === lang) return;
+    lastNews = news;
+    lastPosts = tgPosts;
+    lastLang = lang;
     const items = news || [];
     const tg = (tgPosts || []).slice(0, 3);
     const home = $('#homeNews');
@@ -23530,19 +23687,16 @@ window.UNEC_COMPASS_DATA = [
       if (!html) html = `<div class="state-box">${ic('bell')}<h3>${esc(t('notifEmpty'))}</h3></div>`;
       sheet.innerHTML = html + telegramRow();
     }
-    const unseen = unseenCount() > 0;
-    const dot = $('#notifDot'), mdot = $('#moreNewsDot');
-    if (dot) dot.hidden = !unseen;
-    if (mdot) mdot.hidden = !unseen;
+    updateDots();
   }
 
   function openNews(opener) {
+    newsOpener = opener;
     renderNews();
     U.openSheet('sheet-news', opener);
-    loadTelegram();   // keş 10 dəq.-dən köhnədirsə yenilənir
+    loadTelegram();
     if (news && news.length) LS.setJSON('news_seen', Array.from(new Set(seenIds().concat(news.map(n => n.id)))).slice(-60));
-    if (tgPosts && tgPosts.length) LS.setJSON('tg_seen_max:' + TG_CHANNEL, Math.max(tgSeenMax(), ...tgPosts.map(p => Number(p.id) || 0)));
-    renderNews();
+    updateDots();
   }
 
   U.renderHome = function () {

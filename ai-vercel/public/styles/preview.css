@@ -11235,6 +11235,69 @@ body[data-route="home"] #ai-button { display: none; }
   .home-sheet .sheet-grip { display: none; }
 }
 
+/* News previews and article reader */
+.news-item--tg img {
+  flex: none;
+  width: clamp(84px, 11vw, 130px);
+  height: 86px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.news-item--tg .news-text small {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 20px;
+}
+.news-new {
+  background: #0964d4;
+  color: white;
+  border-radius: 6px;
+  font-size: .7rem;
+  font-weight: 700;
+  padding: 2px 7px;
+}
+#homeNews .tg-head { font-size: 1rem; }
+#homeNews .news-item--tg { align-items: center; }
+#sheet-article { max-height: min(89dvh, 840px); }
+#articleBody { overflow-wrap: anywhere; padding-bottom: 12px; }
+#articleBody img { display: block; width: 100%; height: auto; border-radius: 15px; }
+#articleBody small { display: block; margin: 14px 0; color: var(--color-text-muted); }
+#articleBody p { font-size: .96rem; line-height: 1.65; white-space: pre-line; color: var(--color-text-secondary); }
+#articleBody h3 { font-size: 1.08rem; margin: 24px 0 8px; }
+#articleBody a { margin: 10px 0; }
+#sheet-settings .opt-group > small {
+  display: block;
+  font-size: .81rem;
+  line-height: 1.45;
+  margin-top: 8px;
+  color: var(--color-text-secondary);
+}
+@media (min-width: 768px) {
+  #sheet-article { width: min(640px, 92vw); padding: 18px 24px; }
+}
+@media (max-width: 600px) {
+  .news-item--tg img { width: 28%; height: 80px; border-radius: 10px; }
+  #homeNews .news-item--tg { padding: 11px; gap: 10px; }
+  #homeNews .tg-head { font-size: .88rem; }
+  #homeNews .tg-body { font-size: .8rem; }
+  .news-item--tg .chev { display: none; }
+}
+.panorama-controls button[hidden] { display: none; }
+.lite-mode :is(.study-home, .app-header, .app-sidebar, .bottom-nav, .sheet, .scrim),
+.lite-mode :is(.panorama-controls, #homeWhy) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.lite-mode .study-home :is(.panorama-controls, #homeWhy) { background-color: #051b3bbd; }
+.lite-mode .study-home * { transition: none; }
+.panorama picture:has(img[src*="nakhchivan"]) img { object-position: 68% 7%; }
+@container study (max-width: 680px) {
+  .panorama::after {
+    background: linear-gradient(95deg, #001334d9 0%, #03194491 36%, transparent 78%), linear-gradient(0deg, #0216396b, transparent 50%);
+  }
+}
+
 /* Shared auth dialog, scoped so dashboard and floating controls are untouched. */
 #authOverlay { background:rgba(1,8,20,.76); backdrop-filter:blur(12px); padding:24px 16px; overflow-y:auto; overscroll-behavior:contain; }
 #authOverlay .auth-modal { width:100%; max-width:460px; margin:auto; padding:32px; max-height:calc(100dvh - 48px); overflow-y:auto; overscroll-behavior:contain; border-radius:24px; background:var(--surface); border:1px solid var(--border); box-shadow:0 32px 100px #0005; }

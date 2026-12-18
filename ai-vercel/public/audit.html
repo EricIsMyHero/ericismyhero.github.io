@@ -11,54 +11,34 @@
 <main>
 <header><strong>UNEC Students Hub</strong><a href="/#/home">Sınaq səhifəsinə qayıt →</a></header>
 <h1>Dizayn və performans auditi</h1>
-<p>Ana səhifədə Azərbaycanın dörd mənzərəsini, “Xoş gəldin!” başlığını və dörd seçilə bilən keçidi birləşdirdik. Kompüterdə son yeniliklər solda, statistika və Teleqram kanalı sağda görünür. Telefonda göstəricilər bir sıraya yığılır.</p>
-<img src="/images/baku-dusk-small.webp" width="900" height="300" style="height:auto" alt="Bakı körfəzinin axşam mənzərəsi">
-<nav><a href="#try">Nələri sınamaq olar</a><a href="#findings">Dəyişikliklər</a><a href="#metrics">Ölçmələr</a></nav>
-<h2 id="try">Sınaq üçün altı addım</h2>
-<ol>
-<li>Panoramalar Bakı, Göygöl, Şəki və Xınalıqdan ilhamlanan illüstrasiyalardır. Növbəti mənzərəyə keçmək üçün yerin adına toxun. Yanındakı düymə hərəkəti dayandırır və ya başladır. Cihazda azaldılmış hərəkət rejimi aktivdirsə, avtomatik keçidlər başlamır.</li>
-<li><a href="/#/home">Ana səhifədə</a> “Niyə UNEC Students Hub?” düyməsini seç. Açılan pəncərədən bütün funksiyalara keç.</li>
-<li>“Sürətli keçidlər” bölməsində “Düzəlt” düyməsini seç. İkonun üzərindəki mənfi işarəsinə toxun, siyahıdan yeni funksiya seç və “Yadda saxla” düyməsini bas.</li>
-<li>Bir yeri boş saxla. Səhifəni yenilə və “+” düyməsindən həmin yerə keçid əlavə et. İlkin dördlüyə qayıtmaq üçün “Sıfırla” və “Yadda saxla” düymələrini seç.</li>
-<li>Kompüterdə sol menyunu yığ. Keçidlərin və xəbərlərin yeni enə necə uyğunlaşdığına bax.</li>
-<li>Materialları <a href="/#/materials">Kurslar</a> bölməsində axtar. <a href="/#/timer">Taymeri</a> funksiyalar siyahısından açmaq və ya sürətli keçidlərə əlavə etmək olar.</li>
-</ol>
-<p>Bu sınaq versiyası əsas saytdan ayrıdır. Hesaba giriş, Firebase sinxronizasiyası, AI, ödənişlər, analitika və bildirişlərin serverə göndərilməsi söndürülüb. Keçidlər bu brauzerdə saxlanır. Xarici keçidlər sınaq mühitindən çıxır.</p>
-<p>“Aktiv tələbə” göstəricisi saytın aylıq ziyarət sayğacına əsaslanır. Eyni tələbənin müxtəlif günlərdəki ziyarətləri ayrıca sayıla bilər. Sınaq üçün sayğacın və üç açıq Teleqram paylaşımının 17 dekabr 2026 tarixli nüsxəsindən istifadə etdik. Sınaq səhifəsini açmaq sayğacı artırmır.</p>
-<h2 id="findings">Dəyişikliklər</h2>
+<p>Bu sınaq versiyasında doqquz məkan üçün gündüz və gecə panoramalarını, yeni xəbər kartlarını və yüngül rejimi yoxlaya bilərsiniz.</p>
+<nav><a href="#views">Panoramalar</a><a href="#news">Xəbərlər</a><a href="#wasm">Sürət müqayisəsi</a></nav>
+<img src="/images/shusha-day-small.webp" width="900" height="300" style="height:auto" alt="Şuşanın gündüz panoramasının illüstrasiyası">
+<h2 id="views">Panoramalar necə işləyir?</h2>
+<p>Məkan adına toxunaraq Bakı, Şuşa, Qəbələ, Lənkəran, Naxçıvan, Qobustan, Göygöl, Şəki və Xınalıq arasında keçid edin. Yeni mənzərələr süni intellektlə hazırlanmış illüstrasiyalardır.</p>
 <ul>
-<li><b>Ana səhifə.</b> Qısa məlumat düyməsi ayrıca pəncərə açır. Telefon ekranında keçidlər sadəcə ikonlarla, kompüterdə isə adları ilə birlikdə görünür.</li>
-<li><b>Sol menyu.</b> Əvvəl panel həmişə 268 piksel tuturdu. İndi açıq halda 240, yığılmış halda 82 pikseldir. 1024 piksel enində iş sahəsi üçün əlavə 186 piksel qalır. Beş əsas keçid qorunub.</li>
-<li><b>Düzülüş.</b> Keçidlər üçün əvvəlcədən yer ayırdıq. İkonları dəyişəndə digər keçidlər öz yerində qalır.</li>
-<li><b>Oxunaqlılıq.</b> Loqonun və Tələbə+ bölməsindəki 24 keçidin əlçatan adları görünən mətnlə uyğun gəlmirdi. Mətn və adları uyğunlaşdırdıq. Ay adları üçün brauzer Azərbaycan dilini dəstəkləməyəndə də işləyən format əlavə etdik.</li>
-<li><b>Telefon.</b> Üzən AI düyməsi bəzi enlərdə ulduzun üstünə düşürdü. Ana səhifədə onu başlığa keçirdik. Aşağı menyudakı dörd keçidi saxladıq.</li>
-<li><b>Əlavə hesablamalar.</b> Fənn siyahısını hazırlayarkən keçmiş kurs məlumatlarını 75 dəfə təkrar axtarmaq əvəzinə bir dəfə indekslədik. Material sayının 1,8 saniyəlik animasiyasını da çıxardıq.</li>
+<li><b>Daha çox → Görünüş və dil</b> bölməsində gündüz və ya gecəni seçə bilərsiniz. Avtomatik rejim Bakı vaxtı ilə saat 07:00-da gündüzə, 19:00-da gecəyə keçir.</li>
+<li><b>Tam rejimdə</b> görünən kart üçün əvvəlcə bir şəkil yüklənir. Avtomatik keçid aktivdirsə, 14 saniyəlik hərəkətin son 3,5 saniyəsində növbəti şəkil hazırlanır. Kart ekrandan çıxanda hərəkət dayanır.</li>
+<li><b>Yüngül rejimdə</b> kiçik şəkil yüklənir. Avtomatik keçid və qabaqcadan yükləmə dayanır. Brauzer ən çox iki məntiqi nüvə, 2 GB və ya daha az yaddaş, 2G bağlantısı və ya trafikə qənaət rejimi bildirərsə, avtomatik seçim yüngül rejimi aktivləşdirir.</li>
 </ul>
-<h2 id="metrics">Panoramalar əlavə olunmazdan əvvəlki ölçmələr</h2>
-<p>İki versiyada 16 ekranı 320, 390, 768, 1024 və 1440 piksel enində yoxladıq. Hər versiyada 80 yoxlamanın heç birində səhifə eninə daşmadı. 390 və 1440 piksel enində axe-core yoxlaması əvvəl 32 ekran və ölçü kombinasiyasında ad uyğunsuzluğu bildirdi. Düzəlişlərdən sonra həmin skanlarda pozuntu qeydə alınmadı. Bu, tam WCAG uyğunluğu sertifikatı deyil.</p>
-<article>
-<table>
-<thead><tr><th>Ekran eni</th><th>Əvvəlki LCP</th><th>Yeni LCP</th><th>Əvvəlki CLS</th><th>Yeni CLS</th></tr></thead>
-<tbody>
-<tr><td>320 px</td><td>304 ms</td><td>316 ms</td><td>0</td><td>0</td></tr>
-<tr><td>390 px</td><td>328 ms</td><td>288 ms</td><td>0</td><td>0</td></tr>
-<tr><td>768 px</td><td>304 ms</td><td>320 ms</td><td>0,0235</td><td>0,00163</td></tr>
-<tr><td>1024 px</td><td>332 ms</td><td>392 ms</td><td>0,02326</td><td>0,00112</td></tr>
-<tr><td>1440 px</td><td>412 ms</td><td>484 ms</td><td>0,015</td><td>0,00058</td></tr>
-</tbody>
-</table>
-</article>
-<small>LCP ən böyük görünən məzmunun göstərilməsinə sərf olunan vaxtı, CLS isə yüklənmə zamanı düzülüşün gözlənilmədən nə qədər dəyişdiyini göstərir. Hər ikisinin kiçik olması daha yaxşıdır.</small>
-<p><b>Nəticə.</b> Geniş ekranlarda yüklənmə zamanı elementlər daha az yer dəyişdi. Əsas məzmunun görünmə vaxtı ekranın enindən asılıdır. Bakı mənzərəsi telefonlarda təxminən 42 KiB, geniş ekranlarda 142 KiB ölçülü WebP faylı ilə göstərilir.</p>
-<small>Hər xanada üç yerli Chromium ölçməsinin medianı göstərilir. Müqayisə eyni kompüterdə ilkin kodla (b7711e3) yeni interfeysin mənbə faylları arasında aparılıb. Açılış animasiyası və xarici xidmətlər söndürülüb, Inter şrifti yerli yaddaşdan oxunub. Sınaq ünvanında fayllar ayrıca paketlənib. Rəqəmlər canlı şəbəkədəki real telefon sürətini göstərmir.</small>
-<h2>Yoxlamanın sərhədləri</h2>
-<p>Ana səhifə, Funksiyalar, Kurslar, Bütün materiallar, Sınaq, GPA, İxtisas Planı, Tələbə Kompası, Tələbə+, Oyunlar, Karyera, Material istəkləri, Taymer, Dashboard, Dəstək və Daha Çox ekranlarını qonaq kimi açdıq. Bütün alt səhifələr, hesab tələb edən əməliyyatlar, fiziki telefonlar və ekran oxuyucuları bu ölçməyə daxil olmayıb.</p>
-<h2>Canlı yayımdan əvvəl tövsiyələr</h2>
-<ol>
-<li><b>Birinci prioritet.</b> Ana səhifə hazırda digər bölmələrin də kodunu yükləyir. İlkin versiya 53 yerli JS və 27 CSS faylına istinad edirdi. İxtisas planı, endirimlər və oyunlara aid ağır məlumatları həmin bölmələr açılarkən yükləmək və zəif internetdə sınaqdan keçirmək faydalıdır.</li>
-<li><b>İkinci prioritet.</b> Sınaq hesabı ilə fərdiləşdirməni, ekran oxuyucusu ilə menyunu və Safari ilə mobil klaviaturanı yoxlamaq lazımdır.</li>
-<li><b>Son yoxlama.</b> Real telefonlarda ilk açılışın sürətini, şəkil keyfiyyətini və aşağı menyu ilə düymələrin məsafəsini yenidən ölçmək tövsiyə olunur.</li>
-</ol>
-<footer><a href="/#/home">Sınaq versiyasına keç →</a></footer>
+<h2 id="news">Son yeniliklər</h2>
+<p>Şəkilli kartı açanda xəbəri saytdan çıxmadan oxuya bilərsiniz. “Yeni” nişanı yalnız açdığınız xəbərdən silinir. Oxu tarixçəsi həmin brauzerdə saxlanır. Sınaq üçün açıq Teleqram kanalından üç paylaşımın tam mətni götürülüb. Bu nüsxə avtomatik yenilənmir.</p>
+<h2 id="wasm">JavaScript və Rust + WebAssembly</h2>
+<p><strong>Axtarışda Rust + WASM daha sürətli oldu.</strong> 167 material üzrə əvvəlcədən hazırlanmış indeksdə 10 fərqli sorğunu hər dövrədə 100 dəfə təkrarladıq. Nəticələr və onların sırası eyni oldu.</p>
+<article><table>
+<thead><tr><th>1 000 axtarış</th><th>JavaScript</th><th>JS + WASM</th></tr></thead>
+<tbody><tr><td>İlk ölçmə</td><td>22,1 ms</td><td>5,8 ms</td></tr><tr><td>Təkrar ölçmə</td><td>15,2 ms</td><td>3,5 ms</td></tr></tbody></table></article>
+<small>Hər ölçmədə iki hazırlıq dövrəsindən sonra mühərriklərin ardıcıllığını dəyişərək doqquz dövrənin medianını götürdük. Modulun yüklənməsi, indeksin qurulması və nəticələrin ekranda göstərilməsi vaxta daxil deyil.</small>
+<p><strong>PDF emalında</strong> hər üç sənəddə JavaScript bir qədər tez başa çatdı. Hər iki variantda PDF.js faylı oxudu. İkinci variantda Rust + WASM səhifədəki yazıları sətirlər üzrə qruplaşdırdı.</p>
+<article><table>
+<thead><tr><th>PDF və səhifə sayı</th><th>JavaScript</th><th>JS + WASM</th></tr></thead>
+<tbody><tr><td>audit1 · 53</td><td>782,9 ms</td><td>805,1 ms</td></tr>
+<tr><td>aziqt2 · 94</td><td>1 597,4 ms</td><td>1 610,0 ms</td></tr>
+<tr><td>iktQ26 · 95</td><td>944,3 ms</td><td>963,9 ms</td></tr></tbody></table></article>
+<p>Üç faylda çıxarılan mətn və sual emalının nəticələri SHA-256 ilə müqayisə edildi və eyni oldu. İlk iki sənəd yazılı materialdır. İKT testində hər iki üsulla 689 sual qəbul edildi, 6 sual kənarda qaldı.</p>
+<small>Chromium 156, 390 × 844 ölçülü mobil görünüş, süni prosessor yavaşıtması olmadan. PDF.js 3.11.174 ilə hər üsul üzrə beş təkrarın medianı göstərilir. Ölçmə fayl yaddaşa alındıqdan sonra başlayır və suallar emal edilib sənəd bağlananda bitir. Fiziki telefonda vaxtlar fərqlənə bilər.</small>
+<h2>Ana səhifədə görülən işlər</h2>
+<p>Statistikanı göstərmək üçün bütün axtarış indeksini hazırlamaq ehtiyacı aradan qalxdı. Materialları sıralayarkən hər tarix bir dəfə çevrilir. Eyni xəbər kartları və tərcümələr təkrar qurulmur.</p>
+<footer><a href="/#/home">Sınaq səhifəsini aç →</a><small>Bu ayrıca sınaq nüsxəsində hesab, süni intellekt və ödəniş xidmətləri söndürülüb.</small></footer>
 </main>
 </html>

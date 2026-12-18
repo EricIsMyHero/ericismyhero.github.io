@@ -406,12 +406,7 @@
       <div id="main-home" class="main-tab" data-route="home">
         <div class="container screen study-home">
           <section class="welcome" aria-labelledby="hero-title">
-            <div class="panorama" aria-hidden="true">
-              <picture>
-                <source media="(max-width: 740px)" srcset="images/baku-dusk-small.webp">
-                <img src="images/baku-dusk.webp" alt="" fetchpriority="high" width="1620" height="540">
-              </picture>
-            </div>
+            <div class="panorama" aria-hidden="true"></div>
             <h1 id="hero-title" onclick="easterEggClick()">Xoş gəldin!</h1>
             <div class="panorama-controls">
               <button id="nextPanorama" type="button">
@@ -2036,6 +2031,15 @@
   </div>
 </section>
 
+<section class="sheet" id="sheet-article" role="dialog" aria-modal="true" aria-labelledby="articleTitle" inert>
+  <div class="sheet-grip"></div>
+  <div class="sheet-head">
+    <h2 id="articleTitle"></h2>
+    <button class="icon-btn" type="button" data-sheet-close aria-label="Bağla" data-i18n-aria="btnClose"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="sheet-body" id="articleBody"></div>
+</section>
+
 <section class="sheet" id="sheet-settings" role="dialog" aria-modal="true" aria-labelledby="sheet-settings-title" inert>
   <div class="sheet-grip"></div>
   <div class="sheet-head">
@@ -2043,6 +2047,24 @@
     <button class="icon-btn" type="button" data-sheet-close aria-label="Bağla" data-i18n-aria="btnClose"><svg class="ic"><use href="#i-x"/></svg></button>
   </div>
   <div class="sheet-body">
+    <div class="opt-group">
+      <h3 id="sceneSetting" data-i18n="sceneSetting">Panoramanın işığı</h3>
+      <div class="opt-chips" role="group" aria-labelledby="sceneSetting">
+        <button type="button" class="chip" data-scene-mode="auto" data-i18n="sceneAuto">Avtomatik</button>
+        <button type="button" class="chip" data-scene-mode="day" data-i18n="sceneDay">Gündüz</button>
+        <button type="button" class="chip" data-scene-mode="dusk" data-i18n="sceneNight">Gecə</button>
+      </div>
+      <small data-i18n="sceneHint">Avtomatik rejimdə gündüz Bakı vaxtı ilə 07:00–19:00 arasıdır.</small>
+    </div>
+    <div class="opt-group">
+      <h3 id="speedSetting" data-i18n="speedSetting">Performans</h3>
+      <div class="opt-chips" role="group" aria-labelledby="speedSetting">
+        <button type="button" class="chip" data-speed-mode="auto" data-i18n="sceneAuto">Avtomatik</button>
+        <button type="button" class="chip" data-speed-mode="lite" data-i18n="speedLite">Yüngül</button>
+        <button type="button" class="chip" data-speed-mode="full" data-i18n="speedFull">Tam</button>
+      </div>
+      <small id="speedHint"></small>
+    </div>
     <div class="opt-group">
       <h3 data-i18n="settingsLang">Dil</h3>
       <div class="opt-chips" id="settingsLang" role="group" aria-label="Language">
