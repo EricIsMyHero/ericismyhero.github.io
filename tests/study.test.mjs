@@ -197,3 +197,28 @@ test('skipping a Pomodoro never awards minutes or badges; finishing a full focus
   for (const tick of [...timers.values()]) tick();
   assert.equal(nodes.get('pstat-done').textContent, 1); assert.equal(nodes.get('pstat-mins').textContent, 25); assert.equal(badges, 1);
 });
+
+test('shortcut order, vacant slots and colors follow the account across devices and offline edits', async () => {
+  const db = memoryDb(), a = device(db), b = device(db), key = 'home_shortcuts';
+  const row = [{ id: 'games', color: '#de189d' }, null, { id: 'gpa', color: '' }, null];
+  a.set(key, row); a.login('alice'); await a.store.sync();
+  b.set(key, [null, null, null, null]); b.login('alice'); await b.store.sync();
+  assert.deepEqual(b.get(key), row);
+  b.navigator.onLine = false;
+  const reordered = [row[2], null, null, row[0]];
+  b.set(key, reordered); await b.store.sync();
+  const reload = device(db, b.local); reload.login('alice'); await reload.store.sync();
+  await a.store.sync(); assert.deepEqual(a.get(key), reordered);
+  a.store.setUser(null); assert.deepEqual(a.get(key), []);
+  a.login('bob'); await a.store.sync(); assert.deepEqual(a.get(key), []);
+});
+
+test('shortcut preferences accept only unique catalog entries and plain hex colors', async () => {
+  const db = memoryDb(), slot = { id: 'games', color: '' };
+  for (const value of [[slot], [slot, slot, null, null], [null, null, null, null, null],
+    [{ id: 'unknown', color: '' }, null, null, null], [{ ...slot, color: 'url(x)' }, null, null, null]]) {
+    const result = await studyAction('study-save', { idToken: 'alice', changes: [{ key: 'home_shortcuts', value, base: [] }] }, {}, services(db));
+    assert.equal(result.status, 400);
+  }
+  assert.equal(db.docs.size, 0);
+});

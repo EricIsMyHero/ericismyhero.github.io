@@ -1,7 +1,7 @@
 // Account-scoped study records with offline edits and three-way cloud merging.
 (function () {
   'use strict';
-  const KEYS = ['favorites', 'unec_compass_saved', 'unec_gpa_subjects', 'unec_gpa_history', 'exam_countdowns'];
+  const KEYS = ['favorites', 'unec_compass_saved', 'unec_gpa_subjects', 'unec_gpa_history', 'exam_countdowns', 'home_shortcuts'];
   const PREFIX = 'unec_study_v1:';
   const endpoint = 'https://ericismyhero-github-io.vercel.app/api/push';
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -27,6 +27,7 @@
   try {
     if (!localStorage.getItem(PREFIX + 'migrated')) {
       for (const key of KEYS) {
+        if (key === 'home_shortcuts') continue; // Scoped legacy slots migrate in study-home.js.
         let value;
         try { value = JSON.parse(localStorage.getItem(key) || '[]'); } catch (_) { continue; }
         if (!Array.isArray(value) || !value.length) continue;
@@ -37,7 +38,7 @@
       }
       if (persist()) {
         localStorage.setItem(PREFIX + 'migrated', '1');
-        KEYS.forEach(key => localStorage.removeItem(key));
+        KEYS.filter(key => key !== 'home_shortcuts').forEach(key => localStorage.removeItem(key));
       }
     }
   } catch (_) {}
@@ -52,6 +53,8 @@
     if (keys.includes('favorites')) window.dispatchEvent(new CustomEvent('unec:favchange'));
   }
   function merge(key, latest, base, value) {
+    // A row of four slots is atomic. Never let a guest layout replace an existing account.
+    if (key === 'home_shortcuts') return !base.length && latest.length ? latest : value;
     if (key === 'favorites' || key === 'unec_compass_saved') {
       const removed = new Set(base.filter(v => !value.includes(v)));
       return [...new Set([...latest.filter(v => !removed.has(v)), ...value.filter(v => !base.includes(v))])];
@@ -141,7 +144,8 @@
       if (same(value, state.values[key])) return;
       state.values[key] = value;
       if (!state.dirty.includes(key)) state.dirty.push(key);
-      persist(); setStatus(user ? 'pending' : 'guest'); schedule();
+      const saved = persist(); setStatus(user ? 'pending' : 'guest'); schedule();
+      return saved;
     },
     setUser, sync,
     getStatus: () => status,

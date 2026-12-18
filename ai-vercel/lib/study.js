@@ -2,7 +2,9 @@
 import { verifyIdToken } from './payments.js';
 import * as firestore from './firestore.js';
 
-export const STUDY_KEYS = ['favorites', 'unec_compass_saved', 'unec_gpa_subjects', 'unec_gpa_history', 'exam_countdowns'];
+export const STUDY_KEYS = ['favorites', 'unec_compass_saved', 'unec_gpa_subjects', 'unec_gpa_history', 'exam_countdowns', 'home_shortcuts'];
+const shortcutIds = new Set(['tests', 'gpa', 'requests', 'curriculum', 'compass', 'career',
+  'student-plus', 'timer', 'games', 'dashboard', 'courses', 'favorites', 'support']);
 const sets = new Set(['favorites', 'unec_compass_saved']);
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const invalid = () => { throw new Error('invalid_study_data'); };
@@ -16,6 +18,16 @@ export function validateStudyValue(key, value) {
     return [...new Set(value)];
   }
   const seen = new Set();
+  if (key === 'home_shortcuts') {
+    if (value.length !== 0 && value.length !== 4) return invalid();
+    return value.map(slot => {
+      if (slot === null) return null;
+      if (!slot || !shortcutIds.has(slot.id) || seen.has(slot.id) ||
+          typeof slot.color !== 'string' || !/^(?:#[0-9a-f]{6})?$/i.test(slot.color)) return invalid();
+      seen.add(slot.id);
+      return { id: slot.id, color: slot.color };
+    });
+  }
   return value.map(row => {
     if (!row || typeof row !== 'object' || Array.isArray(row)) return invalid();
     if (key === 'unec_gpa_history') {
@@ -37,6 +49,8 @@ export function validateStudyValue(key, value) {
 // Apply only changes made since this device's base. Another device's additions
 // and edits to different fields survive; an old device cannot resurrect a deleted row.
 export function mergeStudyValue(key, latest, base, value) {
+  // A new device may have imported guest preferences before its first account load.
+  if (key === 'home_shortcuts') return !base.length && latest.length ? latest : value;
   if (sets.has(key)) {
     const removed = new Set(base.filter(v => !value.includes(v)));
     return [...new Set([...latest.filter(v => !removed.has(v)), ...value.filter(v => !base.includes(v))])];

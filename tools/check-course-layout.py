@@ -71,6 +71,21 @@ def check_home(page, width):
     page.locator('#sheet-shortcuts [data-sheet-close]').click()
     expect(games).to_have_attribute('href', '#/games')
     assert page.evaluate('document.documentElement.scrollWidth') <= width
+    if width in (390, 1440):
+        # Holding a shortcut edits it without navigating. Its color follows the item.
+        games.hover()
+        page.mouse.down()
+        expect(page.locator('#sheet-shortcuts')).to_be_visible()
+        page.mouse.up()
+        page.locator('[data-color="#995bff"]').click()
+        page.locator('#shortcutRight').click()
+        page.locator('#saveShortcuts').click()
+        links = shortcuts.locator('a')
+        expect(links.nth(1)).to_have_attribute('href', '#/games')
+        links.nth(1).drag_to(links.first)
+        page.reload()
+        expect(games).to_have_attribute('href', '#/games')
+        assert games.evaluate("el => el.style.getPropertyValue('--tone')") == '#995bff'
     games.click()
     expect(page.locator('#main-games')).to_be_visible()
 
