@@ -101,19 +101,12 @@
   const telegramRow = () => `<a class="news-item" href="${TELEGRAM}" target="_blank" rel="noopener noreferrer">${ic('send')}
       <span class="news-text"><b>${esc(t('newsTelegram'))}</b><small>${esc(t('newsTelegramSub'))}</small></span>${ic('external-link', 'chev')}</a>`;
 
-  function cover(p) {
-    const text = p.text.split('\n\n').slice(1).join(' ');
-    if (/^Oyunlar|oyunlar bölməsi/i.test(text) && !text.includes('Elektron-Test')) return 'games';
-    if (/Tələbə\+|endirim/i.test(text)) return 'plus';
-    return 'quiz';
-  }
-
   function tgRow(p) {
     const date = Date.parse(p.date) ? U.newsDate(Date.parse(p.date)) : '';
     const [head, ...rest] = p.text.split(/\n+/);
     const badge = unread(p) ? `<span class="news-new">${esc(t('newsNew'))}</span>` : '';
     return `<button type="button" class="news-item news-item--tg" data-article="${Number(p.id)}" aria-haspopup="dialog">
-      <img src="images/news-${cover(p)}.webp" alt="" width="110" height="82" loading="lazy" decoding="async">
+      <img src="images/news-${U.newsCover(p)}.webp" alt="" width="110" height="82" loading="lazy" decoding="async">
       <span class="news-text"><b class="tg-head">${esc(head)}</b>
         <span class="tg-body">${esc(rest.join(' ').trim())}</span>
         <small>${badge}${esc(date)}</small></span>
@@ -127,7 +120,7 @@
     $('#articleTitle').textContent = title;
     const body = $('#articleBody');
     const paragraphs = lines.join('\n').trim().split(/\n{2,}/);
-    body.innerHTML = `<img src="images/news-${cover(post)}.webp" alt="" width="600" height="298">
+    body.innerHTML = `<img src="images/news-${U.newsCover(post)}.webp" alt="" width="600" height="298">
       <small>${esc(Date.parse(post.date) ? U.newsDate(Date.parse(post.date)) : '')}</small>
       ${paragraphs.map(text => {
         const tag = text.length < 60 && !text.includes('\n') && !text.startsWith('-') ? 'h3' : 'p';
