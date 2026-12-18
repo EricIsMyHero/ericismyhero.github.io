@@ -21,7 +21,8 @@ test('The first supported hashtag selects existing local artwork regardless of c
   for (const [tag, expected] of Object.entries({
     game: 'games', games: 'games', oyun: 'games', PDF: 'pdf', SneekPeek: 'sneakpeek',
     sneakpeek: 'sneakpeek', teaser: 'sneakpeek', maintenance: 'maintenance', texniki: 'maintenance',
-    quiz: 'quiz', test: 'quiz', endirim: 'plus', plus: 'plus'
+    quiz: 'quiz', test: 'quiz', endirim: 'plus', plus: 'plus',
+    UpDaTe: 'update', announcement: 'announcement', event: 'event'
   })) {
     const text = 'Başlıq\n\nOyunlar bölməsi\n#unec (#' + tag + '), #game #pdf';
     assert.equal(UNEC.newsCover({ text }), expected, tag);
@@ -40,7 +41,7 @@ test('Telegram tags after the card excerpt still select the cover', () => {
 test('Old posts keep their covers and unknown or embedded tags are ignored', () => {
   assert.equal(UNEC.newsCover({ text: 'Xəbər\n\nOyunlar bölməsi' }), 'games');
   assert.equal(UNEC.newsCover({ text: 'Xəbər\n\nTələbə+ üçün endirim' }), 'plus');
-  for (const text of ['#gameplay', '#pdf_lər', '#game2', '#pdfə', '#constructor',
+  for (const text of ['#gameplay', '#updates', 'https://example.com/#update', '#pdf_lər', '#game2', '#pdfə', '#constructor',
     'https://example.com/#maintenance', 'söz#game', '#unec']) {
     assert.equal(UNEC.newsCover({ text }), 'quiz', text);
   }

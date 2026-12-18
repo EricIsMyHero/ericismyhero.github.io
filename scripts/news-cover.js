@@ -2,6 +2,7 @@
 (function (U) {
   'use strict';
   const covers = new Map([
+    ['update', 'update'], ['announcement', 'announcement'], ['event', 'event'],
     ['game', 'games'], ['games', 'games'], ['oyun', 'games'],
     ['pdf', 'pdf'],
     ['sneekpeek', 'sneakpeek'], ['sneakpeek', 'sneakpeek'], ['teaser', 'sneakpeek'],
