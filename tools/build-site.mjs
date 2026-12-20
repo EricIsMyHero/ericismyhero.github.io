@@ -64,9 +64,11 @@ outputs.set('materials/index.html', page('Dərs materialları', 'UNEC tələbəl
 const compass = compassOutputs(root);
 for (const [file, content] of compass.outputs) outputs.set(file, content);
 // Keep the native app's public, offline-capable catalog in step with the site.
-const mobileData = { window: { addEventListener() {} } };
-vm.createContext(mobileData);
-vm.runInContext(read('scripts/curriculum.js') + '\nthis.result = { CURRICULUM_DATA, CURRICULUM_CODES };', mobileData);
+const mobileData = curriculumCheck;
+vm.runInContext('this.result = { CURRICULUM_DATA, CURRICULUM_CODES };', mobileData);
+for (const key of Object.keys(curriculumImports.plans)) {
+  if (mobileData.result.CURRICULUM_CODES[key]?.specialtyCode !== curriculumImports.plans[key].specialtyCode) throw Error('Mobile curriculum mismatch: ' + key);
+}
 vm.runInContext(read('data/material-identities.js') + '\nthis.identities = MATERIAL_IDENTITIES;', mobileData);
 outputs.set('data/mobile-catalog.json', JSON.stringify({
   version: 1,

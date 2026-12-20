@@ -10,6 +10,9 @@ test('mobile catalog matches the published materials, plans and Compass sources'
   const source = { window: { addEventListener() {} } };
   vm.createContext(source);
   vm.runInContext(read('pdfs.js') + '\nthis.result = { data, extrasData, BASE, EXTRAS_BASE, PDF_TYPES };', source);
+  vm.runInContext(read('scripts/curriculum-source.js'), source);
+  vm.runInContext(read('data/curriculum-pdf.js'), source);
+  assert.equal(Object.keys(catalog.curriculum.CURRICULUM_DATA).length, Object.keys(JSON.parse(read('data/curriculum-pdf.json')).plans).length);
   vm.runInContext(read('scripts/curriculum.js') + '\nthis.plans = { CURRICULUM_DATA, CURRICULUM_CODES };', source);
   vm.runInContext(read('data/material-identities.js') + '\nthis.identities = MATERIAL_IDENTITIES;', source);
   assert.equal(catalog.version, 1);
