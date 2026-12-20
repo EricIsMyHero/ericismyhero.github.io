@@ -44,3 +44,16 @@
   font: inherit;
   font-size: 16px;
 }
+
+#mistake-book summary { cursor:pointer; font-weight:700; color:var(--accent2); }
+#mistake-book article, #mistake-book [data-practice]:not(:empty) {
+  border-top:1px solid var(--border); padding:1rem 0; overflow-wrap:anywhere;
+}
+#mistake-book [data-answer] {
+  display:block; width:100%; text-align:start; white-space:normal; height:auto; margin:.6rem 0;
+}
+#mistake-book [data-list] { max-height:55vh; overflow:auto; }
+#mistake-book .wp-actions { margin:.7rem 0; flex-wrap:wrap; }
+#mistake-book select, #mistake-book input { max-width:100%; min-width:0; }
+.reading-label { color:var(--accent2); font-weight:600; }
+.reading-label:empty { display:none; }

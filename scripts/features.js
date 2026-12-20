@@ -985,6 +985,7 @@ function finishTest() {
   const skipped = testState.userAnswers.filter(a => a === null).length;
   const wrong   = total - correct - skipped;
   testState.result = { correct, wrong, skipped, total, pct };
+  window.UNECMistakes?.record(testState);
 
   document.getElementById('test-quiz').style.display   = 'none';
   document.getElementById('test-result').style.display = '';

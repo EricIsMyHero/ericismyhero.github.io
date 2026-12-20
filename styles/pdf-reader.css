@@ -3,7 +3,7 @@ body[data-route=courses] #ai-button.over-file-actions { visibility: hidden; poin
 #view-material .pdf-rating:empty { display: none; }
 #view-material .md-top + .pdf-rating:empty + .md-section { margin-top: 18px; }
 .md-actions.md-reader-actions { grid-template-columns: repeat(2,minmax(0,1fr)) 52px; }
-.md-reader-actions #mdRead { grid-column: 1 / -1; }
+.md-reader-actions #mdRead, .md-reader-actions #mdRestart { grid-column: 1 / -1; }
 .md-reader-actions .btn { padding-inline: 8px; }
 @media (min-width: 768px) {
   #mdFacts { grid-template-columns: repeat(3, minmax(0,1fr)); }

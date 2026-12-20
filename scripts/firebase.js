@@ -56,8 +56,11 @@ let currentUser    = null;
 let currentProfile = null;
 
 async function onAuthStateChange(user) {
-  if (currentUser?.uid !== user?.uid) currentProfile = null;
+  const ownerChanged = currentUser?.uid !== user?.uid;
+  if (ownerChanged) currentProfile = null;
   currentUser = user;
+  // Clear device-only study views before awaiting profile and daily login requests.
+  if (ownerChanged) window.dispatchEvent(new CustomEvent('unec:ownerchange'));
   window.UNECSemesterProfile?.setAccount(user, currentProfile?.name || user?.displayName);
   window.UNECArenaRecords?.setUser(user);
   if (window.UNECStudy) window.UNECStudy.setUser(user);

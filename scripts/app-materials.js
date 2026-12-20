@@ -219,6 +219,11 @@
   }
 
   // Siyahı kartı (Kurslar, ana səhifə axtarışı, oxşar materiallar)
+  function readingLabel(m) {
+    const page = UNECLearning.progress(m);
+    if (page <= 1) return '';
+    return lang === 'en' ? 'Continue from page ' + page : 'Davam et · səhifə ' + page;
+  }
   function matCardHTML(m) {
     const sub = m.kind === 'extra' ? t('extraMaterial') : m.subject;
     const rid = ratingIdOf(m);
@@ -229,6 +234,7 @@
         <div class="mat-body">
           <h3 class="mat-title"><a href="${matHref(m)}">${esc(m.name)}</a></h3>
           <div class="mat-meta"><span>${esc(sub)}</span></div>
+          <small class="reading-label">${readingLabel(m)}</small>
           <div class="mat-badges">${badgesHTML(m, false)}${rid ? `<span class="mat-rate-slot" data-rid="${esc(rid)}"></span>` : ''}</div>
         </div>
         <div class="mat-side">${favBtnHTML(m)}${ic('chevron-right', 'chev')}</div>
@@ -249,6 +255,7 @@
         <div class="mat-body">
           <h3 class="mat-title"><a href="${matHref(m)}">${esc(m.name)}</a></h3>
           ${subjectPreview ? '' : `<div class="mat-meta"><span class="fname">${esc(meta)}</span></div>`}
+          <small class="reading-label">${readingLabel(m)}</small>
           <div class="mat-badges">${badgesHTML(m, true)}</div>
         </div>
       </div>
@@ -331,6 +338,11 @@
   }
 
   function renderMaterials() {
+    const clear = document.getElementById('clearReading');
+    if (clear) {
+      clear.textContent = lang === 'en' ? 'Clear reading history on this device' : 'Bu cihazdakı oxu tarixçəsini sil';
+      clear.hidden = !UNECLearning.read('reading', UNECLearning.owner()).length;
+    }
     const list = $('#matList');
     if (!list) return;
     renderChips();
@@ -507,12 +519,8 @@
     if (m.kind === 'extra') {
       return { subject: extraEntries(m.course).filter(x => x.file !== m.file), semester: [] };
     }
-    const own = entriesForSubject(null, m.subject);
-    const ownFiles = new Set(own.map(x => x.file));
-    return {
-      subject: own.filter(x => x.file !== m.file),
-      semester: getIndex().filter(x => x.kind === 'pdf' && x.subject !== m.subject && !ownFiles.has(x.file))
-    };
+    return UNECLearning.related(m, entriesForSubject(null, m.subject), getIndex(),
+      getSelectedMajor(), materialSubjectSemesters);
   }
 
   function relatedSectionHTML(group, title, entries) {
@@ -570,13 +578,15 @@
             </dl>
           </section>
           <div class="md-actions md-reader-actions">
-            <button type="button" id="mdRead" class="btn btn--primary" aria-haspopup="dialog">${ic('book-open')}<span>${esc(t('readerOpen'))}</span></button>
+            <button type="button" id="mdRead" class="btn btn--primary" aria-haspopup="dialog">${ic('book-open')}<span>${esc(readingLabel(m) || t('readerOpen'))}</span></button>
+            ${readingLabel(m) ? `<button type="button" class="btn btn--secondary" id="mdRestart">${lang === 'en' ? 'Start over' : 'Əvvəldən başla'}</button>` : ''}
             ${fileBtnsHTML(m, 'secondary')}${favBtnHTML(m)}
           </div>
         </div>
         <aside class="md-related">
           ${relatedSectionHTML('subject', t(m.kind === 'pdf' ? 'mdSameSubject' : 'mdSimilar'), currentRelated.subject)}
-          ${m.kind === 'pdf' ? relatedSectionHTML('semester', t('mdOtherSubjects'), currentRelated.semester) : ''}
+          ${m.kind === 'pdf' ? relatedSectionHTML('semester', currentRelated.specific
+            ? (lang === 'en' ? 'Same semester in your major' : 'İxtisasında eyni semestr') : t('mdOtherSubjects'), currentRelated.semester) : ''}
         </aside>
       </div>`;
 
@@ -611,8 +621,15 @@
   function bindDetail() {
     window.addEventListener('resize', protectFileActions);
     document.addEventListener('click', e => {
-      if (e.target.closest('#mdRead') && currentMaterial) {
-        if (U.reader) U.reader.open(currentMaterial);
+      if (e.target.closest('#clearReading')) {
+        if (confirm(lang === 'en' ? 'Clear your reading history on this device?' : 'Bu cihazdakı oxu tarixçən silinsin?')) {
+          if (UNECLearning.write('reading', UNECLearning.owner(), [])) refreshCurrent();
+          else alert(lang === 'en' ? 'Storage unavailable' : 'Yaddaş əlçatan deyil');
+        }
+        return;
+      }
+      if (e.target.closest('#mdRead, #mdRestart') && currentMaterial) {
+        if (U.reader) U.reader.open(currentMaterial, !!e.target.closest('#mdRestart'));
         else openFileUrl(currentMaterial.url);
         return;
       }
@@ -709,7 +726,10 @@
     else if (r.view === 'pdfs') showPdfs(r.course, r.subject);
   }
   window.addEventListener('unec:langchange', () => { refreshCurrent(); });
+  window.addEventListener('unec:readingchange', refreshCurrent);
+  window.addEventListener('unec:ownerchange', refreshCurrent);
   window.addEventListener('unec:authchange', () => {
+    refreshCurrent();
     const r = U.route;
     if (!r || r.tab !== 'courses') return;
     if (r.view === 'materials') fetchRatings(filterMaterials().slice(0, S.shown));

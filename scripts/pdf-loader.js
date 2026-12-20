@@ -472,7 +472,12 @@ class PDFParser {
     TEST_CATALOG[name]=[origin];QUESTION_BANK[name]=questions;subjects.set(name,{private:true,sourceUrl:source.id,result,time:Date.now()});return name;
   }
   function clearPrivate(){for(const[name,row]of subjects)if(row.private){subjects.delete(name);delete QUESTION_BANK[name];if(window.TEST_CATALOG)delete TEST_CATALOG[name];}renderTestSubjects();}
-  window.UNECTests = { init, load, installPrivate, clearPrivate, status: name => subjects.get(name), sources: name => window.TEST_CATALOG?.[name] || [] };
+  async function reviewQuestion(source, number, page, matches) {
+    if (!source?.url.startsWith("https://") || !window.TEST_CATALOG?.[source.subject]?.includes(source)) return null;
+    const result = await file(source, false);
+    return result.questions.find(q => q.number === number && q.page === page && matches(q));
+  }
+  window.UNECTests = { init, load, reviewQuestion, installPrivate, clearPrivate, status: name => subjects.get(name), sources: name => window.TEST_CATALOG?.[name] || [] };
 })();
 
 // Compatibility for the console; the production catalogue comes only from pdfs.js.

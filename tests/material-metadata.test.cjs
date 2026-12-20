@@ -3,7 +3,7 @@ const fs = require('node:fs'), vm = require('node:vm');
 const B = require('../scripts/test-bank.js');
 const review = JSON.parse(fs.readFileSync('data/material-metadata-review.json'));
 function load(detailBox = null) {
-  const c = { window: { addEventListener() {} }, document: { addEventListener() {} }, getFavorites:()=>[] };
+  const c = { UNECLearning: require('../scripts/learning.js'), window: { addEventListener() {} }, document: { addEventListener() {} }, getFavorites:()=>[] };
   c.window.UNEC = { $:selector=>selector === '#view-material' ? detailBox : null,$$:()=>[],esc:String,ic:()=>'',enc:encodeURIComponent,tr:s=>s,normAz:String };
   vm.createContext(c);
   for (const file of ['pdfs.js','data/material-identities.js','data/curriculum-pdf.js','scripts/curriculum-source.js','scripts/curriculum.js','scripts/ui.js','scripts/app-materials.js']) vm.runInContext(fs.readFileSync(file,'utf8'),c);

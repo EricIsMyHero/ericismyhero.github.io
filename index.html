@@ -140,9 +140,9 @@
   <link rel="stylesheet" href="styles/tokens.css?v=20261202-function-tones">
   <link rel="stylesheet" href="styles/shell.css?v=20261203-sidebar-study">
   <link rel="stylesheet" href="styles/screens.css?v=study-1">
-  <link rel="stylesheet" href="styles/pdf-reader.css?v=web-reader-3">
+  <link rel="stylesheet" href="styles/pdf-reader.css?v=study-review-1">
   <link rel="stylesheet" href="styles/tools.css?v=web-reader-3">
-  <link rel="stylesheet" href="styles/written.css?v=20261202-test-range">
+  <link rel="stylesheet" href="styles/written.css?v=study-review-1">
   <link rel="stylesheet" href="styles/support.css?v=20261122-contrast">
   <link rel="stylesheet" href="styles/legacy.css?v=20261106-3">
   <link rel="stylesheet" href="styles/compass.css?v=20261122-routes">
@@ -151,7 +151,7 @@
   <link rel="stylesheet" href="styles/function-pages.css?v=course-layout-1">
 
   <link rel="stylesheet" href="styles/games.css?v=20261202-unepoly">
-  <link rel="stylesheet" href="styles/game-progress.css?v=20261127-tactics">
+  <link rel="stylesheet" href="styles/game-progress.css?v=study-review-1">
   <link rel="stylesheet" href="styles/student-plus.css?v=20261122-cards">
 
   <link rel="stylesheet" href="styles/study-home.css?v=glass-quick-1">
@@ -541,6 +541,7 @@
               <div class="chips chips-row" id="matChips" role="group" aria-label="Material seçimi" data-i18n-aria="materialSelection"></div>
             </div>
             <p class="result-count" id="matCount" aria-live="polite"></p>
+            <button id="clearReading" type="button" class="btn btn--secondary btn--sm" hidden></button>
             <div class="mat-list" id="matList"></div>
           </div>
 
@@ -843,6 +844,7 @@
           <div id="test-mcq-pane" class="wp">
           <!-- Fənn seçimi -->
           <div id="test-landing">
+            <details id="mistake-book" class="wp-card"></details>
             <section class="wp-card" aria-labelledby="test-hero-title">
               <h2 id="test-hero-title"><span data-i18n="testIntroTitle">Elektron-Test tipli Sınaq</span> <span class="badge badge--orange">beta</span></h2>
               <p data-i18n="testHeroDesc">PDF-dəki sualları cavablandır, nəticəni Dashboard-da izlə.</p>
@@ -932,6 +934,7 @@
 
           <!-- Nəticə -->
           <div id="test-result" style="display:none;">
+            <p id="mistake-notice" role="status"></p>
             <section class="test-result-card" data-tone="good" aria-labelledby="resultTitle">
               <div class="tr-ring">
                 <svg viewBox="0 0 120 120" aria-hidden="true">
@@ -2466,15 +2469,15 @@
 <script src="scripts/data-utils.js?v=regions-1"></script>
 <script src="scripts/study-data.js?v=glass-quick-1"></script>
 <script src="scripts/ui.js?v=regions-1"></script>
-<script src="scripts/features.js?v=web-reader-3"></script>
+<script src="scripts/features.js?v=study-review-1"></script>
 <script src="scripts/test-bank.js?v=20261114-radio"></script>
-<script src="scripts/pdf-loader.js?v=web-reader-3"></script>
+<script src="scripts/pdf-loader.js?v=study-review-1"></script>
 <script src="scripts/gpa.js?v=web-reader-3"></script>
 <script src="scripts/wardrobe-collection.js?v=20261127-shop"></script>
 <script src="scripts/student-wardrobe.js?v=20261127-character"></script>
-<script src="scripts/semester-profile.js?v=20261127-shop"></script>
-<script src="scripts/arena-records.js?v=20261127-tactics"></script>
-<script src="scripts/firebase.js?v=20261127-shop"></script>
+<script src="scripts/semester-profile.js?v=study-review-1"></script>
+<script src="scripts/arena-records.js?v=study-review-1"></script>
+<script src="scripts/firebase.js?v=study-review-1"></script>
 <script src="scripts/chat.js?v=web-reader-3"></script>
 <script src="scripts/ratings.js?v=web-reader-3"></script>
 <script src="scripts/requests.js?v=20261106-3"></script>
@@ -2489,8 +2492,9 @@
 <script src="scripts/timer.js?v=20261203-sidebar-study"></script>
 <script src="scripts/app-core.js?v=course-layout-1"></script>
 <script src="scripts/search-index.js?v=1"></script>
-<script src="scripts/pdf-reader.js?v=web-reader-3"></script>
-<script src="scripts/app-materials.js?v=regions-1"></script>
+<script src="scripts/learning.js?v=1"></script>
+<script src="scripts/pdf-reader.js?v=study-review-1"></script>
+<script src="scripts/app-materials.js?v=study-review-1"></script>
 <script src="data/compass-catalog.js?v=20261122-routes"></script>
 <script src="scripts/compass.js?v=search-1"></script>
 <script src="scripts/career.js?v=20261122-contrast"></script>
@@ -2498,7 +2502,7 @@
 <script src="data/student-offers.js?v=20261122-offers"></script>
 <script src="data/student-offers-catalog.js?v=20261122-offers"></script>
 <script src="data/student-offer-details.js?v=20261122-offers"></script>
-<script src="scripts/game-progress.js?v=20261127-shop"></script>
+<script src="scripts/game-progress.js?v=study-review-1"></script>
 <script src="scripts/tower-scene.js?v=20261127-records"></script>
 <script src="scripts/tower-descent.js?v=20261127-records"></script>
 <script src="scripts/games.js?v=20261202-unepoly"></script>
@@ -2509,10 +2513,11 @@
 <script src="scripts/push.js?v=web-reader-3"></script>
 <script src="scripts/auth-dialog.js?v=20261112"></script>
 <script src="scripts/site-enhancements.js?v=20261120-policies"></script>
-<script src="scripts/policies.js?v=20261127-character"></script>
+<script src="scripts/policies.js?v=study-review-1"></script>
 <script src="scripts/written-practice.js?v=20261115-premium-limits"></script>
 <script src="scripts/test-access.js?v=20261115-premium-limits"></script>
-<script src="scripts/account.js?v=glass-quick-1"></script>
+<script src="scripts/mistakes.js?v=1"></script>
+<script src="scripts/account.js?v=study-review-1"></script>
 <section class="sheet" id="sheet-account-delete" role="dialog" aria-modal="true" aria-labelledby="accountDeleteTitle" inert>
   <div class="sheet-head"><h2 id="accountDeleteTitle">Hesabımı sil</h2><button class="icon-btn" type="button" data-sheet-close aria-label="Bağla" data-i18n-aria="btnClose">✕</button></div>
   <div class="sheet-body" id="accountDeleteBody"></div>

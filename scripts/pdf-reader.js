@@ -120,7 +120,7 @@
     return dialog;
   }
 
-  async function open(material) {
+  async function open(material, restart = false) {
     if (!window.HTMLDialogElement?.prototype.showModal) {
       openFileUrl(material.url);
       return;
@@ -131,7 +131,8 @@
     const controls = Object.fromEntries([...dialog.querySelectorAll('[data-control]')].map(el => [el.dataset.control, el]));
     const input = find('input[type=number]'), seek = find('.reader-seek');
     const view = find('.reader-view'), sheet = find('.reader-sheet'), status = find('[role=status]');
-    const key = 'unec-reader:' + material.favKey + ':' + (material.addedAt || '');
+    const owner = UNECLearning.owner();
+    let fingerprint, lastSaved;
     const slots = [], drawn = new Set(), measured = new Set();
     const lifetime = new AbortController();
     const { signal } = lifetime;
@@ -227,7 +228,7 @@
 
     function remember() {
       if (!drawn.has(current) || slot(current).querySelector('.reader-failure')) return;
-      try { sessionStorage.setItem(key, String(current)); } catch {}
+      if (lastSaved !== current && UNECLearning.remember(owner, material, current, fingerprint)) lastSaved = current;
       if (!counted) {
         counted = true;
         try { if (typeof onPdfOpened === 'function') onPdfOpened(material.category, material.file); } catch {}
@@ -460,6 +461,7 @@
       doc?.close().catch(() => {});
       for (const n of drawn) release(n);
       dialog.remove();
+      window.dispatchEvent(new CustomEvent('unec:readingchange'));
     };
     document.body.append(dialog);
     update();
@@ -467,6 +469,9 @@
     window.addEventListener('resize', resize, { signal });
     window.addEventListener('hashchange', leave, { signal });
     window.addEventListener('pagehide', leave, { signal });
+    for (const event of ['unec:authchange', 'unec:ownerchange']) window.addEventListener(event, () => {
+      if (owner !== UNECLearning.owner()) leave();
+    }, { signal });
     try {
       const library = await _loadPdfLibrary();
       if (!dialog.open) return;
@@ -475,8 +480,8 @@
       timeout = setTimeout(() => { doc.close().catch(() => {}); status.textContent = t('readerError'); }, 45000);
       const pdf = await doc.ready;
       if (!dialog.open) return;
-      let saved;
-      try { saved = Number(sessionStorage.getItem(key)); } catch {}
+      fingerprint = pdf.fingerprints?.join(':') || String(pdf.numPages);
+      const saved = restart ? 1 : UNECLearning.progress(material, fingerprint);
       current = Number.isInteger(saved) ? Math.max(1, Math.min(pdf.numPages, saved)) : 1;
       const first = await pdf.getPage(current);
       if (!dialog.open) return;
