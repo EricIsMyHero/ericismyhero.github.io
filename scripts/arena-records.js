@@ -44,8 +44,10 @@
       const idToken = await owner?.getIdToken().catch(() => null);
       const data = await request({ action: 'arena-list', board, idToken });
       if (!Array.isArray(data.rows)) throw new Error('Invalid arena response');
-      state.rows = data.rows;
-      state.mine = data.mine;
+      // During a staged deployment older API responses may still carry email handles.
+      state.rows = data.rows.filter(row => row.nicknameOnly === true);
+      state.mine = data.mine?.nicknameOnly ? data.mine : null;
+      state.profile = data.profile;
       if (data.day) state.day = data.day;
       state.known = true;
     } catch {
@@ -116,10 +118,9 @@
       return;
     }
     const owner = user, look = semester.lookOf(owner.uid), wasFailed = syncFailed;
-    const mail = semester.account()?.mail;
     const fingerprints = Object.create(null);
     const pending = localBest(owner.uid).filter(row => {
-      const value = JSON.stringify([row, look, mail]);
+      const value = JSON.stringify([row, look]);
       fingerprints[row.board] = value;
       return value !== sent[row.board];
     });
@@ -210,5 +211,15 @@
   window.addEventListener('online', refresh);
   window.addEventListener('offline', scheduleSync);
   window.addEventListener('focus', refresh);
-  window.UNECArenaRecords = { key, waves, daily, dailyDay, board, lookOf, setUser, refresh, syncFailed: () => syncFailed, connectStandalone };
+  async function saveProfile(uid, nickname, visible) {
+    const owner = user;
+    if (!owner || owner.uid !== uid) throw Error('login_required');
+    const idToken = await owner.getIdToken();
+    if (owner !== user) throw Error('account_changed');
+    const result = await request({ action: 'arena-profile', nickname, visible, idToken });
+    if (!result.profile || owner !== user) throw Error('profile_failed');
+    states.clear();
+    notify();
+  }
+  window.UNECArenaRecords = { saveProfile, key, waves, daily, dailyDay, board, lookOf, setUser, refresh, syncFailed: () => syncFailed, connectStandalone };
 })();

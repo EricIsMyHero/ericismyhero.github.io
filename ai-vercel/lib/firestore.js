@@ -203,3 +203,15 @@ export async function anonymizeVote(doc, env = process.env) {
   ] }) }));
   if (!res.ok) throw new Error(`Firestore anonymous rating: ${res.status}`);
 }
+
+// A privacy change must reach every leaderboard together, including concurrent first scores.
+export async function commitPatches(patches, env = process.env) {
+  const pid = serviceAccount(env).project_id;
+  const writes = patches.map(({ path, data, updateTime }) => ({
+    update: { name: 'projects/' + pid + '/databases/(default)/documents/' + path, fields: toFields(data) },
+    updateMask: { fieldPaths: Object.keys(data) },
+    currentDocument: updateTime ? { updateTime } : { exists: false }
+  }));
+  const res = await fetch(base(env) + ':commit', await authed(env, { method: 'POST', body: JSON.stringify({ writes }) }));
+  if (!res.ok) throw new Error('Firestore batch failed: ' + res.status);
+}

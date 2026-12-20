@@ -97,3 +97,11 @@
   .arena-record { grid-template-columns: auto 32px minmax(0, 1fr) auto; gap: 5px; }
   .arena-record-avatar { height: 37px; width: 32px; }
 }
+
+.game-meta [data-privacy]:not([hidden]) {
+  display:flex; flex-wrap:wrap; align-items:center; gap:.7rem; margin-block:.8rem;
+}
+.game-meta [data-privacy] input[name=nickname] {
+  display:block; box-sizing:border-box; max-width:100%; padding:.55rem;
+  border:1px solid var(--border,#456); background:var(--surface,#061428); color:var(--text,#fff); border-radius:.6rem;
+}

@@ -25,14 +25,6 @@
   const escape = value => String(value).replace(/[&<>"']/g, char => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
-  const handle = email => {
-    const index = typeof email === 'string' ? email.indexOf('@') : -1;
-    return index > 0 ? nameOf(email.slice(0, index)) : '';
-  };
-  const validHandle = name => {
-    const text = nameOf(name);
-    return text && !text.includes('@') ? text : '';
-  };
   function parse(raw) {
     try { return JSON.parse(raw); } catch { return null; }
   }
@@ -65,12 +57,11 @@
       try { data = parse(sessionStorage.getItem(sessionKey)); } catch { return null; }
     }
     return typeof data?.uid === 'string' && data.uid ? {
-      uid: data.uid, name: nameOf(data.name), mail: validHandle(data.mail)
+      uid: data.uid, name: nameOf(data.name)
     } : null;
   }
   function setAccount(user, name) {
-    const mail = handle(user?.email) || (user?.providerData ?? []).map(provider => handle(provider.email)).find(Boolean) || '';
-    const data = user?.uid ? { uid: user.uid, name: nameOf(name), mail } : null;
+    const data = user?.uid ? { uid: user.uid, name: nameOf(name) } : null;
     try {
       if (data) sessionStorage.setItem(sessionKey, JSON.stringify(data));
       else sessionStorage.removeItem(sessionKey);
@@ -80,7 +71,7 @@
   function startRun() {
     const active = account();
     const id = globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
-    return { id, uid: active?.uid ?? null, mail: active?.mail ?? '', economy: 2, reached: 0,
+    return { id, uid: active?.uid ?? null, economy: 2, reached: 0,
       cleared: 0, bosses: [], semester: false, scholar: false, fourFronts: false, at: Date.now() };
   }
   const persist = run => { if (run.uid) write(runPrefix + run.id, run); };

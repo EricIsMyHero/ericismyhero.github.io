@@ -22,10 +22,9 @@ const playerId = uid => createHash('sha256').update(uid).digest('hex');
 const collection = board => 'arena_leaderboards/' + board + '/scores';
 export const arenaPaths = uid => [...boards].map(board => collection(board) + '/' + playerId(uid));
 
-function publicName(email) {
-  if (typeof email !== 'string') return '';
-  const end = email.indexOf('@');
-  return end > 0 ? email.slice(0, end).replace(/[\p{C}\s<>]/gu, '').slice(0, 64) : '';
+// Legacy player fields contained email prefixes. Never read them on the public path.
+function profile(data) {
+  return { nickname: data?.nickname || 'Tələbə', visible: data?.visible === true };
 }
 function publicLook(value) {
   return Object.fromEntries(lookFields.map(key => [key,
@@ -54,8 +53,9 @@ function validateResult(item, day, dayRank) {
   return { board, score, won, rank: score * 2 + Number(won) };
 }
 function publicResult(data) {
-  const { player, look, score, won, reached, cleared } = data;
-  return { player, look, score, won, reached, cleared };
+  const player = profile(data).nickname;
+  const { look, score, won, reached, cleared } = data;
+  return { player, look, score, won, reached, cleared, nicknameOnly: true };
 }
 const response = (status, json) => ({ status, json });
 const error = (status, code) => response(status, { error: code });
@@ -67,8 +67,9 @@ async function saveBest(db, env, id, identity, result) {
   for (let attempt = 0; attempt < 5; attempt++) {
     const previous = await db.getDoc(path, env);
     if (previous?.data.rank > record.rank) return;
-    if (previous?.data.rank === record.rank && previous.data.player === record.player &&
+    if (previous?.data.rank === record.rank && previous.data.player === '' &&
         lookFields.every(field => previous.data.look?.[field] === record.look[field])) return;
+    record.publicRank = previous?.data.visible === true ? record.rank : -1;
     try {
       if (previous) await db.patchDoc(path, record, { ifUpdateTime: previous.updateTime }, env);
       else await db.createDoc(collection(board), id, record, env);
@@ -93,23 +94,43 @@ export async function arenaAction(body, env = process.env, services = {}) {
     const [docs, mine] = await Promise.all([
       db.runQuery({
         from: [{ collectionId: 'scores' }],
-        ...(daily ? { where: { fieldFilter: { field: { fieldPath: 'rank' }, op: 'GREATER_THAN_OR_EQUAL',
-          value: { integerValue: String(dayRank) } } } } : {}),
-        orderBy: [{ field: { fieldPath: 'rank' }, direction: 'DESCENDING' }],
+        where: { fieldFilter: { field: { fieldPath: 'publicRank' }, op: 'GREATER_THAN_OR_EQUAL',
+          value: { integerValue: String(daily ? dayRank : 0) } } },
+        orderBy: [{ field: { fieldPath: 'publicRank' }, direction: 'DESCENDING' }],
         limit: 10
       }, env, parent),
       user ? db.getDoc(collection(body.board) + '/' + playerId(user.uid), env) : null
     ]);
-    const rows = docs.filter(doc => !daily || doc.data.day === day).map(doc => publicResult(doc.data));
-    return response(200, { rows, mine: mine && (!daily || mine.data.day === day) ? publicResult(mine.data) : null,
+    const rows = docs.filter(doc => doc.data.visible === true && (!daily || doc.data.day === day)).map(doc => publicResult(doc.data));
+    return response(200, { rows, ...(user ? { profile: profile(mine?.data) } : {}), mine: mine?.data.rank >= 0 && (!daily || mine.data.day === day) ? publicResult(mine.data) : null,
       ...(daily ? { day } : {}) });
   }
-  if (body.action !== 'arena-submit') return error(400, 'invalid_action');
+  if (!['arena-submit', 'arena-profile'].includes(body.action)) return error(400, 'invalid_action');
 
   const user = await verify(body.idToken, env);
   if (!user) return error(401, 'login_required');
-  const player = publicName(user.email);
-  if (!player) return error(422, 'email_required');
+  if (body.action === 'arena-profile') {
+    const visible = body.visible;
+    const nickname = visible && typeof body.nickname === 'string' ? body.nickname.trim().normalize('NFC') : 'Tələbə';
+    if (typeof visible !== 'boolean' || !/^[\p{L}\p{N}][\p{L}\p{N} _-]{1,23}$/u.test(nickname)) {
+      return error(400, 'invalid_nickname');
+    }
+    const deletion = 'account_deletions/' + user.uid;
+    if (await db.getDoc(deletion, env)) return error(409, 'account_deleting');
+    const paths = arenaPaths(user.uid);
+    const updates = await Promise.all(paths.map(async path => {
+      const prior = await db.getDoc(path, env);
+      return { path, updateTime: prior?.updateTime, data: {
+        player: '', nickname, visible, publicRank: visible ? prior?.data.rank ?? -1 : -1
+      } };
+    }));
+    await db.commitPatches(updates, env);
+    if (await db.getDoc(deletion, env)) {
+      await Promise.all(paths.map(path => db.deleteDoc(path, env)));
+      return error(409, 'account_deleting');
+    }
+    return response(200, { profile: { nickname, visible } });
+  }
   if (!Array.isArray(body.results) || body.results.length < 1 || body.results.length > boards.size) {
     return error(400, 'invalid_results');
   }
@@ -122,7 +143,7 @@ export async function arenaAction(body, env = process.env, services = {}) {
   const deletionPath = 'account_deletions/' + user.uid;
   if (await db.getDoc(deletionPath, env)) return error(409, 'account_deleting');
 
-  const identity = { player, look: publicLook(body.look) }, id = playerId(user.uid);
+  const identity = { player: '', look: publicLook(body.look) }, id = playerId(user.uid);
   await Promise.all(accepted.map(row => saveBest(db, env, id, identity, row)));
   if (await db.getDoc(deletionPath, env)) {
     await Promise.all(accepted.map(row => db.deleteDoc(collection(row.board) + '/' + id, env)));

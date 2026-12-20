@@ -25,7 +25,7 @@ export default async function handler(req, res) {
 
   res.setHeader('Cache-Control', 'no-store');
   const b = body(req);
-  if (b.action === 'arena-list' || b.action === 'arena-submit') {
+  if (b.action === 'arena-list' || b.action === 'arena-submit' || b.action === 'arena-profile') {
     try {
       const { arenaAction } = await import('../lib/arena.js');
       const result = await arenaAction(b);

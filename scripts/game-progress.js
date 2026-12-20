@@ -8,7 +8,7 @@
     az: {
       guide: 'Necə oynanılır', progress: 'Arena rekordları', game: 'Oyun', mode: 'Kateqoriya',
       score: 'xal', points: 'Semestr Xalı', wallet: 'Xərclənə bilən', yourScore: 'Nəticən', completed: 'Qələbə', rank: 'Sıra',
-      global: 'Qlobal sıralamada hər hesabın ən yaxşı nəticəsi görünür. Oyunçu adı e-poçtun @ işarəsindən əvvəlki hissəsidir.',
+      global: 'İlkin olaraq nəticələr şəxsidir. Paylaşsan, bütün Arena rekordların seçdiyin ləqəblə görünəcək.',
       login: 'Xal qazanmaq və rekord yazmaq üçün hesabına daxil ol.', dashboard: 'Tələbə paneli',
       loading: 'Qlobal rekordlar yüklənir…', unavailable: 'Qlobal rekordları yükləmək olmadı.',
       pending: 'Nəticə bu cihazda saxlanılıb. Qlobal cədvələ göndərişi təkrar yoxla.', retry: 'Yenilə',
@@ -23,7 +23,7 @@
     en: {
       guide: 'How to Play', progress: 'Arena records', game: 'Game', mode: 'Category',
       score: 'points', points: 'Semester Points', wallet: 'Available to spend', yourScore: 'Your result', completed: 'Victory', rank: 'Place',
-      global: 'The global leaderboard shows each account’s best result under the name before @ in its email address.',
+      global: 'Scores are private by default. Sharing publishes your best scores across Arena under your chosen nickname.',
       login: 'Sign in to earn points and set account records.', dashboard: 'Student dashboard',
       loading: 'Loading global records…', unavailable: 'Global records could not be loaded.',
       pending: 'Your result is saved on this device. Retry posting it to the global leaderboard.', retry: 'Refresh',
@@ -118,14 +118,14 @@
     const id = globalThis.crypto?.randomUUID?.() ??
       Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
     const account = semester.account();
-    return { id, game, mode, day, uid: account?.uid ?? null, mail: account?.mail ?? '', skin: activeSkin(), result: null };
+    return { id, game, mode, day, uid: account?.uid ?? null, skin: activeSkin(), result: null };
   }
   function refreshPanels() {
     document.querySelectorAll('[data-game-meta]').forEach(node => mounts.get(node)?.refresh());
   }
   function finish(run, score, won) {
     if (!run || run.result) return run?.result ?? null;
-    const result = { game: run.game, mode: run.mode, uid: run.uid, mail: run.mail, score: number(score),
+    const result = { game: run.game, mode: run.mode, uid: run.uid, score: number(score),
       won: !!won, economy: 2, at: Date.now(), ...(run.mode === 'daily' ? { day: run.day } : {}),
       award: run.uid ? semester.scoreReward(run.game, run.mode, score, won) : 0 };
     run.result = result;
@@ -168,6 +168,14 @@
             <p>${l.global}</p>
             <a href="/#/dashboard" data-record-dashboard>${l.dashboard}</a>
           </div>
+          <form data-privacy hidden>
+            <label>${locale ? 'Public nickname' : 'İctimai ləqəb'}
+              <input name="nickname" minlength="2" maxlength="24" autocomplete="off" value="Tələbə">
+            </label>
+            <label><input name="visible" type="checkbox"> ${locale ? 'Show my scores publicly' : 'Rekordlarımı ictimai göstər'}</label>
+            <button type="submit" class="arena-share-best">${locale ? 'Save' : 'Yadda saxla'}</button>
+            <span role="status"></span>
+          </form>
           <div class="game-meta-fields">
             ${fixedGame ? '' : `<label>${l.game}<select data-game>${Object.entries(titles).map(([id, title]) =>
               `<option value="${id}">${escape(title[locale])}</option>`).join('')}</select></label>`}
@@ -193,6 +201,22 @@
     const boardList = el('[data-board]'), modeInput = el('[data-mode]');
     if (modes[game].length === 1) modeInput.closest('label').hidden = !!fixedGame;
 
+    const privacy = el('[data-privacy]');
+    const message = privacy.querySelector('[role=status]');
+    let profileKey;
+    privacy.onsubmit = async event => {
+      event.preventDefault();
+      const uid = semester.account()?.uid;
+      const submit = privacy.querySelector('button');
+      submit.disabled = true;
+      message.textContent = '…';
+      try {
+        await arena.saveProfile(uid, privacy.elements.nickname.value, privacy.elements.visible.checked);
+        if (uid === semester.account()?.uid) message.textContent = locale ? 'Saved' : 'Yadda saxlanıldı';
+      } catch {
+        message.textContent = locale ? 'Could not save. Check nickname (2–24 letters, numbers, spaces, _ or -) and retry.' : 'Saxlanılmadı. Ləqəbi yoxla (2–24 hərf, rəqəm, boşluq, _ və ya -) və yenidən sına.';
+      } finally { submit.disabled = false; }
+    };
     function updateModes() {
       modeInput.innerHTML = modes[game].map(key =>
         `<option value="${key}">${escape(category(key, l))}</option>`).join('');
@@ -202,7 +226,14 @@
       const rows = entries(), runs = semester.records(), account = semester.account();
       const panel = el('[data-record-dashboard]').closest('.arena-record-panel, details');
       const visible = panel.tagName !== 'DETAILS' || panel.open;
-      const { rows: records, mine, day, known, failed } = arena.board(arena.key(game, mode), visible);
+      const { rows: records, mine, day, known, failed, profile } = arena.board(arena.key(game, mode), visible);
+      privacy.hidden = !account || !profile;
+      const nextKey = JSON.stringify([account?.uid, profile]);
+      if (profileKey !== nextKey) {
+        profileKey = nextKey;
+        privacy.elements.nickname.value = profile?.nickname || 'Tələbə';
+        privacy.elements.visible.checked = !!profile?.visible;
+      }
       best = records.length ? { ...records[0], game, mode } : null;
       const local = account ? rows.filter(row => row.uid === account.uid && row.game === game && row.mode === mode &&
           (mode !== 'daily' || row.day === day))
