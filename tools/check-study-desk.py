@@ -36,7 +36,20 @@ def check(browser, origin):
     page.goto(origin + '/?splash=off#/functions')
     page.wait_for_function('navigator.serviceWorker.controller !== null', timeout=45000)
     page.evaluate("UNEC.go(UNEC.matHref(UNEC.getIndex()[0]).slice(1))")
-    page.locator('#mdOffline button').click()
+    actions = page.locator('.md-reader-actions')
+    offline = actions.locator('#mdOffline button')
+    expect(offline).to_be_visible()
+    icons = actions.locator('[data-action], .fav-btn')
+    expect(icons).to_have_count(3)
+    for icon in icons.all():
+        assert icon.get_attribute('aria-label') and not icon.inner_text().strip()
+    assert actions.evaluate('''row => {
+        const controls = [...row.querySelectorAll('#mdOffline button, [data-action], .fav-btn')];
+        const rects = controls.map(button => button.getBoundingClientRect());
+        return row.scrollWidth <= row.clientWidth && rects.every((box, i) =>
+            box.top === rects[0].top && (!i || rects[i-1].right <= box.left));
+    }''')
+    offline.click()
     expect(page.locator('#mdOffline span')).to_contain_text('KB')
     context.set_offline(True)
     page.reload()

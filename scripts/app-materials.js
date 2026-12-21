@@ -211,11 +211,15 @@
     return `<button type="button" class="fav-btn${on ? ' active' : ''}" data-fav="${esc(m.favKey)}" aria-pressed="${on}" aria-label="${esc(t(on ? 'appFavRemove' : 'appFavAdd'))}" title="${esc(t(on ? 'appFavRemove' : 'appFavAdd'))}">${ic('star')}</button>`;
   }
 
-  function fileBtnsHTML(m, openStyle = 'primary') {
+  function fileBtnsHTML(m, compact = false) {
     const attrs = `data-url="${esc(m.url)}" data-file="${esc(m.file)}" data-category="${esc(m.category)}"`;
-    return `
-      <button type="button" class="btn btn--${openStyle}" data-action="open" ${attrs}>${ic('external-link')}<span>${esc(t('appOpen'))}</span></button>
-      <button type="button" class="btn btn--secondary" data-action="download" ${attrs}>${ic('download')}<span>${esc(t('appDownload'))}</span></button>`;
+    function action(name, icon, key, style) {
+      const label = esc(t(key));
+      const hint = compact ? `aria-label="${label}" title="${label}"` : '';
+      return `<button type="button" class="btn btn--${style}" data-action="${name}" ${attrs} ${hint}>${ic(icon)}${compact ? '' : '<span>' + label + '</span>'}</button>`;
+    }
+    return action('open','external-link','appOpen',compact ? 'secondary' : 'primary') +
+      action('download','download','appDownload','secondary');
   }
 
   // Siyahı kartı (Kurslar, ana səhifə axtarışı, oxşar materiallar)
@@ -576,11 +580,11 @@
               ${facts.map(([k, v]) => `<div class="md-fact"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}
             </dl>
           </section>
-          <div id="mdOffline" class="library-controls"></div>
           <div class="md-actions md-reader-actions">
             <button type="button" id="mdRead" class="btn btn--primary" aria-haspopup="dialog">${ic('book-open')}<span>${esc(readingLabel(m) || t('readerOpen'))}</span></button>
             ${readingLabel(m) ? `<button type="button" class="btn btn--secondary" id="mdRestart">${lang === 'en' ? 'Start over' : 'Əvvəldən başla'}</button>` : ''}
-            ${fileBtnsHTML(m, 'secondary')}${favBtnHTML(m)}
+            <div id="mdOffline" class="library-controls"></div>
+            ${fileBtnsHTML(m, true)}${favBtnHTML(m)}
           </div>
         </div>
         <aside class="md-related">

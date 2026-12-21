@@ -146,7 +146,7 @@
 
   function updateDots() {
     const unseen = unseenCount() > 0;
-    for (const dot of $$('#notifDot, #moreNewsDot')) dot.hidden = !unseen;
+    for (const dot of $$('#notifDot')) dot.hidden = !unseen;
   }
 
   let lastNews, lastPosts, lastLang, newsOpener;
@@ -242,8 +242,6 @@
       const lb = e.target.closest('#settingsLang [data-set-lang]');
       if (lb) { setLang(lb.dataset.setLang); syncLangChips(); }
     });
-    const newsRowBtn = $('#rowNews');
-    if (newsRowBtn) newsRowBtn.addEventListener('click', () => openNews(newsRowBtn));
     const settings = $('#rowSettings');
     if (settings) settings.addEventListener('click', () => { syncLangChips(); U.openSheet('sheet-settings', settings); });
     const out = $('#rowLogout');

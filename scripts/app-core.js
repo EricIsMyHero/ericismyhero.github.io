@@ -82,7 +82,7 @@
     compass: 'functions', 'student-plus': 'functions', games: 'functions', career: 'functions', requests: 'functions', timer: 'functions', dashboard: 'functions',
     courses: 'courses', support: 'functions', more: 'more'
   };
-  const SIDE_NAV = ['home', 'functions', 'courses', 'more', 'support']
+  const SIDE_NAV = ['home', 'functions', 'courses', 'more']
     .map(id => NAV.find(item => item.id === id));
 
   function navLinkHTML(item) {
@@ -98,9 +98,8 @@
   function syncNavState() {
     if (!route) return;
     const parent = TAB_PARENT[route.tab] || 'home';
-    const navId = route.tab === 'support' ? 'support' : parent;
     $$('.nav-link[data-nav]').forEach(a => {
-      if (a.dataset.nav === navId) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+      if (a.dataset.nav === parent) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
     const activeCourse = (route.tab === 'courses' && route.view === 'materials') ? (U.matState && U.matState.course) : null;
     $$('.nav-link[data-course-link]').forEach(a => {

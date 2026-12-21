@@ -36,6 +36,9 @@
   ];
   const entries = new Map(NAV.map(item => [item.id, item]));
   entries.set('favorites', { id: 'favorites', key: 'moreFavorites', icon: 'star', route: '/materials/all?fav=1', fc: 'plan' });
+  const desktop = matchMedia('(min-width: 1024px)');
+  const available = id => id !== 'support' || !desktop.matches;
+  desktop.addEventListener('change', render);
   const defaults = ['compass', 'career', 'tests', 'gpa'];
   const allIds = [...new Set(defaults.concat(groups.flatMap(group => group.items.map(([id]) => id))))];
 
@@ -62,11 +65,12 @@
     quick.hidden = !fullView;
     if (fullView) {
       const counts = usage();
-      quickList.innerHTML = allIds.toSorted((a, b) => counts[b] - counts[a]).slice(0, 4).map(card).join('');
+      quickList.innerHTML = allIds.filter(available).toSorted((a, b) => counts[b] - counts[a]).slice(0, 4).map(card).join('');
     }
 
     list.innerHTML = groups.map(group => {
       const cards = group.items.filter(([id, tags]) => {
+        if (!available(id)) return false;
         if (category && !tags.includes(category)) return false;
         const { key, desc } = entries.get(id);
         const searchable = normAz([tr(key), desc ? tr(desc) : ''].join(' '));

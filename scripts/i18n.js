@@ -170,7 +170,6 @@ const I18N = {
     // ── Ana səhifə footer ─────────────────────────────────────
     androidDownload: "Android APK endir",
     androidPreview: "Sınaq versiyası",
-    androidInstallNote: "İmza dəyişib. 1.2.4 və daha köhnə versiyalardan keçmək üçün əvvəlcə sinxronizasiyanı yoxla və vacib məlumatları yedəklə. Sonra köhnə tətbiqi sil və yeni APK-nı quraşdır. Yalnız tətbiqdə saxlanan məlumatlar silinə bilər.",
     homeFooterContact: "Əlaqə",
     homeFooterPrivacy: "Məxfilik",
     homeFooterTerms: "Şərtlər",
@@ -519,7 +518,6 @@ const I18N = {
     // ── Home footer ────────────────────────────────────────────
     androidDownload: "Download Android APK",
     androidPreview: "Preview",
-    androidInstallNote: "The signing key changed. If you use 1.2.4 or earlier, check sync and back up important data before uninstalling the old app. Then install the new APK. Uninstalling can erase app-only data.",
     homeFooterContact: "Contact",
     homeFooterPrivacy: "Privacy",
     homeFooterTerms: "Terms",

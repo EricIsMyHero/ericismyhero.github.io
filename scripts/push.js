@@ -206,7 +206,7 @@
       const b = e.target.closest('[data-push-action]');
       if (b) { (b.dataset.pushAction === 'enable' ? enable : disable)(); return; }
       // panel açılanda vəziyyəti təzələ (icazə brauzerdən dəyişdirilmiş ola bilər)
-      if (e.target.closest('#notifBtn, #rowNews, #rowSettings')) render();
+      if (e.target.closest('#notifBtn, #rowSettings')) render();
     }, true);
     window.addEventListener('unec:authchange', sync);          // firebase.js: ilk auth vəziyyəti, giriş, çıxış
     window.addEventListener('unec:langchange', () => { render(); sync(); });
