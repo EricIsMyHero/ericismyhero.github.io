@@ -551,3 +551,11 @@ the semester headings for groups containing matching subjects.
 * Səhv dəftəri stores source references for wrong and blank answers from new public MCQ attempts on this device. It does not import private uploads, written practice or aggregate result history. Retry reads the public question bank without reserving a new graded test, submitting a score or awarding XP. Review dates use Baku time, with 1, 3 and 7 day intervals. New graded attempts continue to use the existing server quota.
 * Publish the ai-vercel API together with the frontend. Arena records default to private. A signed-in player can enable or disable nickname sharing for all boards in the records panel. The API updates board visibility atomically, excludes legacy handles from responses and preserves scores. No database migration is required.
 * The mobile catalogue is generated from the same verified plans as the site. Use the Android repository's tools/sync-curriculum.py after regenerating data/mobile-catalog.json.
+
+### Timetable and exam preparation
+
+In **Timer & Exam** (`#/timer`), choose a major and semester to get subject suggestions. Add one-off, weekly or fortnightly classes in Baku time. Editing one date creates an exception and a separate class. The timetable warns before saving overlaps and links successive campuses to Compass.
+
+Choose **Study plan** on a countdown to set exam time, duration and resource subject. Allocate time to reading, practice and mistake review, then add available days with start times and minutes. Completed blocks stay fixed when redistributing missed time. Exam names and dates use existing study synchronization. Timetable entries, preparation settings and optional reminder preferences are local to the current account or guest on this device.
+
+Calendar export downloads a snapshot with stable exam IDs and optional 24-hour and 1-hour alarms. Remove previous imports before reimporting when dates change. Browser notifications require explicit permission and an open site. Suspended tabs may miss reminders. Calendar support depends on the importing app.

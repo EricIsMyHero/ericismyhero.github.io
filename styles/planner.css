@@ -1,0 +1,27 @@
+#planner {margin-block:26px;scroll-margin-top:95px;min-width:0;overflow-wrap:anywhere}
+#planner header,.pl-actions {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#planner header {justify-content:space-between}
+#planner h2,#planner h3 {margin:0;color:var(--color-text-primary)}
+#planner h2 {font-size:1.25rem}
+#planner h3 {font-size:1rem;margin-block:18px 10px}
+#planner p {color:var(--color-text-secondary);font-size:.9rem;line-height:1.6;margin:10px 0}
+#planner .pl-actions {margin:14px 0;align-items:end}
+#planner label {display:grid;gap:5px;font-size:.87rem;font-weight:600;min-width:0}
+#planner label:has([type=checkbox]) {display:flex;align-items:center;padding:8px 0}
+#planner input:not([type=checkbox]),#planner select {
+  box-sizing:border-box;min-width:0;max-width:100%;height:44px;border:1px solid var(--border);
+  border-radius:12px;color:var(--color-text-primary);background:var(--color-surface-elevated);padding:0 10px;font:inherit
+}
+#planner .pl-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));gap:12px}
+#planner .btn {min-height:40px;white-space:normal}
+#planner article,#planner .pl-day {border-top:1px solid var(--border);padding:12px 0}
+#planner article span,#planner article strong {display:block;margin-top:4px}
+#planner article b,#planner a,.exam-link {color:var(--accent2);font-weight:600}
+#planner .pl-day {display:grid;grid-template-columns:minmax(80px,20%) 1fr;gap:12px}
+#planner .pl-day h3 {margin:0;font-size:.92rem}
+#planner .is-today h3 {color:var(--accent2)}
+#planner .pl-day article:first-child {border-top:0;padding-top:0}
+#planner .pl-day article .pl-actions {margin-bottom:0}
+#lesson-form {margin-block:18px;padding:15px;background:var(--color-surface-elevated);border-radius:16px}
+.exam-link {background:none;border:none;cursor:pointer;padding:5px 10px 5px 0;font:inherit;font-size:.85rem;text-decoration:underline}
+@media(max-width:520px){#planner .pl-day{display:block}#planner .pl-day h3{margin-bottom:8px}#planner .btn{padding:8px 10px}}

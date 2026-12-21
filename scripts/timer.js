@@ -141,7 +141,22 @@
     renderPomodoro();
   };
 
+  window.focusSubject = function (subject) {
+    if (pState.started && !confirm(lang === 'en' ? 'Restart the active timer?' : 'Cari taymer yenidən başlasın?')) return;
+    window.pomodoroSetMode('focus');
+    const label = document.getElementById('focus-subject');
+    label.textContent = subject;
+    label.hidden = false;
+    window.pomodoroToggle();
+  };
+
+  function clearSubject() {
+    const label = document.getElementById('focus-subject');
+    if (label) { label.hidden = true; label.textContent = ''; }
+  }
+
   window.pomodoroReset = function () {
+    clearSubject();
     clearInterval(pState.intervalId);
     pState.running = false;
     pState.started = false;
@@ -150,6 +165,7 @@
   };
 
   window.pomodoroSkip = function () {
+    clearSubject();
     clearInterval(pState.intervalId);
     pState.running = false;
     pState.started = false;
@@ -160,6 +176,7 @@
   };
 
   window.pomodoroSetMode = function (mode) {
+    clearSubject();
     clearInterval(pState.intervalId);
     pState.running = false;
     pState.started = false;
@@ -169,6 +186,7 @@
   };
 
   function pomodoroSessionEnd() {
+    clearSubject();
     clearInterval(pState.intervalId);
     pState.running = false;
     pState.started = false;
@@ -255,12 +273,20 @@
     try { window.UNECStudy.setItem(EXAMS_KEY, JSON.stringify(list)); } catch (_) {}
   }
 
-  window.showExamForm = function () {
+  let editing = null;
+  window.showExamForm = function (id) {
+    const existing = loadExams().find(e => e.id === id);
+    editing = existing?.id ?? null;
+    document.getElementById('exam-name-input').value = existing?.name || '';
+    document.getElementById('exam-date-input').value = existing?.date || '';
+    document.querySelector('.exam-form-submit').textContent = existing
+      ? (lang === 'en' ? 'Save' : 'Yadda saxla') : t('examAddConfirm');
     document.getElementById('exam-form').classList.remove('hidden');
     document.getElementById('exam-name-input').focus();
   };
 
   window.hideExamForm = function () {
+    editing = null;
     document.getElementById('exam-form').classList.add('hidden');
     document.getElementById('exam-name-input').value = '';
     document.getElementById('exam-date-input').value = '';
@@ -274,16 +300,26 @@
     if (!name || !date) return;
 
     const list = loadExams();
-    list.push({ id: Date.now(), name, date });
+    const id = editing ?? Date.now();
+    const previousName = list.find(e => e.id === editing)?.name;
+    if (editing === null) list.push({ id, name, date });
+    else {
+      const exam = list.find(e => e.id === editing);
+      if (!exam) { hideExamForm(); return; }
+      Object.assign(exam, {name, date});
+    }
     saveExams(list);
     hideExamForm();
     renderExams();
+    window.dispatchEvent(new CustomEvent('unec:examedit', {detail:{id,previousName,name}}));
   };
 
   window.deleteExam = function (id) {
+    if (editing === id) hideExamForm();
     const list = loadExams().filter(e => e.id !== id);
     saveExams(list);
     renderExams();
+    window.dispatchEvent(new CustomEvent('unec:examedit', {detail:{id, deleted:true}}));
   };
 
   function examClass(days) {
@@ -359,6 +395,8 @@
           <div class="exam-info">
             <div class="exam-name">${escHtml(exam.name)}</div>
             <div class="exam-date-str">${dateFormatted}</div>
+            <button type="button" class="exam-link" onclick="showExamForm(${exam.id})">${lang === 'en' ? 'Edit' : 'Düzəlt'}</button>
+            <button type="button" class="exam-link" data-plan="${exam.id}">${lang === 'en' ? 'Study plan' : 'Hazırlıq planı'}</button>
           </div>
           <span class="exam-badge ${bdgCls}">${bdgTxt}</span>
           <button class="exam-delete-btn" type="button" onclick="deleteExam(${exam.id})" title="${escHtml(t('examDelete'))}" aria-label="${escHtml(t('examDelete'))}: ${escHtml(exam.name)}">${ico('trash')}</button>
@@ -388,6 +426,7 @@
   window.addEventListener('unec:studychange', event => { if (event.detail.keys.includes(EXAMS_KEY)) renderExams(); });
 
   // ── Export ────────────────────────────────────────────────
+  window.addEventListener('unec:ownerchange', () => { hideExamForm(); clearSubject(); });
   window.initTimer = initTimer;
 
 })();

@@ -185,7 +185,13 @@
       }
     };
   }
-  root.UNECMistakes = { record };
+  root.UNECMistakes = { record, open(name) {
+    subject = name;
+    kind = '';
+    box.open = true;
+    render();
+    box.scrollIntoView({block:'center'});
+  } };
   window.addEventListener('unec:ownerchange', reset);
   window.addEventListener('unec:authchange', () => { if (uid !== L.owner()) reset(); });
   window.addEventListener('unec:langchange', render);
