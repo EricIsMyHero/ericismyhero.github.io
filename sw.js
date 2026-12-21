@@ -2,11 +2,11 @@
 importScripts('/offline-assets.js?v=20261114-semesters');
 const CACHE = 'unec-static-' + self.UNEC_OFFLINE.version;
 const PUBLIC_PATHS = new Set(self.UNEC_OFFLINE.assets.map(url => new URL(url, self.location.origin).pathname));
-// Landscape variants are mutually exclusive. Cache only requested views.
-const landscape = path => /\/images\/[a-z]+-(day|dusk)(-small)?\.webp$/.test(path);
+// Cache large optional scenes and landscape variants only when visited.
+const onDemand = path => path.startsWith('/vendor/three-') || path === '/scripts/pond.mjs' || /\/images\/[a-z]+-(day|dusk)(-small)?\.webp$/.test(path);
 self.addEventListener('install', event => event.waitUntil((async () => {
   const cache = await caches.open(CACHE);
-  await cache.addAll(self.UNEC_OFFLINE.assets.filter(url => !landscape(url)).map(url => new Request(url, { cache: 'reload' })));
+  await cache.addAll(self.UNEC_OFFLINE.assets.filter(url => !onDemand(url)).map(url => new Request(url, { cache: 'reload' })));
   await self.skipWaiting();
 })()));
 self.addEventListener('activate', event => event.waitUntil((async () => {
@@ -24,7 +24,7 @@ self.addEventListener('fetch', event => {
     const hit = await cache.match(event.request, { ignoreSearch: true });
     if (hit) return hit;
     const response = await fetch(event.request);
-    if (response.ok && landscape(url.pathname)) {
+    if (response.ok && onDemand(url.pathname)) {
       try { await cache.put(event.request, response.clone()); } catch { /* Storage may be full. */ }
     }
     return response;

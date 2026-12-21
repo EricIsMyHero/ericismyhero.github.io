@@ -215,3 +215,21 @@ export async function commitPatches(patches, env = process.env) {
   const res = await fetch(base(env) + ':commit', await authed(env, { method: 'POST', body: JSON.stringify({ writes }) }));
   if (!res.ok) throw new Error('Firestore batch failed: ' + res.status);
 }
+
+// Count scored multiple-choice and written results without fetching answers.
+export async function countScoredTests(uid, env = process.env) {
+  const query = {
+    structuredQuery: {
+      from: [{collectionId:'quiz_results'}],
+      where: {fieldFilter:{field:{fieldPath:'score'}, op:'GREATER_THAN_OR_EQUAL', value:{integerValue:'0'}}}
+    },
+    aggregations: [{alias:'completed',count:{}}]
+  };
+  const res = await fetch(base(env) + '/users/' + encodeURIComponent(uid) + ':runAggregationQuery',
+    await authed(env, {method:'POST', body:JSON.stringify({structuredAggregationQuery:query})}));
+  if (!res.ok) throw new Error('quiz_count_unavailable');
+  const rows = await res.json();
+  const count = Number(rows.find(row=>row.result)?.result.aggregateFields?.completed?.integerValue);
+  if (!Number.isSafeInteger(count) || count < 0) throw new Error('invalid_quiz_count');
+  return count;
+}

@@ -82,6 +82,13 @@ export default async function handler(req, res) {
   try {
     const b = body(req);
 
+    if (b.action === 'aquarium') {
+      res.setHeader('Cache-Control','no-store');
+      const { aquariumAction } = await import('../lib/aquarium.js');
+      const result = await aquariumAction(b);
+      return res.status(result.status).json(result.json);
+    }
+
     if (['study-load', 'study-save'].includes(b.action)) {
       const { studyAction } = await import('../lib/study.js');
       const r = await studyAction(b.action, b);

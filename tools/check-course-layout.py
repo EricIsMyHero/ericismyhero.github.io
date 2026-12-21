@@ -136,7 +136,7 @@ def check(browser, width):
     expect(page.locator('#notifBtn')).to_be_visible()
     expect(general.locator('a[href="#/support"]:visible')).to_have_count(0 if desktop else 1)
     page.goto('http://localhost/?splash=off#/functions')
-    expect(page.locator('#functionsList .function-card')).to_have_count(12 if desktop else 13)
+    expect(page.locator('#functionsList .function-card')).to_have_count(13 if desktop else 14)
     assert page.evaluate('document.documentElement.scrollWidth') <= width
     side = page.locator('#sideNav')
     if desktop:

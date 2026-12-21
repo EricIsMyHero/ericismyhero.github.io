@@ -426,7 +426,7 @@
   window.addEventListener('unec:studychange', event => { if (event.detail.keys.includes(EXAMS_KEY)) renderExams(); });
 
   // ── Export ────────────────────────────────────────────────
-  window.addEventListener('unec:ownerchange', () => { hideExamForm(); clearSubject(); });
+  window.addEventListener('unec:ownerchange', () => { hideExamForm(); window.pomodoroReset(); });
   window.initTimer = initTimer;
 
 })();

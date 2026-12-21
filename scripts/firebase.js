@@ -227,6 +227,7 @@ async function saveQuizResult(subject, score, total, mistakes, options = {}) {
   await _addXP(uid, xpGain);
   await _incrementSolvedTests(uid);
   await _updateStreak(uid, 'quiz');
+  if (currentUser?.uid === uid) window.dispatchEvent(new CustomEvent('unec:pondreward'));
   _logEvent('quiz_complete', { subject:options.personal?'private_pdf':subject, score: pct });
 
   const updatedProfile = await _getUserProfile(uid);
@@ -368,9 +369,9 @@ async function _updateStreak(uid, activityType) {
     newStreak = 1; // ilk dəfə və ya fasilə
   }
 
-  await ref.update({ streak: newStreak, lastActive: today });
+  await ref.update({ streak: newStreak, lastActive: today, aquariumBest: Math.max(data.aquariumBest || 0, data.streak || 0, newStreak) });
 
-  if (newStreak > 0 && newStreak % 7 === 0) {
+  if (last !== today && newStreak > 0 && newStreak % 7 === 0) {
     await _addXP(uid, 30); // hər 7 günlük streak bonusu
   }
 

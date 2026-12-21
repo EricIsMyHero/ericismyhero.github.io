@@ -242,8 +242,8 @@ window.badgeOnPomodoro = async function () {
   const uid = currentUser.uid;
   const ref = _db.collection('users').doc(uid).collection('progress').doc('main');
   await ref.update({ pomodoroSessions: firebase.firestore.FieldValue.increment(1) });
-  const snap = await ref.get();
-  await checkBadges(snap.data() || {});
+  await _updateStreak(uid, "study");
+  if (currentUser?.uid === uid) window.dispatchEvent(new CustomEvent("unec:pondreward"));
 };
 
 // ── Export: BADGE_DEFS (admin panel üçün) ────────────────────
