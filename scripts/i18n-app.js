@@ -3,6 +3,15 @@
 // i18n.js-dən sonra yüklənir və I18N obyektinə əlavə edir.
 // ============================================================
 Object.assign(I18N.az, {
+  explainHint: 'İzah üçün bir səhifədən mətn seç',
+  explainLength: '5–1200 simvol seç',
+  explainAction: 'Bu hissəni izah et',
+  explainSend: 'AI-yə göndər',
+  explainPrivacy: 'Groq-a yalnız seçdiyin mətn və səhifə nömrəsi göndərilir. Bir gündəlik AI sorğusu istifadə olunacaq.',
+  explainLogin: 'İzah almaq üçün əvvəlcə hesabına daxil ol.',
+  explainLoading: 'İzah hazırlanır…',
+  explainWait: 'Bir neçə saniyə sonra yenidən cəhd et.',
+  explainUnsupported: 'Bu hissə əsasında izahı təsdiqləmək olmadı.',
   hubSearch: 'Saytda axtar',
   hubHint: 'Fənn, şifrə, PDF və ya funksiya',
   hubEmpty: 'Nəticə tapılmadı',
@@ -300,6 +309,15 @@ Object.assign(I18N.az, {
 });
 
 Object.assign(I18N.en, {
+  explainHint: 'Select text on one page to explain',
+  explainLength: 'Select 5–1200 characters',
+  explainAction: 'Explain this passage',
+  explainSend: 'Send to AI',
+  explainPrivacy: 'Only the selection and page number are shared with Groq. This uses one daily AI request.',
+  explainLogin: 'Sign in before requesting an explanation.',
+  explainLoading: 'Preparing explanation…',
+  explainWait: 'Try again in a few seconds.',
+  explainUnsupported: 'This passage does not support a verified explanation.',
   hubSearch: 'Search the site',
   hubHint: 'Subject, code, PDF or tool',
   hubEmpty: 'No results',

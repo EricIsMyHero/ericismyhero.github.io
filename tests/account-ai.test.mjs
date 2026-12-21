@@ -75,6 +75,12 @@ test('a failed AI provider call refunds the server quota and reports an error in
     throw new Error('Unexpected network request: ' + url);
   };
   try {
+    const privatePdf = response();
+    await ask({ method: 'POST', headers: {}, body: { idToken: 'x'.repeat(30), action: 'reader-explain',
+      file: 'not-a-reviewed-file.pdf', excerpt: 'Private text', page: 1 } }, privatePdf);
+    assert.equal(privatePdf.code, 400);
+    assert.equal(stored, undefined);
+    assert.equal(providerCalls, 0);
     const invalid = response(); await ask({ method: 'POST', headers: {}, body: { idToken: 'x'.repeat(30), question: 'x'.repeat(251) } }, invalid);
     assert.equal(invalid.code, 400); assert.equal(providerCalls, 0);
     const res = response(); await ask({ method: 'POST', headers: {}, body: { idToken: 'x'.repeat(30), question: 'Explain this subject', context: 'study notes' } }, res);

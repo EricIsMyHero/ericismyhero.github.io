@@ -206,11 +206,7 @@ export async function parseWrittenPdf(bytes, {includeText=false}={}) {
     return {...writtenQuestions(lines),...(includeText?{text:textPages.join('\n\f\n')}:{}),pages:pdf.numPages,sha:crypto.createHash('sha256').update(bytes).digest('hex')};
   } finally {await pdf.loadingTask.destroy();}
 }
-const cache=new Map();
-export async function loadWrittenPool(source) {
-  const key=source.url+'|'+source.addedAt;
-  const hit=cache.get(key);if(hit&&Date.now()-hit.time<3600000)return hit.work;
-  const work=(async()=>{
+export async function downloadPublicPdf(source) {
     const response=await fetch(source.url,{signal:AbortSignal.timeout(15000),redirect:'error',headers:{Accept:'application/pdf'}});
     if(!response.ok)throw new Error('source_unavailable');
     if(Number(response.headers.get('content-length'))>20*1024*1024)throw new Error('source_too_large');
@@ -218,6 +214,14 @@ export async function loadWrittenPool(source) {
     while(true){const{done,value}=await reader.read();if(done)break;size+=value.length;if(size>20*1024*1024){await reader.cancel();throw new Error('source_too_large');}chunks.push(value);}
     const bytes=Buffer.concat(chunks);
     if(!bytes.subarray(0,5).equals(Buffer.from('%PDF-')))throw new Error('source_unavailable');
+    return bytes;
+}
+const cache=new Map();
+export async function loadWrittenPool(source) {
+  const key=source.url+'|'+source.addedAt;
+  const hit=cache.get(key);if(hit&&Date.now()-hit.time<3600000)return hit.work;
+  const work=(async()=>{
+    const bytes = await downloadPublicPdf(source);
     return parseWrittenPdf(bytes);
   })();
   cache.set(key,{time:Date.now(),work});while(cache.size>8)cache.delete(cache.keys().next().value);

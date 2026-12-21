@@ -200,3 +200,24 @@ html:has(.pdf-reader[open]) { overflow: hidden; }
 /* Keep even a one-line match anchored to its own page number. */
 .pdf-reader.is-text:not(.is-horizontal):has(.reader-find:not([hidden])) .reader-view { container-type: size; }
 .pdf-reader.is-text:not(.is-horizontal):has(.reader-find:not([hidden])) .reader-page { min-height: 100cqh; }
+
+.pdf-reader:not(.is-text) .reader-explain-action, .reader-explanation button[hidden] { display: none; }
+.pdf-reader .reader-explain-action {
+  width: 100%; white-space: normal; font-size: .86rem; color: var(--accent2); line-height: 1.25;
+}
+.pdf-reader .reader-explain-action:disabled { opacity: 1; color: var(--color-text-secondary); }
+.reader-explanation {
+  width: min(92vw, 460px); max-height: 80dvh; margin: auto; padding: 16px;
+  background: var(--surface); color: var(--color-text-primary); border: 1px solid var(--border);
+  border-radius: 18px; line-height: 1.55; overflow-wrap: anywhere;
+}
+.reader-explanation::backdrop { background: rgb(0 9 22 / .7); }
+.reader-explanation header { display: flex; align-items: center; justify-content: space-between; }
+.reader-explanation h2 { display: block; white-space: normal; font-size: 1.1rem; }
+.reader-explanation blockquote {
+  margin: 10px 0; padding: 12px; border-inline-start: 3px solid var(--accent);
+  background: var(--reader-field); max-height: 24dvh; overflow: auto; white-space: pre-wrap;
+}
+.reader-explanation p { margin-block: 14px; white-space: pre-wrap; }
+.reader-explanation .explain-submit { background: var(--accent); color: var(--color-on-primary); width: 100%; }
+.reader-explanation .explain-source { color: var(--accent2); height: auto; min-height: 44px; line-height: 1.4; }

@@ -56,13 +56,18 @@ export default async function handler(req, res) {
     try { const d = await getDoc(usagePath(user.uid)); return res.status(200).json(usageView(d?.data, policy)); }
     catch (_) { return res.status(503).json({ error: 'usage_unavailable' }); }
   }
+  const explain = b.action === 'reader-explain';
+  const reader = explain ? await import('../lib/reader-explain.js') : null;
+  const source = explain && reader.pilotSource(b);
+  if (explain && !source) return res.status(400).json({ error: 'invalid_selection' });
   const { question, context = '', lang } = b;
-  if (!question || (typeof question === 'string' && !question.trim())) return res.status(400).json({ error: 'missing_question' });
-  if (typeof question !== 'string' || question.length > policy.charLimit) {
-    return res.status(400).json({ error: 'question_too_long', charLimit: policy.charLimit });
+  if (!explain) {
+    if (!question || (typeof question === 'string' && !question.trim())) return res.status(400).json({ error: 'missing_question' });
+    if (typeof question !== 'string' || question.length > policy.charLimit) {
+      return res.status(400).json({ error: 'question_too_long', charLimit: policy.charLimit });
+    }
+    if (typeof context !== 'string' || context.length > 24000) return res.status(400).json({ error: 'invalid_context' });
   }
-
-  if (typeof context !== 'string' || context.length > 24000) return res.status(400).json({ error: 'invalid_context' });
   let reservation;
   try { reservation = await reserveAiUsage(user.uid, policy); }
   catch (_) { return res.status(503).json({ error: 'usage_unavailable' }); }
@@ -70,7 +75,11 @@ export default async function handler(req, res) {
   const replyLang = lang === 'en' ? 'en' : 'az';
 
   try {
-    const systemPrompt = replyLang === 'en'
+    if (explain && !await reader.pageContains(source, b.page, b.excerpt)) {
+      await refundAiUsage(user.uid, reservation.day).catch(() => {});
+      return res.status(422).json({ error: 'source_mismatch' });
+    }
+    const systemPrompt = explain ? null : replyLang === 'en'
       ? `You are an assistant for UNEC (Azerbaijan State University of Economics) students.
 Rules:
 1. Base your answer only on the "Context" section given below.
@@ -100,7 +109,8 @@ ${context}`;
         },
         body: JSON.stringify({
           model: 'openai/gpt-oss-120b',
-          messages: [
+          ...(explain ? { response_format: { type: 'json_object' } } : {}),
+          messages: explain ? reader.explanationMessages(b) : [
             { role: 'system', content: systemPrompt },
             { role: 'user',   content: question }
           ],
@@ -112,7 +122,8 @@ ${context}`;
     const groqData = await groqRes.json();
     const reply = groqData?.choices?.[0]?.message?.content;
     if (!groqRes.ok || typeof reply !== 'string' || !reply) throw new Error('provider_unavailable');
-    return res.status(200).json({ reply, usage: reservation.usage });
+    const result = explain ? reader.explanationResult(reply, b) : { reply };
+    return res.status(200).json({ ...result, usage: reservation.usage });
 
   } catch (err) {
     await refundAiUsage(user.uid, reservation.day).catch(() => {});

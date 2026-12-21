@@ -168,3 +168,11 @@ Bütün elan sahələri istəyə bağlıdır. Başlıq və tədbirin vaxtı üç
 4. İlk real elanı təsdiqlədikdən sonra həm lövhədə, həm də karyera kanalında göründüyünü yoxla.
 
 Bot quraşdırılmayıbsa və ya Telegram sorğunu rədd edibsə, təsdiqlənən elan yenə saytda dərc olunur. Səbəbi aradan qaldırdıqdan sonra həmin elanda **Telegram-a göndər** seç. Göndəriş təsdiqlənməyibsə, kanalı yoxla və **Paylaşımı yoxla** düyməsindən istifadə et. Orada mövcud postun keçidini qeyd edə və ya postun göndərilmədiyini təsdiqləyə bilərsən. Elanı saytda redaktə etdikdə və ya bağladıqda, əvvəl paylaşılmış Telegram postunu kanalda ayrıca yenilə.
+
+### Reviewed PDF explanations
+
+The pilot is disabled while `data/reader-pilot.json` contains `[]`. After subject review, list exactly three distinct public catalogue PDFs as objects with `file` (the exact filename in pdfs.js) and `sha256` (lowercase digest of the reviewed bytes). Run `node tools/build-site.mjs` and deploy the generated server allowlist with the API and the matching client assets with the site. Remove all three entries and rebuild to disable. A replaced PDF requires renewed review.
+
+In the reader's Aa text mode, select 5–1200 characters on one page and confirm before sending. The server checks the approved version and page text before calling Groq. A different PDF text extraction order, such as rearranged columns, can cause a selection to be rejected. The shared daily quota applies. A provider failure or source mismatch triggers a refund. The model receives only the selection and page number as user content.
+
+Run `python3 tools/check-reader-explain.py` for a synthetic navigation check. Before widening access, separately review 30 real examples across the approved files, including unsupported questions, and record answer quality, page accuracy and cost. Synthetic results do not measure explanation quality.

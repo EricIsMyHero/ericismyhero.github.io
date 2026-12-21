@@ -594,6 +594,7 @@
       dialog.remove();
       window.dispatchEvent(new CustomEvent('unec:readingchange'));
     };
+    U.attachReaderExplanation?.(dialog, material, signal, jump);
     document.body.append(dialog);
     update();
     dialog.showModal();
