@@ -82,6 +82,13 @@ export default async function handler(req, res) {
   try {
     const b = body(req);
 
+    if (b.action === 'missions') {
+      res.setHeader('Cache-Control','no-store');
+      const { missionAction } = await import('../lib/missions.js');
+      const result = await missionAction(b);
+      return res.status(result.status).json(result.json);
+    }
+
     if (b.action === 'aquarium') {
       res.setHeader('Cache-Control','no-store');
       const { aquariumAction } = await import('../lib/aquarium.js');

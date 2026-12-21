@@ -25,6 +25,7 @@
       ['career', ['career']],
       ['student-plus', ['academic', 'tools']],
       ['timer', ['tools', 'planning']],
+      ['missions', ['tools', 'planning']],
       ['aquarium', ['tools']],
       ['games', ['tools']],
       ['dashboard', ['tools', 'planning']],

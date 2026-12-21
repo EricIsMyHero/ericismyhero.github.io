@@ -101,6 +101,14 @@ const BADGE_DEFS = [
     check: (p) => (p.xp || 0) >= 500,
   },
   {
+    id: 'mission_day', icon: 'flag', name: 'Məqsədli gün', desc: 'Bir gündə dörd dərs missiyasını tamamladı',
+    check: () => false, // Awarded atomically with mission XP.
+  },
+  {
+    id: 'mission_week', icon: 'emoji_events', name: 'Həftənin ustası', desc: 'Dörd həftəlik dərs missiyasını tamamladı',
+    check: () => false,
+  },
+  {
     id:    'unec_legend',
     icon:  'emoji_events',
     name:  'UNEC Əfsanəsi',
@@ -241,7 +249,9 @@ window.badgeOnPomodoro = async function () {
   if (!currentUser || !_db) return;
   const uid = currentUser.uid;
   const ref = _db.collection('users').doc(uid).collection('progress').doc('main');
-  await ref.update({ pomodoroSessions: firebase.firestore.FieldValue.increment(1) });
+  const increment = firebase.firestore.FieldValue.increment(1);
+  const day = new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Baku'}).format(new Date());
+  await ref.update({ pomodoroSessions: increment, ['missionActivity.'+day+'.focus']: increment });
   await _updateStreak(uid, "study");
   if (currentUser?.uid === uid) window.dispatchEvent(new CustomEvent("unec:pondreward"));
 };

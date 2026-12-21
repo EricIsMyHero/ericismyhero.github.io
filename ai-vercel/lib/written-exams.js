@@ -101,7 +101,7 @@ export async function writtenAction(b,uid,env=process.env,services={}){
     const poolFor=source=>source.private?privatePool(uid,source,env,db,now()):load(source);
     const persist=async value=>{
       const exam=value?.exam;if(exam?.status!=='graded')return value;
-      const summary={subject:exam.source.subject,format:'written',mode:exam.mode,source:exam.source.file,personal:!!exam.source.private,score:exam.total,total:exam.maxScore,percent:exam.total===null?null:Math.round(exam.total/exam.maxScore*100),timestamp:new Date(now()),incomplete:exam.total===null};
+      const summary={subject:exam.source.subject,format:'written',mode:exam.mode,source:exam.source.file,personal:!!exam.source.private,answered:exam.questions.filter(q=>q.answer.trim()).length,score:exam.total,total:exam.maxScore,percent:exam.total===null?null:Math.round(exam.total/exam.maxScore*100),timestamp:new Date(now()),incomplete:exam.total===null};
       try{await db.create('users/'+uid+'/quiz_results','written-'+exam.id,summary,env);}catch(e){if(e.code!=='exists')throw err('result_save_failed',503,{exam});}
       return {...value,dashboardSaved:true};
     };

@@ -57,7 +57,10 @@
     const previous = exam, localRev = rev, localAnswer = $('wp-answer')?.value;
     exam = data.exam?.status==='abandoned'?null:data.exam;
     if(previous?.id!==exam?.id)dashboardSaved=false;
-    if(data.dashboardSaved)dashboardSaved=true;
+    if(data.dashboardSaved && !dashboardSaved) {
+      dashboardSaved=true;
+      if (exam?.total != null && user()?.uid===uid) window.UNECMissions?.sync();
+    }
     if (exam) {
       offset = exam.serverNow - Date.now(); rev = exam.rev;
       storage.set(pointerKey(), { examId: exam.id, day: exam.day });

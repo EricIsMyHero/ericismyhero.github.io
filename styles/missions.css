@@ -1,0 +1,75 @@
+#missionRoot {
+  --ms-soft:color-mix(in srgb,var(--accent) 12%,var(--surface));
+  --ms-ink:color-mix(in srgb,var(--text) 78%,var(--surface));
+  max-width:960px;
+  color:var(--text);
+  padding-top:22px;
+  padding-bottom:32px;
+}
+#missionRoot h1 { font-size:clamp(23px,3vw,32px); letter-spacing:-.03em; margin:0; }
+#missionRoot :is(button,a), #missionPreview { color:inherit; font:inherit; text-decoration:none; }
+#missionRoot button,#missionPreview,.ms-heading,.ms-period,.ms-stars,.ms-notice,.ms-track {
+  display:flex; align-items:center; gap:10px;
+}
+#missionRoot button {
+  background:var(--surface2); border:1px solid var(--border); border-radius:12px;
+  min-height:42px; padding:0 16px; font-size:14px; font-weight:700; cursor:pointer;
+}
+.ms-heading { justify-content:space-between; margin:6px 0 18px; flex-wrap:wrap; }
+.ms-period { background:var(--surface); border:1px solid var(--border); padding:4px; border-radius:16px; gap:4px; }
+#missionRoot .ms-period button { border:none; background:none; flex:1; justify-content:center; color:var(--ms-ink); }
+#missionRoot .ms-period [aria-pressed=true],#missionRoot [data-login] { background:var(--accent); color:var(--color-on-primary); }
+.ms-sky {
+  background:linear-gradient(90deg,#061c42 0%,#062350ec 21%,#06235022 83%),url('../images/baku-dusk-small.webp') center 45%/cover;
+  padding:24px 28px; border-radius:22px; color:#fff;
+}
+.ms-stars { gap:7px; }
+.ms-stars .ic { width:24px; height:24px; stroke:#ffda76; fill:#f9c3411c; }
+.ms-stars .ic.earned { fill:#ffca41; }
+#missionRoot .ms-sky h2 { color:white; font-size:clamp(24px,3vw,32px); line-height:1.2; margin:12px 0; }
+.ms-meter { width:min(65%,290px); display:flex; gap:5px; }
+.ms-meter i { display:block; height:7px; flex:1; border-radius:8px; background:#a5cfff55; }
+.ms-meter .filled { background:#57deff; }
+.ms-sky p { font-size:14px; margin:9px 0 0; color:#e0efff; font-weight:700; }
+.ms-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:16px 0; }
+.ms-row,.ms-bonus {
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto auto; align-items:center; gap:12px;
+  background:var(--surface); border:1px solid var(--border); padding:20px 16px; border-radius:18px;
+}
+.ms-icon {
+  display:grid; place-items:center; width:44px; height:44px; border-radius:14px;
+  background:var(--ms-soft); color:var(--accent2);
+}
+.ms-icon .ic { width:23px; height:23px; }
+.ms-row strong,.ms-bonus strong { font-size:15px; line-height:1.3; }
+.ms-row b,.ms-bonus b { font-size:14px; white-space:nowrap; color:var(--accent2); }
+.ms-row>.ic { width:16px; height:16px; }
+.ms-track { margin-top:8px; }
+.ms-track small,.ms-bonus small { display:block; font-size:13px; color:var(--ms-ink); }
+.ms-track progress { appearance:none; border:0; height:6px; width:100%; min-width:20px; background:var(--ms-soft); border-radius:6px; }
+.ms-track progress::-webkit-progress-bar { background:var(--ms-soft); border-radius:6px; }
+.ms-track progress::-webkit-progress-value { background:var(--accent2); border-radius:6px; }
+.ms-track progress::-moz-progress-bar { background:var(--accent2); border-radius:6px; }
+.ms-bonus { grid-template-columns:auto 1fr auto; background:var(--ms-soft); }
+.ms-bonus .ms-icon { background:#372708; color:#ffd875; }
+.ms-bonus small { margin-top:4px; }
+.ms-note,.ms-notice { color:var(--ms-ink); font-size:14px; line-height:1.55; margin-top:14px; }
+.ms-notice { justify-content:space-between; flex-wrap:wrap; }
+#missionPreview { padding:15px; background:var(--surface); border:1px solid var(--border); border-radius:16px; }
+#missionPreview span { margin-left:auto; }
+#missionPreview .ic:first-child { color:var(--accent2); }
+#missionRoot :is(button,a):hover,#missionPreview:hover { border-color:var(--accent2); }
+#missionRoot :is(button,a):focus-visible,#missionPreview:focus-visible { outline:3px solid var(--accent2); outline-offset:2px; }
+@media(max-width:1100px){
+  .ms-list { grid-template-columns:1fr; gap:9px; }
+}
+@media(max-width:600px){
+  .ms-period { width:100%; }
+  .ms-heading { margin:0 0 12px; gap:14px; }
+  .ms-sky { padding:16px 18px; }
+  .ms-row,.ms-bonus { padding:14px 11px; gap:9px; }
+  .ms-list { margin:12px 0; }
+  .ms-icon { width:36px; height:36px; border-radius:12px; }
+  .ms-row strong,.ms-bonus strong { font-size:14px; }
+  .ms-row b,.ms-bonus b { font-size:13px; }
+}

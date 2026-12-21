@@ -1,4 +1,5 @@
 // Deterministic public material pages, sitemap and offline asset list. No dependencies.
+import { rules } from '../ai-vercel/lib/mission-rules.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -12,6 +13,7 @@ const sandbox = {}; vm.createContext(sandbox);
 vm.runInContext(read('pdfs.js') + '\nthis.catalog = {data, extrasData, BASE, EXTRAS_BASE, PDF_TYPES};', sandbox);
 const { data, extrasData, BASE, EXTRAS_BASE, PDF_TYPES } = sandbox.catalog;
 const entries = new Map(), outputs = new Map(), written = new Map(), closed = new Set();
+outputs.set('scripts/mission-rules.js', '// Generated from ai-vercel/lib/mission-rules.js\nwindow.UNECMissionRules = ' + JSON.stringify(rules) + ';\n');
 const curriculumImports = JSON.parse(read('data/curriculum-pdf.json'));
 outputs.set('data/curriculum-pdf.js', '// Generated from verified Forma 1 PDF imports. See tools/import-curriculum-pdfs.py.\nwindow.UNEC_CURRICULUM_PDFS = ' + JSON.stringify(curriculumImports).replace(/</g, '\\u003c') + ';\n');
 const curriculumCheck = { window: { addEventListener() {} } };
