@@ -25,16 +25,20 @@
       ['career', ['career']],
       ['student-plus', ['academic', 'tools']],
       ['timer', ['tools', 'planning']],
-      ['missions', ['tools', 'planning']],
-      ['forest', ['tools', 'planning']],
-      ['aquarium', ['tools']],
-      ['games', ['tools']],
-      ['dashboard', ['tools', 'planning']],
+    ] },
+    { key: 'functionsInteractiveGroup', items: [
+      ['missions', ['interactive', 'planning']],
+      ['forest', ['interactive']],
+      ['aquarium', ['interactive']],
+    ] },
+    { key: 'functionsExtra', items: [
+      ['games', ['extra']],
     ] },
     { key: 'functionsOtherGroup', compact: true, items: [
       ['courses', ['academic']],
       ['favorites', ['academic', 'tools']],
       ['support', []],
+      ['dashboard', ['tools', 'planning']],
     ] },
   ];
   const entries = new Map(NAV.map(item => [item.id, item]));

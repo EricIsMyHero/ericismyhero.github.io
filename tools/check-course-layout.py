@@ -137,6 +137,23 @@ def check(browser, width):
     expect(general.locator('a[href="#/support"]:visible')).to_have_count(0 if desktop else 1)
     page.goto('http://localhost/?splash=off#/functions')
     expect(page.locator('#functionsList .function-card')).to_have_count(15 if desktop else 16)
+    groups = page.locator('#functionsList .functions-group')
+    expect(groups.locator('h3')).to_have_text([
+        'Tədris və akademik', 'Faydalı alətlər və karyera', 'İnteraktiv öyrənmə', 'Dərsdənkənar', 'Digər'])
+    assert groups.evaluate_all('''els => els.map(el =>
+        Array.from(el.querySelectorAll('a'), a => a.dataset.functionId))''') == [
+        ['tests', 'gpa', 'requests', 'curriculum'], ['compass', 'career', 'student-plus', 'timer'],
+        ['missions', 'forest', 'aquarium'], ['games'],
+        ['courses', 'favorites'] + ([] if desktop else ['support']) + ['dashboard']]
+    filters = page.locator('.functions-filters button')
+    expect(filters).to_have_text(['Hamısı', 'Akademik', 'Karyera', 'Alətlər', 'Planlaşdırma', 'İnteraktiv', 'Dərsdənkənar'])
+    assert groups.nth(2).locator('.function-icon').evaluate_all(
+        'els => new Set(els.map(el => getComputedStyle(el).backgroundColor)).size') == 3
+    filters.nth(5).click()
+    expect(groups.locator('.function-name')).to_have_text(['Dərs missiyaları', 'Dərs meşəsi', 'Dərs akvariumu'])
+    filters.nth(6).click()
+    expect(groups.locator('.function-name')).to_have_text(['Oyunlar'])
+    filters.first.click()
     assert page.evaluate('document.documentElement.scrollWidth') <= width
     side = page.locator('#sideNav')
     if desktop:
