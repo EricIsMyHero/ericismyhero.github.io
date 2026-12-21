@@ -3,7 +3,7 @@ importScripts('/offline-assets.js?v=20261114-semesters');
 const CACHE = 'unec-static-' + self.UNEC_OFFLINE.version;
 const PUBLIC_PATHS = new Set(self.UNEC_OFFLINE.assets.map(url => new URL(url, self.location.origin).pathname));
 // Cache large optional scenes and landscape variants only when visited.
-const onDemand = path => path.startsWith('/vendor/three-') || ['/scripts/pond.mjs','/scripts/harbor.mjs','/scripts/jelly.mjs'].includes(path) || /\/images\/[a-z]+-(day|dusk)(-small)?\.webp$/.test(path);
+const onDemand = path => path.startsWith('/vendor/three-') || ['/scripts/pond.mjs','/scripts/harbor.mjs','/scripts/jelly.mjs','/scripts/grove.mjs'].includes(path) || /\/images\/[a-z]+-(day|dusk)(-small)?\.webp$/.test(path);
 self.addEventListener('install', event => event.waitUntil((async () => {
   const cache = await caches.open(CACHE);
   await cache.addAll(self.UNEC_OFFLINE.assets.filter(url => !onDemand(url)).map(url => new Request(url, { cache: 'reload' })));
