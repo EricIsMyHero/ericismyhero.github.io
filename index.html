@@ -167,6 +167,7 @@
     gtag('js', new Date());
     gtag('config', 'G-HZCMB8RSH3');
   </script>
+<link rel="stylesheet" href="styles/campus.css?v=1">
 <link rel="stylesheet" href="styles/aquarium.css?v=aquarium-1">
 <link rel="stylesheet" href="styles/auth.css?v=20261202-brand">
 </head>
@@ -2073,32 +2074,18 @@
   </div>
   <div class="sheet-body">
     <div class="opt-group">
-      <h3 id="sceneSetting" data-i18n="sceneSetting">Panoramanın işığı</h3>
-      <div class="opt-chips" role="group" aria-labelledby="sceneSetting">
-        <button type="button" class="chip" data-scene-mode="auto" data-i18n="sceneAuto">Avtomatik</button>
-        <button type="button" class="chip" data-scene-mode="day" data-i18n="sceneDay">Gündüz</button>
-        <button type="button" class="chip" data-scene-mode="dusk" data-i18n="sceneNight">Gecə</button>
-      </div>
-      <small data-i18n="sceneHint">Avtomatik rejimdə gündüz Bakı vaxtı ilə 07:00–19:00 arasıdır.</small>
-    </div>
-    <div class="opt-group">
-      <h3 id="speedSetting" data-i18n="speedSetting">Performans</h3>
-      <div class="opt-chips" role="group" aria-labelledby="speedSetting">
-        <button type="button" class="chip" data-speed-mode="auto" data-i18n="sceneAuto">Avtomatik</button>
-        <button type="button" class="chip" data-speed-mode="lite" data-i18n="speedLite">Yüngül</button>
-        <button type="button" class="chip" data-speed-mode="full" data-i18n="speedFull">Tam</button>
-      </div>
-      <small id="speedHint"></small>
-    </div>
-    <div class="opt-group">
-      <h3 data-i18n="settingsLang">Dil</h3>
-      <div class="opt-chips" id="settingsLang" role="group" aria-label="Language">
-        <button class="chip" type="button" data-set-lang="az" aria-pressed="true">Azərbaycanca</button>
-        <button class="chip" type="button" data-set-lang="en" aria-pressed="false">English</button>
-      </div>
-    </div>
-    <div class="opt-group">
       <h3 data-i18n="settingsTheme">Tema</h3>
+      <div class="campus-picker">
+        <button id="campusMode" type="button" data-i18n-aria="appThemeToggle" aria-label="Açıq / tünd rejim">
+          <canvas id="campusScene" width="900" height="360" aria-hidden="true"></canvas>
+          <span class="campus-toggle" aria-hidden="true"><svg class="ic"><use href="#i-moon"/></svg><svg class="ic"><use href="#i-sun"/></svg></span>
+        </button>
+        <div class="campus-controls">
+          <button id="campusPrev" type="button" data-i18n-aria="themePrev" aria-label="Əvvəlki tema"><svg class="ic"><use href="#i-chevron-left"/></svg></button>
+          <strong id="campusName" aria-live="polite"></strong>
+          <button id="campusNext" type="button" data-i18n-aria="themeNext" aria-label="Növbəti tema"><svg class="ic"><use href="#i-chevron-right"/></svg></button>
+        </div>
+      </div>
     <div class="theme-grid" id="themeOptions">
       <button class="sidebar-theme-opt active" data-theme="unec" onclick="applyTheme('unec',this)">
         <span class="theme-dot" style="background:#0B2140"></span>
@@ -2123,6 +2110,18 @@
         <span class="theme-dot" style="background:#00d4ff"></span>
         <span class="theme-dot" style="background:#ff00aa"></span>
         <span class="sidebar-theme-name">Neon</span>
+      </button>
+      <button class="sidebar-theme-opt theme-extra" data-theme="ocean" onclick="applyTheme('ocean',this)">
+        <span class="theme-dot" style="background:#083449"></span>
+        <span class="theme-dot" style="background:#00b7c7"></span>
+        <span class="theme-dot" style="background:#63e9ee"></span>
+        <span class="sidebar-theme-name">Ocean</span>
+      </button>
+      <button class="sidebar-theme-opt theme-extra" data-theme="sunset" onclick="applyTheme('sunset',this)">
+        <span class="theme-dot" style="background:#48213b"></span>
+        <span class="theme-dot" style="background:#ff805c"></span>
+        <span class="theme-dot" style="background:#ffcb80"></span>
+        <span class="sidebar-theme-name">Sunset</span>
       </button>
       <button class="sidebar-theme-opt theme-extra" data-theme="midnight" onclick="applyTheme('midnight',this)">
         <span class="theme-dot" style="background:#ffffff"></span>
@@ -2167,10 +2166,35 @@
         <span class="sidebar-theme-name">Slate</span>
       </button>
     </div>
-    <button class="theme-expand-btn" type="button" id="themeExpandBtn" onclick="toggleExtraThemes()">
+    <button class="theme-expand-btn" type="button" id="themeExpandBtn" aria-controls="themeOptions" aria-expanded="false" onclick="toggleExtraThemes()">
       <span id="themeExpandLabel" data-i18n="sidebarMoreThemes">Daha çox tema</span>
       <svg id="themeExpandIcon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
     </button>
+    </div>
+    <div class="opt-group">
+      <h3 id="sceneSetting" data-i18n="sceneSetting">Panoramanın işığı</h3>
+      <div class="opt-chips" role="group" aria-labelledby="sceneSetting">
+        <button type="button" class="chip" data-scene-mode="auto" data-i18n="sceneAuto">Avtomatik</button>
+        <button type="button" class="chip" data-scene-mode="day" data-i18n="sceneDay">Gündüz</button>
+        <button type="button" class="chip" data-scene-mode="dusk" data-i18n="sceneNight">Gecə</button>
+      </div>
+      <small data-i18n="sceneHint">Avtomatik rejimdə gündüz Bakı vaxtı ilə 07:00–19:00 arasıdır.</small>
+    </div>
+    <div class="opt-group">
+      <h3 id="speedSetting" data-i18n="speedSetting">Performans</h3>
+      <div class="opt-chips" role="group" aria-labelledby="speedSetting">
+        <button type="button" class="chip" data-speed-mode="auto" data-i18n="sceneAuto">Avtomatik</button>
+        <button type="button" class="chip" data-speed-mode="lite" data-i18n="speedLite">Yüngül</button>
+        <button type="button" class="chip" data-speed-mode="full" data-i18n="speedFull">Tam</button>
+      </div>
+      <small id="speedHint"></small>
+    </div>
+    <div class="opt-group">
+      <h3 data-i18n="settingsLang">Dil</h3>
+      <div class="opt-chips" id="settingsLang" role="group" aria-label="Language">
+        <button class="chip" type="button" data-set-lang="az" aria-pressed="true">Azərbaycanca</button>
+        <button class="chip" type="button" data-set-lang="en" aria-pressed="false">English</button>
+      </div>
     </div>
     <div class="opt-group">
       <h3 data-i18n="pushGroup">Bildirişlər</h3>
@@ -2476,8 +2500,8 @@
 <script src="data/material-identities.js?v=20261114-catalog"></script>
 <script src="pdfs.js?v=20261114-majors"></script>
 <script src="scripts/i18n.js?v=compact-actions-1"></script>
-<script src="scripts/i18n-app.js?v=aquarium-1"></script>
-<script src="scripts/data-utils.js?v=regions-1"></script>
+<script src="scripts/i18n-app.js?v=campus-1"></script>
+<script src="scripts/data-utils.js?v=campus-1"></script>
 <script src="scripts/study-data.js?v=desk-1"></script>
 <script src="scripts/ui.js?v=regions-1"></script>
 <script src="scripts/features.js?v=compact-timer-1"></script>
@@ -2534,6 +2558,7 @@
 <script src="scripts/planner.js?v=desk-1"></script>
 <script src="scripts/account.js?v=desk-1"></script>
 <script src="scripts/offline-library.js?v=1"></script>
+<script src="scripts/campus.js?v=1"></script>
 <script src="scripts/aquarium.js?v=aquarium-1"></script>
 <script src="scripts/study-desk.js?v=local-find-1"></script>
 <section class="sheet" id="sheet-account-delete" role="dialog" aria-modal="true" aria-labelledby="accountDeleteTitle" inert>

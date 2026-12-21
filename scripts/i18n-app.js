@@ -279,6 +279,7 @@ Object.assign(I18N.az, {
   logoutConfirm: 'Bəli, çıx',
   settingsTitle: 'Görünüş və dil',
   settingsLang: 'Dil',
+  themePrev: 'Əvvəlki tema', themeNext: 'Növbəti tema',
   settingsTheme: 'Tema',
 
   progressTagline: 'Kiçik addımlar, böyük hədəflər.',
@@ -580,6 +581,7 @@ Object.assign(I18N.en, {
   logoutConfirm: 'Yes, sign out',
   settingsTitle: 'Appearance & language',
   settingsLang: 'Language',
+  themePrev: 'Previous theme', themeNext: 'Next theme',
   settingsTheme: 'Theme',
 
   progressTagline: 'Small steps, big goals.',

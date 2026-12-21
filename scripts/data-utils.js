@@ -79,6 +79,8 @@ function getPdfTypeBadgeHTML(pdfType) {
 
 // ── Tema sistemi ─────────────────────────────────────────────
 const themes = {
+  ocean: { '--bg':'#021b28','--surface':'#083449','--surface2':'#104459','--accent':'#00b7c7','--accent2':'#63e9ee','--accent3':'#006d84','--text':'#edffff','--muted':'#90c3d2','--border':'#215267','--glow':'rgba(0,183,199,.12)' },
+  sunset: { '--bg':'#200f21','--surface':'#35182e','--surface2':'#48213b','--accent':'#ff805c','--accent2':'#ffcb80','--accent3':'#b83852','--text':'#fff2ea','--muted':'#ddb1bc','--border':'#69364a','--glow':'rgba(255,128,92,.12)' },
   unec:     { '--bg':'#030B19','--surface':'#0B2140','--surface2':'#102B50','--accent':'#087BFF','--accent2':'#4DA6FF','--accent3':'#0A4FB3','--text':'#F3F7FF','--muted':'#8CA3C4','--border':'#17365D','--glow':'rgba(8,123,255,0.10)' },
   rainbow:  { '--bg':'#0d0014','--surface':'#160020','--surface2':'#1e0030','--accent':'#c026d3','--accent2':'#f59e0b','--accent3':'#06b6d4','--text':'#f0e8ff','--muted':'#8866aa','--border':'rgba(192,38,211,0.2)','--glow':'rgba(192,38,211,0.1)' },
   sakura:   { '--bg':'#1a0010','--surface':'#2a0018','--surface2':'#3d0025','--accent':'#f472b6','--accent2':'#fb7185','--accent3':'#fda4af','--text':'#ffe4f0','--muted':'#c084a0','--border':'rgba(244,114,182,0.2)','--glow':'rgba(244,114,182,0.1)' },
@@ -180,22 +182,20 @@ function toggleExtraThemes() {
   const label  = document.getElementById('themeExpandLabel');
   const isOpen = extras[0] && extras[0].classList.contains('theme-extra-visible');
   extras.forEach(el => el.classList.toggle('theme-extra-visible', !isOpen));
+  document.getElementById('themeExpandBtn')?.setAttribute('aria-expanded', String(!isOpen));
   if (icon)  icon.classList.toggle('rotated', !isOpen);
-  if (label) label.textContent = isOpen ? t('sidebarMoreThemes') : t('sidebarLessThemes');
+  if (label) {
+    label.dataset.i18n = isOpen ? 'sidebarMoreThemes' : 'sidebarLessThemes';
+    label.textContent = t(label.dataset.i18n);
+  }
 }
 
 // ── Başlanğıc — Tema yüklə + Genişlənmiş tema ────────────────
 document.addEventListener('DOMContentLoaded', function () {
   const saved = localStorage.getItem('theme') || 'unec';
-  if (themes[saved]) {
+  if (Object.hasOwn(themes, saved)) {
     const btn = document.querySelector(`.sidebar-theme-opt[data-theme="${saved}"]`);
     applyTheme(saved, btn);
   }
-  if (['midnight', 'candy', 'arctic'].includes(saved)) {
-    document.querySelectorAll('.theme-extra').forEach(el => el.classList.add('theme-extra-visible'));
-    const icon  = document.getElementById('themeExpandIcon');
-    const label = document.getElementById('themeExpandLabel');
-    if (icon)  icon.classList.add('rotated');
-    if (label) label.textContent = t('sidebarLessThemes');
-  }
+  if (document.querySelector('.theme-extra.active')) toggleExtraThemes();
 });
