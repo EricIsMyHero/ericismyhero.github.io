@@ -408,25 +408,27 @@
     update(state);
   }
 
-  let closePort, revision=0;
-  function leavePort(){
+  let closeModule, revision=0;
+  function leaveModule(){
     revision++;
-    closePort?.();
-    closePort=null;
+    closeModule?.();
+    closeModule=null;
   }
   window.addEventListener('unec:ownerchange',()=>{
-    if(U.route?.tab==='games'&&U.route.view==='economy')U.renderGames(U.route);
+    if(U.route?.tab==='games'&&['economy','dice'].includes(U.route.view))U.renderGames(U.route);
   });
   U.renderGames = function (route) {
-    leavePort();
-    if(route.view==='economy'){
+    const resumeBonus=closeModule?.inBonus?.();
+    leaveModule();
+    if(['economy','dice'].includes(route.view)){
       leave();U.towerGame.leave();
       const current=revision;
       root.textContent=lang==='en'?'Loading…':'Yüklənir…';
-      import('./economy.mjs').then(({mount})=>{
-        if(current===revision)closePort=mount(root,lang);
+      const dice=route.view==='dice';
+      (dice?import('./dice.mjs'):import('./economy.mjs')).then(({mount})=>{
+        if(current===revision)closeModule=mount(root,lang,resumeBonus);
       }).catch(()=>{
-        if(current===revision)root.innerHTML=title('UNEC Economy Simulator',lang==='en'?'Unable to load. Reopen the game.':'Oyun açılmadı. Yenidən yoxla.','games',t('navGames'));
+        if(current===revision)root.innerHTML=title(dice?'Jelly Dice':'UNEC Economy Simulator',lang==='en'?'Unable to load. Reopen the game.':'Oyun açılmadı. Yenidən yoxla.','games',t('navGames'));
       });
       return;
     }
@@ -462,6 +464,7 @@
       ? 'Buy and upgrade campus properties on a 3D board with up to four players.'
       : '3D kampusda sahələr alıb inkişaf etdir. Dörd nəfərədək birlikdə oyna.';
     const games = [
+      { id:'dice', title:'Jelly Dice', intro:lang==='en'?'Pick a subject, test or classmate and explore probability.':'Fənn, test və ya tələbə seç, ehtimalı təcrübədə öyrən.', art:' game-entry-art--dice' },
       { id: 'economy', title: 'UNEC Economy Simulator', intro: lang==='en'?'Trade across the Caspian and manage a shipping company for eight weeks.':'Xəzərdə idxal və ixrac et, səkkiz həftə ərzində şirkətini idarə et.', art: ' game-entry-art--port' },
       { id: 'ring-escape', title: l.title, intro: l.intro, art: '' },
       { id: 'tower-descent', title: tower.title, intro: tower.intro, art: ' game-entry-art--tower' },
@@ -480,13 +483,14 @@
 
   window.addEventListener('unec:routechange', event => {
     if (event.detail.tab !== 'games') {
-      leavePort();
+      leaveModule();
       leave();
       U.towerGame.leave();
     }
   });
   window.addEventListener('unec:langchange', () => {
-    if (U.route?.tab === 'games') U.renderGames(U.route);
+    if(closeModule?.language)closeModule.language(lang);
+    else if (U.route?.tab === 'games') U.renderGames(U.route);
   });
   window.addEventListener('keydown', event => {
     if (game?.phase !== 'playing' || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') ||

@@ -2,6 +2,7 @@ import * as firestore from './firestore.js';
 import { verifyIdToken } from './payments.js';
 import { rules } from './mission-rules.js';
 
+export const rankFor=xp=>[[3000,'Professor'],[1500,'Master'],[700,'Expert'],[300,'Analyst'],[100,'Scholar'],[0,'Freshman']].find(([min])=>xp>=min)[1];
 const DAY=86400000;
 const baku=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Baku'});
 export function period(time) {
@@ -64,7 +65,7 @@ export function score(profile,results,now){
   const xp=count(profile.xp)+gain;
   if(gain && xp>=500) badges.add('active_student');
   if(gain && xp>=2000) badges.add('unec_legend');
-  const rank=[[3000,'Professor'],[1500,'Master'],[700,'Expert'],[300,'Analyst'],[100,'Scholar'],[0,'Freshman']].find(([min])=>xp>=min)[1];
+  const rank=rankFor(xp);
   const patch={xp,rank,badges:[...badges],missionCredits:credits,missionActivity:activity};
   return {day,week,daily,weekly,gain,badges:patch.badges.filter(id=>['mission_day','mission_week','active_student','unec_legend'].includes(id)),patch};
 }

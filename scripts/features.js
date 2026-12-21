@@ -577,6 +577,16 @@ function renderTestSubjects() {
   select.disabled=!names.length||!!testState.starting;
   document.getElementById('testEmptyState').hidden=!!names.length;
   document.getElementById('testSubjectSection').hidden=!names.length;
+  const route=window.UNEC?.route;
+  if(route?.tab==='tests'&&route.query?.dice&&route!==testState.diceRoute&&
+      !testState.currentQuiz.length&&!testState.starting&&window.getCurrentUser?.()){
+    const choice=Object.values(window.TEST_CATALOG||{}).flat().find(row=>row.file===route.query.dice&&row.url.startsWith('https://'));
+    if(choice){
+      testState.diceRoute=route;
+      selectSubject(choice.subject,null,false,choice.url);
+      return;
+    }
+  }
   if(!testState.selectedSubject&&names.length&&typeof getCurrentUser==='function'&&getCurrentUser()&&window.UNEC?.route?.tab==='tests'&&window.UNEC.route.query?.mode!=='written')selectSubject(names[0]);
 }
 
