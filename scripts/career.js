@@ -47,14 +47,37 @@
     </article>`;
   }
 
-  function render() {
+  let loadedAt = 0, target;
+  U.careerListings = () => {
     const today = new Date(Date.now() + 4 * 3600_000).toISOString().slice(0, 10);
-    const cards = !loading && !failed
-      ? rows.filter(row => (!row.deadline || row.deadline >= today) &&
-        (!types.value || row.type === types.value) &&
-        (!categories.value || row.category === categories.value)).map(card).join('')
-      : '';
+    return failed ? [] : rows.filter(row => !row.deadline || row.deadline >= today);
+  };
+  U.prepareCareerSearch = async () => {
+    if (Date.now() - loadedAt > 60000) await load();
+  };
+  U.showCareerListing = row => {
+    target = row;
+    types.value = categories.value = '';
+    render();
+  };
+  function render() {
+    const visible = loading ? [] : U.careerListings().filter(row =>
+      (!types.value || row.type === types.value) && (!categories.value || row.category === categories.value));
+    const cards = visible.map(card).join('');
     results.innerHTML = cards;
+    if (target && !loading) {
+      const index = visible.findIndex(row => row.title === target.title && row.company === target.company);
+      target = null;
+      const match = results.children[index];
+      if (match) {
+        match.tabIndex = -1;
+        requestAnimationFrame(() => {
+          if (!match.isConnected || U.route.tab !== "career") return;
+          match.focus();
+          match.scrollIntoView({ block: "center" });
+        });
+      }
+    }
     const message = loading ? 'careerLoading' : failed ? 'careerError' : cards ? '' : 'careerEmpty';
     status.textContent = message ? tr(message) : '';
     retry.hidden = !failed;
@@ -71,6 +94,7 @@
       const data = await response.json();
       if (!Array.isArray(data.opportunities)) throw new Error('invalid_response');
       rows = data.opportunities;
+      loadedAt = Date.now();
     } catch {
       failed = true;
     } finally {

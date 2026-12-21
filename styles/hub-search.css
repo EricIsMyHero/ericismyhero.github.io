@@ -1,0 +1,21 @@
+html:has(.hub-search[open]) { overflow: hidden; }
+.hub-search {
+  margin: max(8dvh, env(safe-area-inset-top)) auto auto;
+  width: min(580px, 94vw); max-width: none; padding: 16px;
+  color: var(--color-text-primary); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow-card);
+}
+.hub-search::backdrop { background: rgb(0 9 22 / .65); }
+.hub-search header, .hub-list a { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.hub-search h2 { margin: 0; font-size: 1.125rem; }
+.hub-search input {
+  width: 100%; font: inherit; font-size: 16px; color: inherit; margin: 10px 0;
+  border-radius: 12px; padding: 12px; background: var(--bg); border: 1px solid var(--border);
+}
+.hub-list { max-height: 55dvh; overflow: auto; overscroll-behavior: contain; }
+.hub-list h3 { margin: 14px 10px 6px; color: var(--accent2); font-size: .82rem; }
+.hub-list small { display: block; color: var(--color-text-muted); margin-top: 2px; }
+.hub-list a { color: inherit; text-decoration: none; border-radius: 10px; padding: 11px; overflow-wrap: anywhere; }
+.hub-list a:is(:hover,:focus-visible) { background: var(--color-primary-soft); outline-offset: -2px; }
+.hub-list .ic { flex: none; width: 16px; }
+body.in-quiz #hubSearch { display: none; }

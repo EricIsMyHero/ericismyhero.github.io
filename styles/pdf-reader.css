@@ -180,3 +180,23 @@ html:has(.pdf-reader[open]) { overflow: hidden; }
   .reader-bar > div { gap: 5px; }
   .reader-bar input[type=number] { width: 4rem; }
 }
+
+.pdf-reader[open]:has(.reader-find:not([hidden])) { grid-template-rows: auto auto minmax(0,1fr) auto; }
+.pdf-reader .reader-find { padding: 6px 10px; background: var(--reader-chrome); }
+.reader-find div, .reader-find nav { display: flex; gap: 4px; }
+.pdf-reader .reader-find input { min-width: 0; flex: 1; background: var(--reader-field); padding-inline: 10px; cursor: text; font-size: 1rem; }
+.reader-find nav { overflow: auto; }
+.pdf-reader .reader-find button[hidden] { display: none; }
+.reader-find output { font-size: .85rem; color: var(--color-text-secondary); }
+.reader-find nav button { background: var(--reader-field); }
+.reader-text mark { background: #ffe379; color: #172033; }
+@media (max-width: 410px) {
+  .pdf-reader .reader-direction button { font-size: 0; gap: 0; min-width: 38px; padding: 0; }
+  .pdf-reader .reader-direction .ic { display: block; }
+}
+@media (max-width: 350px) {
+  .pdf-reader .reader-tools :is(button,a) { min-width: 40px; }
+}
+/* Keep even a one-line match anchored to its own page number. */
+.pdf-reader.is-text:not(.is-horizontal):has(.reader-find:not([hidden])) .reader-view { container-type: size; }
+.pdf-reader.is-text:not(.is-horizontal):has(.reader-find:not([hidden])) .reader-page { min-height: 100cqh; }

@@ -71,6 +71,12 @@
     return result;
   }
 
+  function searchExpression(value) {
+    const pattern = value.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+      .replace(/[iİıI]/g, '[iİıI]').replace(/\s+/g, '\\s+');
+    return new RegExp(pattern, 'giu');
+  }
+
   function createDialog(material) {
     const { ic, esc } = U;
     const label = key => esc(t(key));
@@ -90,11 +96,22 @@
           ${button('horizontal','reader-horizontal','readerHorizontal', label('readerHorizontal'))}
         </div>
         <div class="reader-tools">
+          ${button('search','search','readerFind')}
           ${button('text',null,'readerText','<b aria-hidden="true">Aa</b><span>' + label('readerText') + '</span>')}
           ${button('rotate','rotate','readerRotate')}
           <a href="${esc(material.url)}" target="_blank" rel="noopener noreferrer" title="${label('appOpen')}" aria-label="${label('appOpen')}">${ic('external-link')}</a>
         </div>
       </div>
+      <form class="reader-find" hidden>
+        <div>
+          <input type="search" maxlength="120" placeholder="${label('readerFind')}" aria-label="${label('readerFind')}">
+          <button type="submit" aria-label="${label('readerFind')}">${ic('search')}</button>
+          ${button('stop',null,'readerStop',label('readerStop'))}
+          ${button('dismiss','x','hubClose')}
+        </div>
+        <output></output>
+        <nav aria-label="${label('readerMatches')}"></nav>
+      </form>
       <div class="reader-view" tabindex="0" role="region" aria-label="${label('readerPage')}">
         <p class="reader-status" role="status">${label('readerLoading')}</p>
         <div class="reader-sheet"></div>
@@ -156,7 +173,7 @@
       seek.setAttribute('aria-valuetext', pageLabel(current));
       find('.reader-total').textContent = '/ ' + (count || '…');
       seek.disabled = count < 2;
-      input.disabled = controls.text.disabled = !count;
+      input.disabled = controls.search.disabled = controls.text.disabled = !count;
       controls.prev.disabled = current <= 1;
       controls.next.disabled = current >= count;
       controls.rotate.disabled = controls.size.disabled = !count || textMode;
@@ -209,7 +226,8 @@
         content.className = 'reader-text';
         return { promise: page.getTextContent().then(({ items }) => {
           const lines = _rebuildPageLines(items, page.getViewport({scale:1}).width, layout);
-          content.textContent = lines.join('\n') || t('readerNoText');
+          if (lines.length) highlight(content, lines.join('\n'));
+          else content.textContent = t('readerNoText');
         }) };
       }
       const ratio = base.width / base.height;
@@ -265,6 +283,7 @@
         paper.replaceChildren(content);
       });
       drawn.add(n);
+      if (n === current && expression) revealMatch(n);
       drawing = 0;
       if (n === current) {
         view.setAttribute('aria-busy', 'false');
@@ -397,6 +416,107 @@
     controls.fit.onclick = () => arrange({ scale: 1, fit: false });
     controls.size.onclick = () => arrange({ scale: 1, fit: !fitPage });
     controls.rotate.onclick = () => arrange({ turn: (rotation + 90) % 360 });
+    const bar = find('.reader-find'), term = bar.querySelector('input');
+    const message = bar.querySelector('output'), pages = bar.querySelector('nav');
+    let generation = 0, expression, restoreCanvas = false;
+    function revealMatch(n) {
+      const mark = slot(n).querySelector('mark');
+      if (!mark) return;
+      mark.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      pinned = position();
+    }
+    function highlight(element, text) {
+      element.textContent = text;
+      if (!expression) return;
+      const fragment = document.createDocumentFragment();
+      let start = 0;
+      for (const match of text.matchAll(expression)) {
+        const mark = document.createElement('mark');
+        mark.textContent = match[0];
+        fragment.append(text.slice(start, match.index), mark);
+        start = match.index + match[0].length;
+      }
+      fragment.append(text.slice(start));
+      element.replaceChildren(fragment);
+    }
+    function clearResults() {
+      generation++;
+      expression = null;
+      pages.replaceChildren();
+      message.textContent = '';
+      controls.stop.hidden = true;
+      for (const el of sheet.querySelectorAll('.reader-text')) el.textContent = el.textContent;
+    }
+    function toggleFind(visible) {
+      bar.hidden = !visible;
+      controls.search.setAttribute('aria-expanded', String(visible));
+      if (visible) {
+        restoreCanvas = !textMode;
+        term.focus();
+        term.select();
+      } else {
+        clearResults();
+        if (restoreCanvas && textMode) controls.text.click();
+        controls.search.focus();
+      }
+      resize();
+    }
+    controls.stop.hidden = true;
+    controls.search.setAttribute('aria-expanded', 'false');
+    controls.search.onclick = () => toggleFind(bar.hidden);
+    controls.dismiss.onclick = () => toggleFind(false);
+    controls.stop.onclick = () => {
+      generation++;
+      controls.stop.hidden = true;
+      message.textContent = t('readerStopped');
+    };
+    term.oninput = clearResults;
+    bar.onsubmit = async event => {
+      event.preventDefault();
+      clearResults();
+      if (!term.value.trim()) return;
+      const id = generation;
+      expression = searchExpression(term.value);
+      controls.stop.hidden = false;
+      const pdf = await doc.ready;
+      let readable = false, failed = false;
+      for (let n = 1; n <= count; n++) {
+        // Cached pages can resolve synchronously. Yield so Stop remains usable.
+        if (n % 10 === 0) await new Promise(resolve => setTimeout(resolve, 0));
+        if (id !== generation) return;
+        message.textContent = n + ' / ' + count;
+        let page;
+        try {
+          page = await pdf.getPage(n);
+          if (id !== generation) return;
+          const { items } = await page.getTextContent();
+          if (id !== generation) return;
+          const text = _rebuildPageLines(items, page.getViewport({ scale: 1 }).width, layout).join('\n');
+          if (text.trim()) readable = true;
+          if (text.search(expression) < 0) continue;
+          const link = document.createElement('button');
+          link.type = 'button';
+          link.textContent = n;
+          link.setAttribute('aria-label', pageLabel(n));
+          link.onclick = () => {
+            if (!textMode) arrange({ text: true, scale: 1 });
+            jump(n);
+            revealMatch(n);
+          };
+          pages.append(link);
+          if (pages.childElementCount === 1) {
+            for (const el of sheet.querySelectorAll('.reader-text')) highlight(el, el.textContent);
+            link.click();
+          }
+        } catch { failed = true; }
+        finally { page?.cleanup(); }
+      }
+      if (id !== generation) return;
+      controls.stop.hidden = true;
+      message.textContent = (failed ? t('readerPartial') + ' · ' : '') +
+        (pages.childElementCount ? t('readerMatches') + ' · ' + pages.childElementCount :
+          t(readable || failed ? 'hubEmpty' : 'readerScan'));
+    };
     controls.text.onclick = () => {
       if (!textMode && !layout) _loadPdfLayout().then(module => { layout = module; });
       arrange({ text: !textMode, scale: 1 });
@@ -413,6 +533,13 @@
     };
     dialog.onkeydown = event => {
       if (event.isComposing || event.keyCode === 229) return;
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'f' && count) {
+        event.preventDefault();
+        if (bar.hidden) toggleFind(true);
+        else term.select();
+        return;
+      }
+      if (bar.contains(event.target)) return;
       if (event.target === input) {
         if (event.key === 'Enter') view.focus();
         return;
@@ -451,7 +578,11 @@
       }, 120);
     }
     function leave() { dialog.close(); }
+    dialog.oncancel = event => {
+      if (!bar.hidden) { event.preventDefault(); toggleFind(false); }
+    };
     dialog.onclose = () => {
+      generation++;
       clearTimeout(timeout);
       clearTimeout(resizeTimer);
       clearTimeout(settleTimer);
@@ -509,5 +640,5 @@
       if (dialog.open) status.textContent = t('readerError');
     } finally { clearTimeout(timeout); }
   }
-  U.reader = { open, session, canvasSize, pageAt, renderWindow };
+  U.reader = { searchExpression, open, session, canvasSize, pageAt, renderWindow };
 })(window.UNEC);

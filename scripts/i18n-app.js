@@ -3,6 +3,18 @@
 // i18n.js-dən sonra yüklənir və I18N obyektinə əlavə edir.
 // ============================================================
 Object.assign(I18N.az, {
+  hubSearch: 'Saytda axtar',
+  hubHint: 'Fənn, şifrə, PDF və ya funksiya',
+  hubEmpty: 'Nəticə tapılmadı',
+  hubSubjects: 'Fənlər',
+  hubFiles: 'Materiallar',
+  hubClose: 'Bağla',
+  readerFind: 'PDF-də axtar',
+  readerStop: 'Dayandır',
+  readerStopped: 'Axtarış dayandırıldı',
+  readerScan: 'Oxuna bilən mətn yoxdur. Skan edilmiş şəkillərdə söz axtarmaq olmur.',
+  readerMatches: 'Uyğun səhifələr',
+  readerPartial: 'Bəzi səhifələr oxunmadı',
   navGames: 'Oyunlar',
   gamesIntro: 'Dərs aralarında oynamaq üçün kiçik oyunlar.',
   navCompass: 'Tələbə Kompası',
@@ -288,6 +300,18 @@ Object.assign(I18N.az, {
 });
 
 Object.assign(I18N.en, {
+  hubSearch: 'Search the site',
+  hubHint: 'Subject, code, PDF or tool',
+  hubEmpty: 'No results',
+  hubSubjects: 'Subjects',
+  hubFiles: 'Materials',
+  hubClose: 'Close',
+  readerFind: 'Search PDF',
+  readerStop: 'Stop',
+  readerStopped: 'Search stopped',
+  readerScan: 'No readable text. Scanned images cannot be searched.',
+  readerMatches: 'Matching pages',
+  readerPartial: 'Some pages could not be read',
   navGames: 'Games',
   gamesIntro: 'Short games for study breaks.',
   navCompass: 'Student Compass',

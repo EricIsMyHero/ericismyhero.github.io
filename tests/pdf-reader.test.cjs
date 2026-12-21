@@ -112,3 +112,11 @@ test('changing orientation cancels an in-flight page without destroying the shar
   await s.close();
   assert.equal(destroyed,1);
 });
+
+test('reader search treats punctuation literally and matches Azerbaijani I across line breaks', () => {
+  const { searchExpression } = load();
+  const pattern = searchExpression('  ikt  [a].  ');
+  assert.deepEqual(Array.from('İKT\n[A]. IKT [a]. ikt a!'.matchAll(pattern), m => m[0]),
+    ['İKT\n[A].', 'IKT [a].']);
+  assert.equal('a+b(c)?'.search(searchExpression('a+b(c)?')), 0);
+});
