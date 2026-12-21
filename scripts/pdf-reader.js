@@ -107,7 +107,7 @@
           <input type="search" maxlength="120" placeholder="${label('readerFind')}" aria-label="${label('readerFind')}">
           <button type="submit" aria-label="${label('readerFind')}">${ic('search')}</button>
           ${button('stop',null,'readerStop',label('readerStop'))}
-          ${button('dismiss','x','hubClose')}
+          ${button('dismiss','x','btnClose')}
         </div>
         <output></output>
         <nav aria-label="${label('readerMatches')}"></nav>
@@ -518,7 +518,7 @@
       controls.stop.hidden = true;
       message.textContent = (failed ? t('readerPartial') + ' · ' : '') +
         (pages.childElementCount ? t('readerMatches') + ' · ' + pages.childElementCount :
-          t(readable || failed ? 'hubEmpty' : 'readerScan'));
+          t(readable || failed ? 'readerNoMatches' : 'readerScan'));
     };
     controls.text.onclick = () => {
       if (!textMode && !layout) _loadPdfLayout().then(module => { layout = module; });

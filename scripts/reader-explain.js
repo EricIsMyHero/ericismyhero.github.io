@@ -39,7 +39,7 @@
       panel.className = 'reader-explanation';
       panel.setAttribute('aria-labelledby', 'explainTitle');
       panel.innerHTML = `<header><h2 id="explainTitle">${esc(tr('explainAction'))}</h2>
-        <button type="button" aria-label="${esc(tr('hubClose'))}">${ic('x')}</button></header>
+        <button type="button" aria-label="${esc(tr('btnClose'))}">${ic('x')}</button></header>
         <blockquote></blockquote><p role="status"></p>
         <button type="button" class="explain-submit">${esc(tr('explainSend'))}</button>`;
       const submit = panel.querySelector('.explain-submit');

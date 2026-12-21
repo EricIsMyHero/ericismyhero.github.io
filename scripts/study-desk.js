@@ -160,5 +160,5 @@
     if (context.draft) edit(context.draft);
     else list();
   }
-  U.desk = {open,titles};
+  U.desk = {open};
 })(window.UNEC,window.UNECLearning);
