@@ -123,10 +123,6 @@
   margin: 0;
   color: var(--color-text-secondary);
 }
-body[data-route="functions"] #ai-button {
-  visibility: hidden;
-  pointer-events: none;
-}
 @media (max-width: 479px) {
   .functions-filters {
     gap: 4px;

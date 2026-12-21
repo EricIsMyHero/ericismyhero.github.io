@@ -542,7 +542,6 @@
     if (!box) return;
     const m = resolveEntry(r);
     currentMaterial = m;
-    requestAnimationFrame(protectFileActions);
     if (!m) {
       U.currentMaterialTitle = null;
       box.innerHTML = `
@@ -601,25 +600,7 @@
     });
   }
 
-  // The floating assistant must not intercept taps on the file or favorite buttons.
-  let actionObserver;
-  function protectFileActions() {
-    const assistant = $('#ai-button');
-    if (!assistant || !window.IntersectionObserver) return;
-    actionObserver?.disconnect();
-    assistant.classList.remove('over-file-actions');
-    const actions = $('#view-material .md-reader-actions');
-    if (!actions) return;
-    const r = assistant.getBoundingClientRect();
-    const margin = [-r.top, r.right - innerWidth, r.bottom - innerHeight, -r.left];
-    actionObserver = new IntersectionObserver(([entry]) => {
-      assistant.classList.toggle('over-file-actions', entry.isIntersecting);
-    }, { rootMargin: margin.map(v => Math.ceil(v) + 'px').join(' ') });
-    actionObserver.observe(actions);
-  }
-
   function bindDetail() {
-    window.addEventListener('resize', protectFileActions);
     document.addEventListener('click', e => {
       if (e.target.closest('#clearReading')) {
         if (confirm(lang === 'en' ? 'Clear your reading history on this device?' : 'Bu cihazdakı oxu tarixçən silinsin?')) {

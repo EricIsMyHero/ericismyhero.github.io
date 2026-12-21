@@ -90,6 +90,34 @@ def check_home(page, width):
     expect(page.locator('#main-games')).to_be_visible()
 
 
+def check_timer(page, width):
+    page.goto('http://localhost/?splash=off#/timer')
+    assistant = page.locator('#appHeader #homeAssistant')
+    expect(assistant).to_be_in_viewport()
+    expect(page.locator('#ai-button')).to_have_count(0)
+    assistant.click()
+    expect(assistant).to_have_attribute('aria-expanded', 'true')
+    chat = page.locator('#ai-chat')
+    expect(chat).to_be_in_viewport(ratio=0.99)
+    box = chat.bounding_box()
+    assert box['x'] + box['width'] > width * 0.8
+    assert box['y'] >= assistant.bounding_box()['y'] + assistant.bounding_box()['height']
+    chat.locator('#ai-header button').last.click()
+    expect(assistant).to_have_attribute('aria-expanded', 'false')
+    ring = page.locator('.pomodoro-circle-wrap').bounding_box()
+    stats = page.locator('.pomodoro-stat')
+    first, second = stats.first.bounding_box(), stats.last.bounding_box()
+    assert first['x'] >= ring['x'] + ring['width']
+    assert second['y'] >= first['y'] + first['height']
+    expect(page.locator('.pomodoro-stats .pomodoro-dot')).to_have_count(4)
+    assert page.locator('.pomodoro-controls').bounding_box()['y'] >= ring['y'] + ring['height']
+    assert page.evaluate('document.documentElement.scrollWidth') <= width
+    page.locator('#pmode-short').click()
+    expect(page.locator('#pmode-short')).to_have_attribute('aria-pressed', 'true')
+    page.locator('#pmode-focus').click()
+    expect(page.locator('#pomodoro-time')).to_have_text('25:00')
+
+
 def check(browser, width):
     desktop = width >= 1024
     page = browser.new_page(viewport={'width': width, 'height': 768},
@@ -100,6 +128,7 @@ def check(browser, width):
     page.on('pageerror', lambda error: errors.append(error))
     page.add_init_script("localStorage.setItem('unec_speed','full');localStorage.setItem('unec_scene_mode','day')")
     check_home(page, width)
+    check_timer(page, width)
     page.goto('http://localhost/?splash=off#/functions')
     expect(page.locator('#functionsList .function-card')).to_have_count(13)
     assert page.evaluate('document.documentElement.scrollWidth') <= width
@@ -116,6 +145,7 @@ def check(browser, width):
         expect(page.locator('.bn-item')).to_have_count(4)
         page.locator('.bn-item[data-route=courses]').click()
 
+    expect(page.locator('#appHeader #homeAssistant')).to_be_in_viewport()
     track = page.locator('#major-chips')
     expect(track).to_be_visible()
     expect(page.locator('.subject-card').first).to_be_in_viewport()

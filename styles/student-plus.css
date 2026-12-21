@@ -363,10 +363,6 @@
   }
 }
 
-body[data-route="student-plus"] #ai-button {
-  visibility: hidden;
-  pointer-events: none;
-}
 
 .offer-programme-links {
   display: flex;

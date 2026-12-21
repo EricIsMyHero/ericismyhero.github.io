@@ -107,49 +107,15 @@
   box-shadow: 0 0 6px var(--accent);
 }
 
-/* ─── AI Button ──────────────────────────────────────────────── */
-#ai-button {
-  position: fixed;
-  bottom: 100px !important;
-  right: 20px !important;
-  z-index: 9999;
-  width: 46px !important;
-  height: 46px !important;
-  background: linear-gradient(135deg, var(--accent), var(--color-primary));
-  color: var(--color-on-primary);
-  border-radius: 50%;
-  cursor: pointer;
-  font-weight: 800;
-  font-size: 0.7rem !important;
-  letter-spacing: 0.05em;
-  box-shadow: 0 4px 24px var(--border), 0 0 0 0 var(--border);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  animation: aiPulse 3s infinite;
-  user-select: none;
-}
-
-#ai-button:hover {
-  transform: scale(1.1);
-  box-shadow: 0 6px 32px rgba(59,130,246,0.5), 0 0 0 6px var(--glow);
-  animation: none;
-}
-
-@keyframes aiPulse {
-  0%, 100% { box-shadow: 0 4px 24px var(--border), 0 0 0 0 var(--border); }
-  50%       { box-shadow: 0 4px 24px rgba(59,130,246,0.5), 0 0 0 8px rgba(59,130,246,0); }
-}
-
 /* ─── AI Chat ────────────────────────────────────────────────── */
 #ai-chat {
   position: fixed;
-  bottom: 158px !important;
-  right: 16px !important;
+  --chat-top: calc(var(--header-h) + var(--safe-top) + 8px);
+  top: var(--chat-top);
+  right: 16px;
+  max-height: calc(100dvh - var(--chat-top) - var(--nav-h) - var(--safe-bottom) - 8px);
   z-index: 9998;
-  width: 330px;
+  width: min(330px, 100vw - 32px);
   height: 440px;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -486,9 +452,12 @@
 #ai-input-row button:active { transform: scale(0.97); }
 #ai-input-row button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 
-@media (max-width: 480px) {
-  #ai-chat  { bottom: 162px !important; width: calc(100vw - 32px) !important; right: 16px !important; }
-  #ai-button { right: 16px !important; bottom: 100px !important; }
+@media (min-width: 1024px) {
+  #ai-chat {
+    --chat-top: 88px;
+    right: max(var(--page-gutter), (100vw - var(--sidebar-w) - var(--content-width)) / 2 + var(--page-gutter));
+    max-height: calc(100dvh - var(--chat-top) - 16px);
+  }
 }
 
 /* ─── Daha çox menyusu ───────────────────────────────────────── */

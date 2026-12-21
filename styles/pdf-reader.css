@@ -1,5 +1,4 @@
 /* File actions stay together below the material summary. */
-body[data-route=courses] #ai-button.over-file-actions { visibility: hidden; pointer-events: none; }
 #view-material .pdf-rating:empty { display: none; }
 #view-material .md-top + .pdf-rating:empty + .md-section { margin-top: 18px; }
 .md-actions.md-reader-actions { grid-template-columns: repeat(2,minmax(0,1fr)) 52px; }

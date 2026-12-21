@@ -68,6 +68,10 @@ const PREMIUM_PLANS_INFO = [
 function toggleAI() {
   aiOpen = !aiOpen;
   const chat = document.getElementById('ai-chat');
+  const trigger = document.getElementById('homeAssistant');
+  trigger.setAttribute('aria-expanded', String(aiOpen));
+  if (!aiOpen && chat.contains(document.activeElement)) trigger.focus();
+  chat.inert = !aiOpen;
   if (aiOpen) {
     chat.classList.add('ai-open');
     refreshAiAuthState();
