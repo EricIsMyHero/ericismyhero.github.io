@@ -408,7 +408,28 @@
     update(state);
   }
 
+  let closePort, revision=0;
+  function leavePort(){
+    revision++;
+    closePort?.();
+    closePort=null;
+  }
+  window.addEventListener('unec:ownerchange',()=>{
+    if(U.route?.tab==='games'&&U.route.view==='economy')U.renderGames(U.route);
+  });
   U.renderGames = function (route) {
+    leavePort();
+    if(route.view==='economy'){
+      leave();U.towerGame.leave();
+      const current=revision;
+      root.textContent=lang==='en'?'Loading…':'Yüklənir…';
+      import('./economy.mjs').then(({mount})=>{
+        if(current===revision)closePort=mount(root,lang);
+      }).catch(()=>{
+        if(current===revision)root.innerHTML=title('UNEC Economy Simulator',lang==='en'?'Unable to load. Reopen the game.':'Oyun açılmadı. Yenidən yoxla.','games',t('navGames'));
+      });
+      return;
+    }
     if (route.view === 'tower-descent') {
       leave();
       U.towerGame.render(root, title);
@@ -441,6 +462,7 @@
       ? 'Buy and upgrade campus properties on a 3D board with up to four players.'
       : '3D kampusda sahələr alıb inkişaf etdir. Dörd nəfərədək birlikdə oyna.';
     const games = [
+      { id: 'economy', title: 'UNEC Economy Simulator', intro: lang==='en'?'Trade across the Caspian and manage a shipping company for eight weeks.':'Xəzərdə idxal və ixrac et, səkkiz həftə ərzində şirkətini idarə et.', art: ' game-entry-art--port' },
       { id: 'ring-escape', title: l.title, intro: l.intro, art: '' },
       { id: 'tower-descent', title: tower.title, intro: tower.intro, art: ' game-entry-art--tower' },
       { href: 'games/semester-defense/', ...defense, art: ' game-entry-art--defense' },
@@ -458,6 +480,7 @@
 
   window.addEventListener('unec:routechange', event => {
     if (event.detail.tab !== 'games') {
+      leavePort();
       leave();
       U.towerGame.leave();
     }

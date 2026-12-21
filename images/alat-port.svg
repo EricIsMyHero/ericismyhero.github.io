@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 320">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#3287c7"/><stop offset="1" stop-color="#ffe4b3"/></linearGradient>
+ <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#189fb7"/><stop offset="1" stop-color="#00547e"/></linearGradient>
+ <pattern id="waves" width="112" height="27" patternUnits="userSpaceOnUse"><path d="M5 9h44m-4 13h28m13-16h16" stroke="#baeaf2" stroke-width="3" opacity=".43"/></pattern>
+</defs>
+<path fill="url(#sky)" d="M0 0h520v220H0z"/><circle cx="387" cy="93" r="43" fill="#ffefbd"/>
+<path fill="#547797" d="M0 194v-55h50v35h33v-40h38v33h53v-16h53v19h72v-41h31v38h85v-28h70v25h35v49H0z"/>
+<path stroke="#fbb43b" stroke-width="9" fill="none" d="M76 185V84h60v110m-60-47 60-62m-60 0 60 62M49 83h231M59 83l57-49 158 49"/>
+<path stroke="#173652" stroke-width="3" d="M239 86v31m21-31v31"/><path fill="#ff624f" d="M221 116h58v26h-58z"/>
+<path fill="url(#sea)" d="M0 190h520v130H0z"/><path fill="url(#waves)" d="M0 190h520v130H0z"/>
+<path fill="#fff" d="M119 215v-69h67v69z"/><path stroke="#243456" stroke-width="14" d="M112 155h80"/>
+<path fill="#112c4c" d="M80 203h273l83-30-49 75H107z"/><path fill="#ff7150" d="M95 228h305l-13 20H107z"/>
+<path stroke="#ffb334" stroke-width="29" d="M195 185h65m6 0h65"/><path stroke="#db554a" stroke-width="27" d="M267 154h65"/>
+<text x="255" y="222" font-family="sans-serif" font-weight="bold" font-size="18" fill="white" text-anchor="middle" letter-spacing="4">UNEC</text>
+</svg>

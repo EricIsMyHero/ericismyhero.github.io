@@ -1,0 +1,68 @@
+#gamesRoot { scroll-margin-top:85px; }
+.game-entry .game-entry-art--port,.eco-scene { background:#08788f url('../images/alat-port.svg') center/cover no-repeat; }
+.game-entry .game-entry-art--port::after { content:none; }
+.eco { color:var(--text); max-width:1160px; margin:auto; padding-block:15px 40px; font-size:15px; }
+.eco header,.eco header a,.eco button,.eco-actions,.eco-stats,.eco-line,.eco-choices,.eco label {
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+}
+.eco header { margin-bottom:18px; }
+.eco h1 { font-size:clamp(18px,2.3vw,29px); letter-spacing:-.03em; flex:1; }
+.eco h2 { font-size:19px; margin:0 0 14px; }
+.eco button,.eco header a {
+  color:inherit; background:var(--surface2); min-width:44px; min-height:44px; padding:0 10px;
+  border-radius:13px; border:1px solid var(--border); cursor:pointer; justify-content:center;
+  font:inherit; font-size:14px; font-weight:650;
+}
+.eco :is(button,a):hover { border-color:var(--accent2); }
+.eco :focus-visible { outline:2px solid var(--accent2); outline-offset:3px; }
+.eco .ic { width:20px; height:20px; flex:none; }
+.eco button:disabled { cursor:default; opacity:.52; }
+.eco .eco-primary,.eco [aria-pressed=true] { background:var(--accent); color:var(--color-on-primary); }
+.eco .eco-primary { min-height:48px; flex:1; width:100%; }
+.eco-card>.eco-primary { margin-top:15px; }
+.eco-stats { margin:0 0 16px; gap:0; }
+.eco-stats .eco-line { flex:1; display:grid; gap:5px; padding:0 16px; border-left:1px solid var(--border); }
+.eco-stats .eco-line:first-child { padding-left:0; border:0; }
+.eco-stats .eco-line:last-child { padding-right:0; }
+.eco-stats b { font-size:clamp(16px,2vw,23px); font-variant-numeric:tabular-nums; }
+.eco-grid { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(360px,1fr); gap:22px; align-items:start; }
+.eco-scene { position:relative; isolation:isolate; overflow:hidden; border-radius:22px; aspect-ratio:1.34; }
+.eco-scene canvas { position:absolute; width:100%; height:100%; inset:0; touch-action:pan-y; cursor:grab; }
+.eco-scene canvas:active { cursor:grabbing; }
+.eco-route { position:absolute; top:14px; left:14px; z-index:1; pointer-events:none; border-radius:12px; padding:9px 13px; background:#04223ce8; color:white; font-weight:700; font-size:14px; }
+.eco-last { padding:14px 0; font-weight:650; }
+.eco-card,.eco details { background:var(--surface); border:1px solid var(--border); border-radius:19px; padding:20px; }
+.eco fieldset { padding:0; border:0; min-width:0; margin:0 0 12px; }
+.eco legend,.eco label,.eco p,.eco-line span,.eco-disclaimer { font-size:14px; color:var(--color-text-secondary,var(--text)); line-height:1.45; }
+.eco legend { margin-bottom:6px; }
+.eco-choices button { flex:1; min-width:0; overflow-wrap:anywhere; }
+.eco output { font-size:17px; color:var(--text); font-weight:700; }
+#ecoUnits { width:100%; height:32px; margin:0; accent-color:var(--accent2); cursor:pointer; }
+.eco p { margin:9px 0; }
+.eco-line { padding:4px 0; font-variant-numeric:tabular-nums; }
+.eco-line b { text-align:right; }
+.eco-invoice .eco-line:nth-of-type(4) { border-top:1px solid var(--border); margin-top:6px; padding-top:10px; }
+.eco .eco-gain { color:var(--accent2); }
+.eco .eco-loss,.eco [role=alert] { color:var(--color-danger-text,var(--text)); }
+.eco-actions { margin-top:14px; }
+.eco details { padding:14px 16px; margin-bottom:8px; }
+.eco summary { cursor:pointer; font-weight:650; }
+.eco summary span { float:right; }
+.eco-log:not(:empty) { margin:24px 0; }
+.eco-disclaimer { display:block; margin-top:16px; }
+@media(max-width:900px){
+  .eco-grid { grid-template-columns:1fr; gap:8px; }
+  .eco-scene { aspect-ratio:1.75; max-height:360px; }
+  .eco-card { padding:15px; }
+  .eco header { margin-bottom:12px; }
+  .eco-stats .eco-line { padding:0 9px; }
+  .eco-stats .eco-line:first-child { flex:.66; }
+  .eco-stats b { font-size:clamp(13px,4vw,18px); white-space:nowrap; }
+  .eco header h1 { line-height:1.15; }
+  .eco-route { top:8px; left:8px; padding:7px 10px; font-size:12px; }
+  .eco details { padding:11px 12px; }
+}
+@media(max-width:360px){
+  .eco button { padding-inline:5px; font-size:13px; }
+  .eco-stats .eco-line { padding:0 5px; }
+}
