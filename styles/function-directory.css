@@ -151,7 +151,7 @@
 @container (min-width: 680px) {
   #functionsList {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     column-gap: 10px;
   }
   .functions-group { grid-column: 1 / -1; }
@@ -159,7 +159,7 @@
     grid-column: span 3;
   }
   .functions-group:has(#functionsInteractiveGroup) + .functions-group:has(#functionsExtra) {
-    grid-column: span 1;
+    grid-column: span 2;
   }
   .functions-grid:has(> :only-child) { grid-template-columns: 1fr; }
   .functions-filters .chip {

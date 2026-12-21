@@ -58,12 +58,12 @@ body[data-theme="slate"] .tools input[type="date"] { color-scheme: light; }
 
 /* Ortaq "kart" səthi */
 .tl-intro, .tl-loading, .test-config-section, .test-question-card, .test-result-card,
-.dash-rank-card, .dash-stat-card, .dash-streak-msg, .streak-info-panel,
+.dash-stat-card, .dash-streak-msg, .streak-info-panel,
 .pomodoro-card, .exam-form, .req-form, .req-item, .curr-table-wrap {
   border: 1px solid var(--border);
   background: var(--color-surface-elevated);
 }
-.tl-intro, .test-question-card, .test-result-card, .dash-rank-card,
+.tl-intro, .test-question-card, .test-result-card,
 .pomodoro-card {
   background:
     radial-gradient(90% 110% at 100% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 60%),
@@ -459,38 +459,77 @@ body.in-quiz[data-route="tests"] #homeAssistant { opacity: 0; visibility: hidden
 .dash-signout-btn { margin-top: 12px; color: color-mix(in srgb, var(--color-danger) 75%, var(--text)); }
 .dash-signout-btn:hover { background: color-mix(in srgb, var(--color-danger) 12%, transparent); color: color-mix(in srgb, var(--color-danger) 75%, var(--text)); }
 
-/* Səviyyə */
-.dash-rank-card { padding: 16px; border-radius: var(--r-xl); }
-.dash-card-title { margin: 0 0 12px; font-size: 1.0625rem; }
-.dash-rank-header { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
-.dash-rank-icon-wrap {
-  --tone: var(--color-warning);
-  flex: 0 0 auto; display: grid; place-items: center;
-  width: 52px; height: 52px; border-radius: 16px;
-  color: var(--tone-text);
-  background: color-mix(in srgb, var(--tone) 16%, transparent);
-  border: 1px solid color-mix(in srgb, var(--tone) 40%, transparent);
+/* Four study metrics around the current rank. */
+.dash-stats-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  container-type: inline-size;
 }
-.dash-rank-icon-wrap .ic { width: 28px; height: 28px; }
-.dash-rank-title { font-size: 1.125rem; font-weight: 800; }
-.dash-rank-xp { font-size: var(--fs-sm); font-weight: 700; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
-.dash-rank-bar { width: 0; }
-.dash-rank-next { margin-top: 8px; font-size: var(--fs-xs); color: var(--color-text-muted); }
-
-/* Statistika */
-.dash-stats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-@media (min-width: 1024px) { .dash-stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.dash-stat-card { --tone: var(--accent); display: flex; align-items: center; gap: 12px; padding: 14px 12px; border-radius: var(--r-lg); min-width: 0; }
+#dash-rank-next { text-align: center; margin: 12px 0; color: var(--color-text-secondary); font-size: var(--fs-sm); }
+.dash-level {
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  position: absolute;
+  z-index: 1;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: clamp(86px, 26cqi, 110px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: conic-gradient(var(--accent2) var(--progress, 0%), var(--color-border-strong) 0);
+  box-shadow: 0 0 0 6px var(--color-background), 0 6px 18px #00132633;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+}
+.dash-level::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 4px;
+  border-radius: inherit;
+  background: radial-gradient(circle at top, color-mix(in srgb, var(--fc-dash) 20%, var(--color-surface)), var(--color-surface-elevated));
+}
+#dash-rank-icon { display: flex; color: var(--accent2); }
+#dash-rank-icon .ic { width: 20px; height: 20px; }
+#dash-rank-name { font-size: clamp(.8rem, 3.6cqi, 1rem); color: var(--color-text-primary); }
+.dash-stat-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  min-height: 94px;
+  border-radius: var(--r-lg);
+  min-width: 0;
+  background: linear-gradient(125deg, color-mix(in srgb, var(--tone) 10%, transparent), transparent 85%), var(--color-surface-elevated);
+}
+.dash-stat-card:is([data-tone="tests"], [data-tone="gpa"]) { flex-direction: row-reverse; text-align: right; }
+.dash-stat-card:is([data-tone="tests"], [data-tone="gpa"]) .dash-stat-top { justify-content: end; }
+.dash-stat-card:is([data-tone="streak"], [data-tone="xp"]) { padding-right: 56px; }
+.dash-stat-card:is([data-tone="tests"], [data-tone="gpa"]) { padding-left: 56px; }
+@container (max-width: 409px) {
+  .dash-stat-card { flex-direction: column; align-items: start; gap: 5px; padding: 10px; }
+  .dash-stat-card:is([data-tone="tests"], [data-tone="gpa"]) { flex-direction: column; align-items: end; padding-left: 46px; }
+  .dash-stat-card:is([data-tone="streak"], [data-tone="xp"]) { padding-right: 46px; }
+  .dash-stat-card .dash-stat-icon { width: 30px; height: 30px; border-radius: 10px; }
+  .dash-stat-icon .ic { width: 18px; height: 18px; }
+}
 .dash-stat-card[data-tone="streak"] { --tone: #FF9B38; }
 .dash-stat-card[data-tone="tests"]  { --tone: var(--fc-tests); }
 .dash-stat-card[data-tone="xp"]     { --tone: #F2C230; }
 .dash-stat-card[data-tone="gpa"]    { --tone: var(--fc-gpa); }
 .dash-stat-icon { flex: 0 0 auto; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; color: var(--tone-text); background: color-mix(in srgb, var(--tone) 18%, transparent); }
-.dash-stat-body { min-width: 0; }
-.dash-stat-top { display: flex; align-items: baseline; gap: 4px; }
+.dash-stat-body { min-width: 0; max-width:100%; overflow-wrap:anywhere; }
+.dash-stat-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; }
 .dash-stat-val { font-size: 1.5rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .dash-stat-unit { font-size: var(--fs-xs); color: var(--color-text-muted); }
-.dash-stat-label { font-size: var(--fs-xs); color: var(--color-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dash-stat-label { font-size: var(--fs-xs); color: var(--color-text-secondary); }
 
 /* Streak vəziyyəti */
 .dash-streak-msg {
@@ -549,25 +588,52 @@ body.in-quiz[data-route="tests"] #homeAssistant { opacity: 0; visibility: hidden
 
 /* Badgelər */
 .dash-badges-count { font-size: var(--fs-sm); font-weight: 800; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
-.dash-badges-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-@media (min-width: 560px)  { .dash-badges-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (min-width: 1024px) { .dash-badges-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
-.badge-item {
-  --tone: var(--color-warning);
-  display: flex; flex-direction: column; align-items: center; gap: 8px;
-  padding: 14px 6px 12px;
-  text-align: center;
-  border: 1px solid var(--border); border-radius: var(--r-lg);
-  background: var(--color-surface-elevated);
+.dash-badges-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
 }
-.badge-item-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; color: var(--color-text-muted); background: var(--color-surface-inner); }
-.badge-item-icon .ic { width: 24px; height: 24px; }
-.badge-item-name { font-size: 0.6875rem; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; color: var(--color-text-secondary); }
-.badge-earned { border-color: color-mix(in srgb, var(--tone) 50%, transparent); background: color-mix(in srgb, var(--tone) 8%, var(--color-surface-elevated)); }
-.badge-earned .badge-item-icon { color: var(--tone-text); background: color-mix(in srgb, var(--tone) 20%, transparent); }
-.badge-earned .badge-item-name { color: var(--color-text-primary); }
-.badge-locked .badge-item-icon { opacity: 0.7; }
-.badge-locked { opacity: 0.8; }
+.badge-item, .badge-item-icon { display: grid; place-items: center; }
+.badge-item {
+  min-height: 54px;
+  padding: 6px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border);
+  background: var(--color-surface-elevated);
+  cursor: pointer;
+}
+.badge-item-icon {
+  width: 40px; height: 40px; border-radius: 50%;
+  color: var(--color-text-muted);
+  background: var(--color-surface-inner);
+}
+.badge-item-icon .ic { width: 23px; height: 23px; }
+.badge-earned {
+  border-color: color-mix(in srgb, var(--color-warning) 52%, var(--border));
+  background: linear-gradient(145deg, color-mix(in srgb, var(--color-warning) 14%, var(--color-surface)), var(--color-surface-elevated));
+}
+.badge-earned .badge-item-icon, #dash-badge-detail[data-earned="true"] .badge-item-icon {
+  background: linear-gradient(145deg, #ffe394, #f5ac39);
+  color: #573201;
+  box-shadow: inset 0 0 0 3px #fff4, 0 2px 8px #85531226;
+}
+.badge-item:hover, .badge-item:focus-visible { border-color: var(--accent2); }
+#dash-badge-detail {
+  width: min(340px, 90vw);
+  margin: auto;
+  padding: 24px;
+  text-align: center;
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  background: var(--color-surface-elevated);
+  color: var(--color-text-primary);
+}
+#dash-badge-detail::backdrop { background: #020d20b8; }
+#dash-badge-detail .badge-item-icon { margin: auto; width: 54px; height: 54px; }
+#dash-badge-detail h3 { margin: 14px 0 6px; }
+#dash-badge-detail p { margin: 0 0 12px; color: var(--color-text-secondary); }
+#dash-badge-state { color: var(--accent2); font-size: var(--fs-sm); }
+#dash-badge-detail button { margin-top: 18px; width: 100%; }
 
 /* Badge / XP bildirişlərində ikon (köhnə şrift ikonu əvəz olunub) */
 .badge-toast-icon .ic { width: 34px; height: 34px; color: var(--accent2); }

@@ -448,10 +448,12 @@
       return;
     }
     leave();
-    const recordsName = lang === 'en' ? 'Arena records' : 'Arena rekordları';
+    const recordsName = t('navArenaRecords');
     if (route.view === 'records') {
       const intro = lang === 'en' ? 'Compare scores on the Arena leaderboards.' : 'Arena cədvəllərində nəticələri müqayisə et.';
-      root.innerHTML = title(recordsName, intro, 'games', t('navGames')) + '<div class="game-meta-directory"></div>';
+      root.innerHTML = title(recordsName, intro, 'games', t('navGames')) + '<div class="game-meta-directory"></div>' +
+        '<section class="semester-leaderboard function-panel" id="semester-leaderboard" aria-labelledby="semester-board-title"></section>';
+      window.UNECSemesterDashboard.renderBoard();
       progress.mount($('.game-meta-directory', root), { language: lang, fullRecords: true });
       return;
     }

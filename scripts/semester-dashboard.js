@@ -17,47 +17,38 @@
     palette: ['Ad rəngi', 'Name color'], effect: ['Ad effekti', 'Name effect'], title: ['Titul', 'Title']
   };
   const parts = ['character', 'head', 'outfit', 'accessory', 'mood', 'backdrop', 'pet', 'border', 'pose'];
-  const games = [
-    ['ring-escape', 'target', 'Halqadan çıxış', 'Ring Escape'],
-    ['tower-descent', 'layers', 'Qüllə enişi', 'Tower Descent'],
-    ['semester-defense', 'landmark', 'Semestr müdafiəsi', 'Semester Defense']
-  ];
   const words = {
     az: {
       wardrobe: 'Tələbə qarderobu', balance: 'Semestr Xalı',
       local: 'Bu brauzerdə hesabına bağlı saxlanılır.',
-      earned: 'Ümumi qazanılan', spent: 'Xərclənən', availablePoints: 'Xərclənə bilən',
+      earned: 'Qazanılan', spent: 'Xərclənən', availablePoints: 'Balans',
       buy: price => 'Al · ' + price + ' xal', missing: points => points + ' xal çatmır.',
       bought: 'Əşya inventara əlavə edildi. Taxmaq üçün görünüşü yadda saxla.',
       purchaseError: 'Dəyişikliyi yadda saxlamaq olmadı. Yenidən cəhd et.', preview: 'Önizləmə',
       bosses: 'KƏSR-i məğlub et', scholar: 'Əlaçı təqaüdünə yüksəl', fourFronts: 'Dörd aktiv girişli dalğanı tamamla',
       triad: 'Hər üç oyundan xal qazan', available: 'Açıqdır', selected: 'Seçilib',
       avatar: 'Profil şəklimin yerində bu avatarı göstər', save: 'Yadda saxla', close: 'Bağla',
-      shuffle: 'Görünüşü qarışdır', records: 'Arena rekordları', sample: 'Tələbə',
+      shuffle: 'Görünüşü qarışdır', sample: 'Tələbə',
       board: 'Semestr müdafiəsi liderləri', reached: 'dalğa', cleared: 'tamamlanıb', empty: 'Hələ dalğa rekordu yoxdur.',
       boardGlobal: 'Bütün oyunçular arasında ən yüksək dalğalar.', loading: 'Qlobal rekordlar yüklənir…',
       unavailable: 'Qlobal rekordları yükləmək olmadı.', retry: 'Yenilə',
-      play: 'Kampusu müdafiə et', wallet: 'Arena irəliləyişi', how: 'Xallar necə qazanılır?',
-      walletNote: 'Hər oyunun xal həddini keçdikdə qazancın bu balansa əlavə olunur.',
-      rules: (boss, semester) => `Semestr müdafiəsində hər məğlub KƏSR +${boss}, ilk 15 dalğanı tamamlamaq isə +${semester} Semestr Xalı verir.`
+      play: 'Kampusu müdafiə et', wallet: 'Arena irəliləyişi',
     },
     en: {
       wardrobe: 'Student Wardrobe', balance: 'Semester Points',
       local: 'Linked to your account in this browser.',
-      earned: 'Lifetime earned', spent: 'Spent', availablePoints: 'Available to spend',
+      earned: 'Earned', spent: 'Spent', availablePoints: 'Balance',
       buy: price => 'Buy · ' + price + ' points', missing: points => points + ' more points needed.',
       bought: 'Item added to your inventory. Save your look to equip it.',
       purchaseError: 'Could not save the change. Try again.', preview: 'Preview',
       bosses: 'Defeat a Retake boss', scholar: 'Reach the Honors scholarship tier', fourFronts: 'Clear a wave with four active portals',
       triad: 'Earn points in all three games', available: 'Unlocked', selected: 'Selected',
       avatar: 'Show this avatar in place of my profile photo', save: 'Save', close: 'Close',
-      shuffle: 'Shuffle look', records: 'Arena records', sample: 'Student',
+      shuffle: 'Shuffle look', sample: 'Student',
       board: 'Semester Defense leaders', reached: 'wave', cleared: 'cleared', empty: 'No wave records yet.',
       boardGlobal: 'The highest waves reached by all players.', loading: 'Loading global records…',
       unavailable: 'Global records could not be loaded.', retry: 'Refresh',
-      play: 'Defend the campus', wallet: 'Arena progress', how: 'How do I earn points?',
-      walletNote: 'Points earned by reaching each game’s score threshold are added to this balance.',
-      rules: (boss, semester) => `In Semester Defense, each Retake boss grants +${boss} and clearing the first 15 waves grants +${semester} Semester Points.`
+      play: 'Defend the campus', wallet: 'Arena progress',
     }
   };
   const language = () => typeof lang !== 'undefined' && lang === 'en' ? 'en' : 'az';
@@ -73,10 +64,10 @@
     return semester.nameplate(name, look) + badge(semester.title(look, locale));
   }
 
-  function renderBoard(locale) {
+  function renderBoard(locale = language()) {
     const board = get('semester-leaderboard'), l = words[locale];
-    const activeTab = window.UNEC?.route?.tab ?? document.body.dataset.route;
-    const { rows: ranked, known, failed } = arena.board(arena.waves, activeTab === 'dashboard');
+    if (!board || window.UNEC?.route?.view !== 'records') return;
+    const { rows: ranked, known, failed } = arena.board(arena.waves, true);
     const status = failed ? l.unavailable : known ? l.empty : l.loading;
     board.innerHTML = `<div class="semester-board-head">
       <span class="semester-board-icon">${icon('trophy')}</span>
@@ -97,23 +88,16 @@
 
   function renderWallet(data, locale) {
     const l = words[locale], wallet = get('semester-wallet');
-    const detailsOpen = wallet.querySelector('details')?.open;
-    const view = locale === 'az' ? 2 : 3;
-    wallet.innerHTML = `<div class="semester-wallet-heading">
-      <div><h2 id="semester-wallet-title">${l.wallet}</h2><p>${l.walletNote}</p></div>
-      <div class="semester-wallet-total">${icon('sparkles')}<strong id="dash-semester-balance">${data.available}</strong><span>${l.availablePoints}</span></div>
-    </div>
-    <p class="semester-wallet-totals">${l.earned} <strong>${data.points}</strong> · ${l.spent} <strong>${data.spent}</strong> ${l.balance}</p>
-    <ul class="semester-wallet-games">${games.map(game => `<li>
-      ${icon(game[1])}<span>${game[view]}</span><strong>+${data.byGame[game[0]]}</strong>
-    </li>`).join('')}</ul>
-    <details ${detailsOpen ? 'open' : ''}><summary>${l.how}</summary><p>${l.rules(semester.rewards.boss, semester.rewards.semester)} <a href="#/games/records">${l.records}</a></p></details>`;
+    wallet.innerHTML = `<h2 id="semester-wallet-title">${icon('sparkles')}${l.wallet}</h2>
+      <dl>
+        <div><dt>${l.availablePoints}</dt><dd id="dash-semester-balance">${data.available}</dd></div>
+        <div><dt>${l.earned}</dt><dd>${data.points}</dd></div>
+        <div><dt>${l.spent}</dt><dd>${data.spent}</dd></div>
+      </dl>`;
   }
 
   function render(user = userNow(), name = user ? nameNow(user) : '') {
     const locale = language(), l = words[locale], rows = semester.records(), scores = semester.gameRecords();
-    renderBoard(locale);
-    get('dash-arena-link').textContent = l.records;
     if (!user) {
       get('semester-wallet').replaceChildren();
       return;
@@ -292,11 +276,11 @@
       renderCatalog('update');
     }
   });
-  get('semester-leaderboard').addEventListener('click', event => {
+  get('gamesRoot').addEventListener('click', event => {
     if (event.target.closest('[data-arena-retry]')) arena.refresh();
   });
   window.addEventListener('unec:arenachange', () => {
-    if (document.body.dataset.route === 'dashboard') renderBoard(language());
+    renderBoard(language());
   });
   window.addEventListener('unec:routechange', event => {
     if (event.detail.tab === 'dashboard') render();
@@ -309,5 +293,5 @@
   window.addEventListener('unec:langchange', () => {
     if (document.body.dataset.route === 'dashboard') render();
   });
-  window.UNECSemesterDashboard = { render };
+  window.UNECSemesterDashboard = { render, renderBoard };
 })();

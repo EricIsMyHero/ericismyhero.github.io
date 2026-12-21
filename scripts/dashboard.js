@@ -45,6 +45,16 @@ function renderProfileChoices(profile) {
   fill('dash-major-input', _profileMajorOptions(), profile?.major, 'dashEditMajorSelect');
 }
 
+for (const event of ['unec:routechange', 'unec:ownerchange', 'unec:authchange']) {
+  window.addEventListener(event, () => document.getElementById('dash-badge-detail')?.close());
+}
+
+document.getElementById('dash-level').addEventListener('click', event => {
+  const hint = document.getElementById('dash-rank-next');
+  hint.hidden = !hint.hidden;
+  event.currentTarget.setAttribute('aria-expanded', String(!hint.hidden));
+});
+
 // ── Dashboard tab render ──────────────────────────────────────
 function renderDashboard() {
   const profile  = getProfile();
@@ -66,28 +76,32 @@ function renderDashboard() {
   document.getElementById('dash-date').textContent      = _formatDate();
 
   // Profil kartı — şəxsiyyət + faktlar
-  _renderProfileCard(user, profile, rankInfo, solved);
+  _renderProfileCard(user, profile);
 
   // Statistika kartları
   document.getElementById('dash-streak').textContent    = streak;
   document.getElementById('dash-solved').textContent    = solved;
   document.getElementById('dash-xp').textContent        = xp;
 
+  if (lang === 'en') {
+    document.querySelector('[data-i18n="dashDayUnit"]').textContent = streak === 1 ? 'day' : 'days';
+    document.querySelector('[data-i18n="dashTestUnit"]').textContent = solved === 1 ? 'exam' : 'exams';
+  }
+
   // GPA
   _loadDashGpa(user.uid);
 
-  // Rank + progress bar
+  // Level in the center of the statistics grid
   document.getElementById('dash-rank-icon').innerHTML    = _dashIcon(rankInfo.rank.icon);
   document.getElementById('dash-rank-name').textContent  = rankInfo.rank.name;
-  document.getElementById('dash-rank-xp').textContent    = `${xp} XP`;
   document.getElementById('dash-rank-next').textContent  =
     rankInfo.nextRank
       ? t('dashRankNext').replace('{rank}', rankInfo.nextRank.name).replace('{xp}', rankInfo.nextRank.minXP - xp)
       : t('dashRankMax');
-  setTimeout(() => {
-    const bar = document.getElementById('dash-rank-bar');
-    if (bar) bar.style.width = rankInfo.progress + '%';
-  }, 100);
+  const level = document.getElementById('dash-level');
+  level.style.setProperty('--progress', rankInfo.progress + '%');
+  level.setAttribute('aria-expanded', 'false');
+  document.getElementById('dash-rank-next').hidden = true;
 
   // Son quiz nəticələri
   _loadRecentQuizzes(user.uid);
@@ -100,7 +114,7 @@ function renderDashboard() {
 }
 
 // ── Profil kartı — avatar, ad, email, faktlar ────────────────
-function _renderProfileCard(user, profile, rankInfo, solved) {
+function _renderProfileCard(user, profile) {
   const avatarEl = document.getElementById('dash-avatar');
   const nameEl   = document.getElementById('dash-pname');
   const emailEl  = document.getElementById('dash-pemail');
@@ -116,8 +130,6 @@ function _renderProfileCard(user, profile, rankInfo, solved) {
   setFact('dash-fact-faculty', _profileChoiceLabel(profile?.faculty, _profileFacultyOptions()));
   setFact('dash-fact-major',   _profileChoiceLabel(profile?.major, _profileMajorOptions()));
   setFact('dash-fact-year',    _yearLabel(profile?.year) || '—');
-  setFact('dash-fact-rank',    rankInfo.rank.name);
-  setFact('dash-fact-solved',  String(solved));
   window.UNECSemesterDashboard?.render(user, name);
 }
 
@@ -166,14 +178,14 @@ async function handleProfileUpdate() {
 }
 
 async function _loadDashGpa(uid) {
+  document.getElementById('dash-gpa').textContent = '—';
   try {
     const snap = await getDb().collection('users').doc(uid)
                               .collection('gpa').doc('main').get();
+    if (getCurrentUser()?.uid !== uid) return;
     const gpa  = snap.exists ? (snap.data().current || 0) : 0;
     document.getElementById('dash-gpa').textContent = gpa ? gpa.toFixed(1) : '—';
-  } catch (_) {
-    document.getElementById('dash-gpa').textContent = '—';
-  }
+  } catch (_) { /* Keep the placeholder. */ }
 }
 
 async function _loadRecentQuizzes(uid) {
@@ -188,7 +200,7 @@ async function _loadRecentQuizzes(uid) {
     if (!container) return;
 
     if (snap.empty) {
-      container.innerHTML = `<div class="dash-empty">${_dashIcon('clipboard-check')}<span>${t('dashNoTests')}</span></div>`;
+      container.innerHTML = `<div class="dash-empty">${UNEC.ic('clipboard-check')}<span>${t('dashNoTests')}</span></div>`;
       return;
     }
 

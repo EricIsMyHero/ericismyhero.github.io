@@ -128,6 +128,7 @@ function _badgeEsc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 function _badgeIcon(name) {
+  if (name === 'flag') return window.UNEC?.ic?.('flag') || '';
   return (window.UNEC && UNEC.mi) ? UNEC.mi(name) : '';
 }
 
@@ -198,15 +199,28 @@ window.renderBadges = function (progress) {
 
   const earned = new Set(progress.badges || []);
 
-  container.innerHTML = BADGE_DEFS.map(def => {
+  const dialog = document.getElementById('dash-badge-detail');
+  if (dialog.open) dialog.close();
+  container.replaceChildren(...BADGE_DEFS.map(def => {
     const has = earned.has(def.id);
-    return `
-      <div class="badge-item ${has ? 'badge-earned' : 'badge-locked'}" title="${_badgeEsc(_badgeText(def, 'desc'))}">
-        <div class="badge-item-icon">${_badgeIcon(def.icon)}</div>
-        <div class="badge-item-name">${_badgeEsc(_badgeText(def, 'name'))}</div>
-        <span class="sr-only">${_badgeEsc(has ? t('badgeEarned') : t('badgeLocked'))}</span>
-      </div>`;
-  }).join('');
+    const name = _badgeText(def, 'name');
+    const state = t(has ? 'badgeEarned' : 'badgeLocked');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'badge-item ' + (has ? 'badge-earned' : 'badge-locked');
+    button.setAttribute('aria-label', name + ' · ' + state);
+    button.setAttribute('aria-haspopup', 'dialog');
+    button.innerHTML = `<span class="badge-item-icon" aria-hidden="true">${_badgeIcon(def.icon)}</span>`;
+    button.addEventListener('click', () => {
+      dialog.dataset.earned = String(has);
+      dialog.querySelector('.badge-item-icon').innerHTML = _badgeIcon(def.icon);
+      dialog.querySelector('#dash-badge-name').textContent = name;
+      dialog.querySelector('#dash-badge-rule').textContent = _badgeText(def, 'rule');
+      dialog.querySelector('#dash-badge-state').textContent = state;
+      dialog.showModal();
+    });
+    return button;
+  }));
 
   // Say
   const countEl = document.getElementById('dash-badges-count');

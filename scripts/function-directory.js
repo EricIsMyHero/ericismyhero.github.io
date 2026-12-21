@@ -33,6 +33,7 @@
     ] },
     { key: 'functionsExtra', items: [
       ['games', ['extra']],
+      ['arena-records', ['extra']],
     ] },
     { key: 'functionsOtherGroup', compact: true, items: [
       ['courses', ['academic']],
@@ -42,6 +43,7 @@
     ] },
   ];
   const entries = new Map(NAV.map(item => [item.id, item]));
+  entries.set('arena-records', { id: 'arena-records', key: 'navArenaRecords', icon: 'trophy', route: '/games/records', fc: 'plan' });
   entries.set('favorites', { id: 'favorites', key: 'moreFavorites', icon: 'star', route: '/materials/all?fav=1', fc: 'plan' });
   const desktop = matchMedia('(min-width: 1024px)');
   const available = id => id !== 'support' || !desktop.matches;

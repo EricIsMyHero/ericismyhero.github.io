@@ -134,7 +134,7 @@
   <link rel="stylesheet" href="styles/gpa.css?v=20261122-contrast">
   <link rel="stylesheet" href="styles/dashboard.css?v=20261123-profile">
   <link rel="stylesheet" href="styles/arena-identity.css?v=20261127-arena">
-  <link rel="stylesheet" href="styles/semester-dashboard.css?v=20261127-shop">
+  <link rel="stylesheet" href="styles/semester-dashboard.css?v=dashboard-2">
   <link rel="stylesheet" href="styles/chat.css?v=20261122-contrast">
   <link rel="stylesheet" href="styles/ratings.css?v=20261122-contrast">
   <link rel="stylesheet" href="styles/tokens.css?v=functions-groups-1">
@@ -143,13 +143,13 @@
   <link rel="stylesheet" href="styles/pdf-reader.css?v=compact-actions-1">
   <link rel="stylesheet" href="styles/study-desk.css?v=1">
   <link rel="stylesheet" href="styles/planner.css?v=1">
-  <link rel="stylesheet" href="styles/tools.css?v=compact-timer-1">
+  <link rel="stylesheet" href="styles/tools.css?v=dashboard-2">
   <link rel="stylesheet" href="styles/written.css?v=study-review-1">
   <link rel="stylesheet" href="styles/support.css?v=20261122-contrast">
   <link rel="stylesheet" href="styles/legacy.css?v=20261106-3">
   <link rel="stylesheet" href="styles/compass.css?v=compact-timer-1">
   <link rel="stylesheet" href="styles/career.css?v=20261119-function-pages">
-  <link rel="stylesheet" href="styles/function-directory.css?v=functions-groups-1">
+  <link rel="stylesheet" href="styles/function-directory.css?v=dashboard-2">
   <link rel="stylesheet" href="styles/function-pages.css?v=course-layout-1">
 
   <link rel="stylesheet" href="styles/economy.css?v=1">
@@ -1124,7 +1124,7 @@
                 <h2 id="dash-greeting" class="dash-greeting"></h2>
                 <p id="dash-date" class="dash-date"></p>
               </div>
-              <a href="#/games/records" class="btn btn--secondary"><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg><span id="dash-arena-link">Arena rekordları</span></a>
+
             </section>
 
             <div class="dash-col dash-col--side">
@@ -1158,14 +1158,6 @@
                     <dt><span class="dash-fact-icon" aria-hidden="true"><svg class="ic"><use href="#i-graduation-cap"/></svg></span><span class="dash-fact-label" data-i18n="dashFactYear">Kurs</span></dt>
                     <dd class="dash-fact-val" id="dash-fact-year">—</dd>
                   </div>
-                  <div class="dash-fact">
-                    <dt><span class="dash-fact-icon" aria-hidden="true"><svg class="ic"><use href="#i-zap"/></svg></span><span class="dash-fact-label" data-i18n="dashFactRank">Səviyyə</span></dt>
-                    <dd class="dash-fact-val" id="dash-fact-rank">—</dd>
-                  </div>
-                  <div class="dash-fact">
-                    <dt><span class="dash-fact-icon" aria-hidden="true"><svg class="ic"><use href="#i-target"/></svg></span><span class="dash-fact-label" data-i18n="dashFactSolved">Həll edilən test</span></dt>
-                    <dd class="dash-fact-val" id="dash-fact-solved">0</dd>
-                  </div>
                 </dl>
 
                 <!-- Redaktə rejimi -->
@@ -1198,20 +1190,6 @@
 
                 <button class="btn btn--ghost btn--block dash-signout-btn" type="button" onclick="signOut()"><svg class="ic"><use href="#i-log-out"/></svg><span data-i18n="dashSignOut">Çıxış</span></button>
               </section>
-
-              <!-- Səviyyə -->
-              <section class="dash-rank-card" aria-labelledby="dash-level-title">
-                <h2 class="dash-card-title" id="dash-level-title" data-i18n="dashLevel">Səviyyə</h2>
-                <div class="dash-rank-header">
-                  <span class="dash-rank-icon-wrap" id="dash-rank-icon" aria-hidden="true"></span>
-                  <div class="dash-rank-info">
-                    <div class="dash-rank-title" id="dash-rank-name">Freshman</div>
-                    <div class="dash-rank-xp" id="dash-rank-xp">0 XP</div>
-                  </div>
-                </div>
-                <div class="progress-bar dash-rank-bar-bg"><i class="dash-rank-bar" id="dash-rank-bar"></i></div>
-                <div class="dash-rank-next" id="dash-rank-next"></div>
-              </section>
             </div>
 
             <div class="dash-col dash-col--main">
@@ -1221,6 +1199,11 @@
               <section aria-labelledby="dash-stats-title">
                 <div class="section-head"><h2 id="dash-stats-title" data-i18n="dashStatistics">Statistika</h2></div>
                 <div class="dash-stats-grid">
+                  <button type="button" class="dash-level" id="dash-level" aria-expanded="false" aria-controls="dash-rank-next">
+                    <span id="dash-rank-icon" aria-hidden="true"></span>
+                    <strong id="dash-rank-name"></strong>
+                    <span data-i18n="dashLevel">Səviyyə</span>
+                  </button>
                   <div class="dash-stat-card" data-tone="streak">
                     <span class="dash-stat-icon" aria-hidden="true"><svg class="ic"><use href="#i-flame"/></svg></span>
                     <div class="dash-stat-body">
@@ -1251,6 +1234,7 @@
                   </div>
                 </div>
 
+                <p id="dash-rank-next" hidden></p>
                 <!-- Streak vəziyyəti -->
                 <button type="button" id="dash-streak-msg" class="dash-streak-msg" onclick="toggleStreakInfo()" aria-expanded="false" aria-controls="streak-info-panel">
                   <span id="dash-streak-msg-icon" class="dash-streak-msg-icon" aria-hidden="true"></span><span id="dash-streak-msg-text" class="dash-streak-msg-text"></span>
@@ -1281,14 +1265,21 @@
               <section class="dash-section" aria-labelledby="dash-badges-title">
                 <div class="section-head">
                   <h2 id="dash-badges-title" data-i18n="dashBadges">Badgelər</h2>
-                  <span class="dash-badges-count" id="dash-badges-count">0/14</span>
+                  <span class="dash-badges-count" id="dash-badges-count">0/16</span>
                 </div>
                 <div class="dash-badges-grid" id="dash-badges-grid"></div>
+                <dialog id="dash-badge-detail" aria-labelledby="dash-badge-name" aria-describedby="dash-badge-rule">
+                  <span class="badge-item-icon" aria-hidden="true"></span>
+                  <h3 id="dash-badge-name"></h3>
+                  <p id="dash-badge-rule"></p>
+                  <strong id="dash-badge-state"></strong>
+                  <form method="dialog"><button type="submit" class="btn btn--secondary" data-i18n="dashBadgeClose">Bağla</button></form>
+                </dialog>
               </section>
             </div>
 
           </div>
-          <section class="semester-leaderboard function-panel" id="semester-leaderboard" aria-labelledby="semester-board-title"></section>
+
         </div>
       </div>
 
@@ -2514,7 +2505,7 @@
 <script src="data/material-identities.js?v=20261114-catalog"></script>
 <script src="pdfs.js?v=20261114-majors"></script>
 <script src="scripts/i18n.js?v=compact-actions-1"></script>
-<script src="scripts/i18n-app.js?v=functions-groups-1"></script>
+<script src="scripts/i18n-app.js?v=dashboard-2"></script>
 <script src="scripts/data-utils.js?v=campus-1"></script>
 <script src="scripts/study-data.js?v=desk-1"></script>
 <script src="scripts/ui.js?v=regions-1"></script>
@@ -2530,14 +2521,14 @@
 <script src="scripts/chat.js?v=web-reader-3"></script>
 <script src="scripts/ratings.js?v=web-reader-3"></script>
 <script src="scripts/requests.js?v=20261106-3"></script>
-<script src="scripts/dashboard.js?v=web-reader-3"></script>
-<script src="scripts/semester-dashboard.js?v=web-reader-3"></script>
+<script src="scripts/dashboard.js?v=dashboard-2"></script>
+<script src="scripts/semester-dashboard.js?v=dashboard-2"></script>
 <script src="scripts/payments.js?v=web-reader-3"></script>
 <script src="scripts/curriculum-progress.js?v=20261106-4"></script>
 <script src="data/curriculum-pdf.js?v=20261114-majors"></script>
 <script src="scripts/curriculum-source.js?v=20261114-majors"></script>
 <script src="scripts/curriculum.js?v=20261114-curriculum-clean"></script>
-<script src="scripts/badges.js?v=missions-1"></script>
+<script src="scripts/badges.js?v=dashboard-2"></script>
 <script src="scripts/timer.js?v=aquarium-1"></script>
 <script src="scripts/app-core.js?v=functions-groups-1"></script>
 <script src="scripts/search-index.js?v=1"></script>
@@ -2549,14 +2540,14 @@
 <script src="data/compass-catalog.js?v=20261122-routes"></script>
 <script src="scripts/compass.js?v=search-1"></script>
 <script src="scripts/career.js?v=local-find-1"></script>
-<script src="scripts/function-directory.js?v=functions-groups-1"></script>
+<script src="scripts/function-directory.js?v=dashboard-2"></script>
 <script src="data/student-offers.js?v=20261122-offers"></script>
 <script src="data/student-offers-catalog.js?v=20261122-offers"></script>
 <script src="data/student-offer-details.js?v=20261122-offers"></script>
 <script src="scripts/game-progress.js?v=study-review-1"></script>
 <script src="scripts/tower-scene.js?v=20261127-records"></script>
 <script src="scripts/tower-descent.js?v=20261127-records"></script>
-<script src="scripts/games.js?v=dice-1"></script>
+<script src="scripts/games.js?v=dashboard-2"></script>
 <script src="scripts/student-plus.js?v=study-1"></script>
 <script src="scripts/study-home.js?v=glass-quick-1"></script>
 <script src="scripts/news-cover.js?v=2"></script>
