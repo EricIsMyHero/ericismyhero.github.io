@@ -31,13 +31,16 @@
     uid = L.owner();
     const saved = L.read('planner', uid)[0];
     state = saved || {classes:[], plans:{}, major:getSelectedMajor(), term:1, scope:id(), sequence:0};
+    if (uid && UNECStudy.owns(uid)) state.classes = L.read("lessons",uid);
     cursor = P.today();
     editing = draft = selected = null;
     render();
   }
   function save(changes) {
     const next = {...state, ...changes, sequence:state.sequence+1};
-    if (!L.write('planner', uid, [next])) {
+    const sync = uid && UNECStudy.owns(uid);
+    if (!L.write('planner', uid, [sync ? {...next, classes:[]} : next]) ||
+        (sync && changes.classes && !L.write('lessons', uid, changes.classes))) {
       alert(tr('Dəyişiklik yadda saxlanılmadı.', 'Could not save changes.'));
       return false;
     }
@@ -202,7 +205,7 @@
     document.getElementById('study-subjects').innerHTML = options(subjects().map(s=>[s,s]));
     root.innerHTML = `<header><h2 id="planner-title">${tr('Dərs cədvəli','Study planner')}</h2>
       ${button('export',tr('Təqvimə əlavə et (.ics)','Export calendar (.ics)'))}</header>
-      <p>${tr('Bakı vaxtı · Cədvəl və hazırlıq seçimləri bu cihazda saxlanılır.','Baku time · Timetable and study preferences are saved on this device.')}</p>
+      <p>${tr('Bakı vaxtı · Hesaba daxil olduqda cədvəl sinxronlaşdırılır. Hazırlıq seçimləri cihazda qalır.','Baku time · Classes sync when signed in. Study preferences stay on this device.')}</p>
       <div class="pl-actions">${modes.map(([k,text])=>button(k,text,k===view)).join('')}</div>
       ${view==='plan'?preparation():schedule()}`;
   }
@@ -329,7 +332,7 @@
     render();
   });
   window.addEventListener('unec:studychange', e=>{
-    if (e.detail.source==='account') reset();
+    if (e.detail.source==='account' || e.detail.keys.includes('lessons')) reset();
     else if (e.detail.keys.includes('exam_countdowns')) { draft = null; render(); }
   });
   window.addEventListener('storage',e=>{ if (e.key===L.key('planner',uid)) reset(); });

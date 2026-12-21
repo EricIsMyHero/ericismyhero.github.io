@@ -2,7 +2,7 @@
 import { verifyIdToken } from './payments.js';
 import * as firestore from './firestore.js';
 
-export const STUDY_KEYS = ['favorites', 'unec_compass_saved', 'unec_gpa_subjects', 'unec_gpa_history', 'exam_countdowns', 'home_shortcuts'];
+export const STUDY_KEYS = ['favorites', 'unec_compass_saved', 'unec_gpa_subjects', 'unec_gpa_history', 'exam_countdowns', 'home_shortcuts', 'mistakes', 'lessons', 'bookmarks', 'cards'];
 const shortcutIds = new Set(['tests', 'gpa', 'requests', 'curriculum', 'compass', 'career',
   'student-plus', 'timer', 'games', 'dashboard', 'courses', 'favorites', 'support']);
 const sets = new Set(['favorites', 'unec_compass_saved']);
@@ -26,6 +26,37 @@ export function validateStudyValue(key, value) {
           typeof slot.color !== 'string' || !/^(?:#[0-9a-f]{6})?$/i.test(slot.color)) return invalid();
       seen.add(slot.id);
       return { id: slot.id, color: slot.color };
+    });
+  }
+  if (['lessons','mistakes','bookmarks','cards'].includes(key)) {
+    const day = d => text(d,10) && /^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isFinite(Date.parse(d)) && new Date(d).toISOString().slice(0,10) === d;
+    const time = t => typeof t === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(t);
+    return value.map(row => {
+      if (!row || !text(row.id,2048) || !row.id || seen.has(row.id)) return invalid();
+      seen.add(row.id);
+      const pick = fields => Object.fromEntries(['id', ...fields.split(' ')].map(k => [k, row[k]]));
+      if (key === 'lessons') {
+        if (!text(row.name,120) || !row.name.trim() || !text(row.room,50) || !text(row.campus,100) ||
+            !time(row.start) || !time(row.end) || row.start >= row.end || !day(row.date) || !day(row.until) ||
+            row.until < row.date || Date.parse(row.until)-Date.parse(row.date)>366*86400000 ||
+            ![0,7,14].includes(row.repeat) || !Array.isArray(row.skip) || row.skip.length>54 || !row.skip.every(day)) return invalid();
+        return pick('name room campus date until start end repeat skip');
+      }
+      if (key === 'cards') {
+        if (!text(row.front,1500) || !row.front.trim() || !text(row.back,1500) || !row.back.trim() ||
+            !day(row.due) || !id(row.stage) || row.stage>3) return invalid();
+        return pick('front back due stage');
+      }
+      if (!text(row.version,1024) || !id(row.page) || !row.page) return invalid();
+      if (key === 'bookmarks') {
+        if (!text(row.title,120) || !text(row.note,1500)) return invalid();
+        return pick('version page title note');
+      }
+      if (!text(row.file,512) || !text(row.subject,256) || !text(row.parser,64) ||
+          !Number.isSafeInteger(row.code) || !id(row.number) || !text(row.attempt,256) ||
+          !['skip','wrong'].includes(row.kind) || !id(row.stage) || row.stage>3 ||
+          !day(row.due) || typeof row.mastered !== 'boolean') return invalid();
+      return pick('version parser code subject file number page attempt kind stage due mastered');
     });
   }
   return value.map(row => {
@@ -80,7 +111,7 @@ export async function studyAction(action, body, env = process.env, services = {}
   let changes = [];
   try {
     if (action === 'study-save') {
-      if (JSON.stringify(body.changes).length > 150000 || !Array.isArray(body.changes) || !body.changes.length || body.changes.length > STUDY_KEYS.length) return { status: 400, json: { error: 'invalid_study_data' } };
+      if (JSON.stringify(body.changes).length > 1800000 || !Array.isArray(body.changes) || !body.changes.length || body.changes.length > STUDY_KEYS.length) return { status: 400, json: { error: 'invalid_study_data' } };
       const seen = new Set();
       changes = body.changes.map(change => {
         if (!change || seen.has(change.key)) return invalid();
@@ -95,7 +126,10 @@ export async function studyAction(action, body, env = process.env, services = {}
     const doc = await db.getDoc(path, env);
     const values = Object.fromEntries(STUDY_KEYS.map(key => [key, doc?.data?.values?.[key] || []]));
     if (action === 'study-load') return { status: 200, json: { values } };
-    for (const change of changes) values[change.key] = validateStudyValue(change.key, mergeStudyValue(change.key, values[change.key], change.base, change.value));
+    try {
+      for (const change of changes) values[change.key] = validateStudyValue(change.key, mergeStudyValue(change.key, values[change.key], change.base, change.value));
+      if (Buffer.byteLength(JSON.stringify(values)) > 800000) return invalid();
+    } catch { return { status:400, json:{error:'invalid_study_data'} }; }
     const record = { values, updatedAt: new Date().toISOString() };
     try {
       if (doc) await db.patchDoc(path, record, { ifUpdateTime: doc.updateTime }, env);

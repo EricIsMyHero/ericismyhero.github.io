@@ -38,6 +38,7 @@
     try {
       U.toast(text().download); const data = await call('account-export', user); data.deviceData = {};
       for (const key of localKeys(user.uid)) { try { data.deviceData[key] = JSON.parse(window.UNECStudy.keys.includes(key) ? window.UNECStudy.getItem(key) : localStorage.getItem(key)); } catch (_) {} }
+      for (const key of window.UNECStudy.keys) data.deviceData[key] = JSON.parse(window.UNECStudy.getItem(key));
       const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
       const a = document.createElement('a'); a.href = url; a.download = 'unec-account-' + new Date().toISOString().slice(0, 10) + '.json'; a.click();
       setTimeout(() => URL.revokeObjectURL(url), 30000);

@@ -33,6 +33,9 @@
       add('navFunctions', tr(item.key), '#' + item.route, [item.id, aliases[item.id], tr(item.desc)].join(' '));
       rows.at(-1).alias = normalize(aliases[item.id]);
     }
+    for (const [type,title] of Object.entries(U.desk.titles())) {
+      add('navFunctions', title, '#/functions', type, '', () => U.desk.open(type));
+    }
     for (const article of window.UNEC_COMPASS_DATA || []) {
       const keywords = [article.title.az, article.title.en, article.summary.az, article.summary.en];
       if (article.campusRoutes) keywords.push('korpuslararası marşrut');

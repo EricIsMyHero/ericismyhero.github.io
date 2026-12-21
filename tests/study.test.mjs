@@ -222,3 +222,56 @@ test('shortcut preferences accept only unique catalog entries and plain hex colo
   }
   assert.equal(db.docs.size, 0);
 });
+
+const lesson = {id:'class-1',name:'Audit',room:'42',campus:'main',date:'2026-12-21',
+  until:'2027-01-21',start:'09:00',end:'10:20',repeat:7,skip:['2026-12-28']};
+const mistake = {id:'question-1',subject:'Audit',version:'public-v1',file:'audit.pdf',parser:'v1',
+  number:2,page:1,attempt:'result',code:-124,kind:'wrong',stage:0,due:'2026-12-22',mastered:false};
+const mark = {id:'mark-1',version:'public-v1',page:7,title:'Example',note:'Note'};
+const card = {id:'card-1',front:'Question',back:'Answer',stage:0,due:'2026-12-22'};
+
+test('legacy timetable and mistake references migrate once for their owner, without guest rows or reminder preferences', async () => {
+  const db = memoryDb(), a = device(db,{
+    'unec_planner_v1:"alice"':JSON.stringify([{classes:[lesson],plans:{local:{notify:true}}}]),
+    'unec_mistakes_v1:"alice"':JSON.stringify([mistake]),
+    'unec_planner_v1:null':JSON.stringify([{classes:[{...lesson,id:'guest'}]}])
+  });
+  a.login('bob'); await a.store.sync();
+  assert.deepEqual(a.get('lessons'),[]);
+  a.login('alice'); await a.store.sync();
+  assert.equal(a.local.has('unec_mistakes_v1:"alice"'),false);
+  assert.deepEqual(JSON.parse(a.local.get('unec_planner_v1:"alice"')),[{classes:[],plans:{local:{notify:true}}}]);
+  const b = device(db);
+  b.login('alice'); await b.store.sync();
+  assert.deepEqual(b.get('lessons'),[lesson]);
+  assert.deepEqual(b.get('mistakes'),[mistake]);
+  b.set('lessons',[]); await b.store.sync();
+  a.login('bob'); a.login('alice'); await a.store.sync();
+  assert.deepEqual(a.get('lessons'),[]);
+  assert.ok(a.local.has('unec_planner_v1:null'));
+});
+
+test('bookmarks, notes and spaced review cards sync across offline edits and clear on logout', async () => {
+  const db = memoryDb(), a = device(db), b = device(db);
+  a.login('alice'); b.login('alice');
+  a.set('bookmarks',[mark]); a.set('cards',[card]); await a.store.sync(); await b.store.sync();
+  assert.deepEqual(b.get('cards'),[card]);
+  b.navigator.onLine = false;
+  b.set('bookmarks',[{...mark,note:'offline'}]); await b.store.sync();
+  a.set('bookmarks',[{...mark,title:'new'}]); await a.store.sync();
+  b.navigator.onLine = true; await b.store.sync();
+  assert.deepEqual(b.get('bookmarks'),[{...mark,title:'new',note:'offline'}]);
+  b.store.setUser(null); assert.deepEqual(b.get('cards'),[]);
+  b.login('bob'); await b.store.sync(); assert.deepEqual(b.get('bookmarks'),[]);
+});
+
+test('study API validates class recurrence, dates, lengths and sends only public mistake references', async () => {
+  const db = memoryDb();
+  const write = (key,row) => studyAction('study-save',{idToken:'alice',changes:[{key,base:[],value:[row]}]}, {}, services(db));
+  for (const [key,row] of [['lessons',{...lesson,repeat:-7}],['lessons',{...lesson,end:'08:00'}],
+    ['lessons',{...lesson,skip:['invalid']}],['cards',{...card,due:'2026-02-30'}],
+    ['bookmarks',{...mark,page:0}],['bookmarks',{...mark,note:'x'.repeat(1501)}],
+    ['mistakes',{...mistake,stage:4}]]) assert.equal((await write(key,row)).status,400);
+  const saved = await write('mistakes',{...mistake,question:'not part of the record',answers:['secret']});
+  assert.deepEqual(saved.json.values.mistakes,[mistake]);
+});

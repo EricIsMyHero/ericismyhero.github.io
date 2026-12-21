@@ -1,4 +1,4 @@
-// On-demand reading of public catalogue PDFs. No PDF bytes are stored.
+// The reader uses explicit public downloads when available. Reading alone never saves a PDF.
 (function (U) {
   'use strict';
 
@@ -117,6 +117,7 @@
         <div class="reader-sheet"></div>
       </div>
       <div class="reader-footer">
+        <button class="reader-mark" type="button" data-control="bookmark">${ic('bookmark')}${typeof lang !== 'undefined' && lang === 'en' ? 'Bookmarks' : 'Əlfəcinlər'}</button>
         <input class="reader-seek" type="range" min="1" value="1" step="1" aria-label="${label('readerSeek')}">
         <div class="reader-bar">
           <div class="reader-navigation">
@@ -137,7 +138,8 @@
     return dialog;
   }
 
-  async function open(material, restart = false) {
+  async function open(material, restart = false, copy = null, targetPage = null) {
+    if (copy) material = {...material,addedAt:JSON.parse(copy.version)[1],name:copy.name};
     if (!window.HTMLDialogElement?.prototype.showModal) {
       openFileUrl(material.url);
       return;
@@ -173,7 +175,7 @@
       seek.setAttribute('aria-valuetext', pageLabel(current));
       find('.reader-total').textContent = '/ ' + (count || '…');
       seek.disabled = count < 2;
-      input.disabled = controls.search.disabled = controls.text.disabled = !count;
+      input.disabled = controls.bookmark.disabled = controls.search.disabled = controls.text.disabled = !count;
       controls.prev.disabled = current <= 1;
       controls.next.disabled = current >= count;
       controls.rotate.disabled = controls.size.disabled = !count || textMode;
@@ -409,6 +411,7 @@
     }
     controls.vertical.onclick = () => switchDirection(false);
     controls.horizontal.onclick = () => switchDirection(true);
+    controls.bookmark.onclick = () => U.desk.open('bookmarks',{reader:dialog,material,page:current,jump});
     controls.prev.onclick = () => jump(current - 1, true);
     controls.next.onclick = () => jump(current + 1, true);
     controls.in.onclick = () => arrange({ scale: zoom + .25 });
@@ -594,7 +597,7 @@
       dialog.remove();
       window.dispatchEvent(new CustomEvent('unec:readingchange'));
     };
-    U.attachReaderExplanation?.(dialog, material, signal, jump);
+    if (!copy) U.attachReaderExplanation?.(dialog, material, signal, jump);
     document.body.append(dialog);
     update();
     dialog.showModal();
@@ -607,13 +610,16 @@
     try {
       const library = await _loadPdfLibrary();
       if (!dialog.open) return;
-      doc = session(library.getDocument({ url:material.url, isEvalSupported:false, disableAutoFetch:true,
+      const stored = copy || await U.library?.copy(material);
+      const source = stored ? {data:await stored.file.arrayBuffer()} : {url:material.url};
+      if (!dialog.open) return;
+      doc = session(library.getDocument({ ...source, isEvalSupported:false, disableAutoFetch:true,
         disableStream:true, rangeChunkSize:131072 }));
       timeout = setTimeout(() => { doc.close().catch(() => {}); status.textContent = t('readerError'); }, 45000);
       const pdf = await doc.ready;
       if (!dialog.open) return;
       fingerprint = pdf.fingerprints?.join(':') || String(pdf.numPages);
-      const saved = restart ? 1 : UNECLearning.progress(material, fingerprint);
+      const saved = targetPage || (restart ? 1 : UNECLearning.progress(material, fingerprint));
       current = Number.isInteger(saved) ? Math.max(1, Math.min(pdf.numPages, saved)) : 1;
       const first = await pdf.getPage(current);
       if (!dialog.open) return;

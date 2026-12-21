@@ -576,6 +576,7 @@
               ${facts.map(([k, v]) => `<div class="md-fact"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}
             </dl>
           </section>
+          <div id="mdOffline" class="library-controls"></div>
           <div class="md-actions md-reader-actions">
             <button type="button" id="mdRead" class="btn btn--primary" aria-haspopup="dialog">${ic('book-open')}<span>${esc(readingLabel(m) || t('readerOpen'))}</span></button>
             ${readingLabel(m) ? `<button type="button" class="btn btn--secondary" id="mdRestart">${lang === 'en' ? 'Start over' : 'Əvvəldən başla'}</button>` : ''}
@@ -589,6 +590,7 @@
         </aside>
       </div>`;
 
+    U.library?.controls(m, document.querySelector("#mdOffline"));
     if (typeof renderAllPdfRatings === 'function') renderAllPdfRatings();
     fetchRatings(currentRelated.subject.slice(0, RELATED_LIMIT).concat(currentRelated.semester.slice(0, RELATED_LIMIT)));
 

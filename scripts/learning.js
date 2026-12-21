@@ -1,11 +1,12 @@
-// Device-only records. Guest progress is never claimed by the next signed-in account.
+// Account records and device-only reading positions. Guest progress is never claimed by the next signed-in account.
 (function (root) {
   'use strict';
   const owner = () => root.getCurrentUser?.()?.uid || null;
   const key = (type, uid) => 'unec_' + type + '_v1:' + JSON.stringify(uid);
+  const synced = (type, uid) => ['lessons','mistakes','bookmarks','cards'].includes(type) && root.UNECStudy?.owns(uid);
   function read(type, uid) {
     try {
-      const rows = JSON.parse(localStorage.getItem(key(type, uid)));
+      const rows = JSON.parse(synced(type, uid) ? root.UNECStudy.getItem(type) : localStorage.getItem(key(type, uid)));
       if (Array.isArray(rows)) return rows.filter(row => row && typeof row === 'object');
     } catch {}
     return [];
@@ -13,6 +14,7 @@
   function write(type, uid, rows) {
     if (uid !== owner()) return false;
     try {
+      if (synced(type, uid)) return root.UNECStudy.setItem(type, JSON.stringify(rows)) !== false;
       if (rows.length) localStorage.setItem(key(type, uid), JSON.stringify(rows));
       else localStorage.removeItem(key(type, uid));
       return true;

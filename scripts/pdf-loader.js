@@ -207,7 +207,7 @@ function _loadPdfLibrary() {
   if (!pdfLibraryLoad) {
     const load = window.pdfjsLib ? Promise.resolve() : new Promise((resolve, reject) => {
       const script = document.createElement('script');
-      script.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+      script.src = '/vendor/pdfjs-3.11.174/pdf.min.js';
       script.integrity = 'sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e';
       script.crossOrigin = 'anonymous';
       script.referrerPolicy = 'no-referrer';
@@ -224,7 +224,7 @@ function _loadPdfLibrary() {
     pdfLibraryLoad = load.then(() => {
       const pdf = window.pdfjsLib;
       if (!pdf?.getDocument) throw new Error('pdf_library_unavailable');
-      pdf.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      pdf.GlobalWorkerOptions.workerSrc = '/vendor/pdfjs-3.11.174/pdf.worker.min.js';
       return pdf;
     }).catch(error => {
       pdfLibraryLoad = null;

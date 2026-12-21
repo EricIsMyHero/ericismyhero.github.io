@@ -141,6 +141,7 @@
   <link rel="stylesheet" href="styles/shell.css?v=compact-timer-1">
   <link rel="stylesheet" href="styles/screens.css?v=study-1">
   <link rel="stylesheet" href="styles/pdf-reader.css?v=reader-ai-1">
+  <link rel="stylesheet" href="styles/study-desk.css?v=1">
   <link rel="stylesheet" href="styles/hub-search.css?v=1">
   <link rel="stylesheet" href="styles/planner.css?v=1">
   <link rel="stylesheet" href="styles/tools.css?v=compact-timer-1">
@@ -501,6 +502,7 @@
               <button class="chip" type="button" data-function-filter="planning" aria-pressed="false" data-i18n="functionsPlanning">Planlaşdırma</button>
             </div>
           </div>
+          <div id="studyDesk"></div>
           <section class="functions-section" id="functionsQuick" aria-labelledby="functionsQuickTitle">
             <h2 id="functionsQuickTitle" data-i18n="functionsQuick">Tez-tez istifadə olunanlar</h2>
             <div class="functions-quick-list" id="functionsQuickList"></div>
@@ -2471,11 +2473,11 @@
 <script src="scripts/i18n.js?v=regions-1"></script>
 <script src="scripts/i18n-app.js?v=reader-ai-1"></script>
 <script src="scripts/data-utils.js?v=regions-1"></script>
-<script src="scripts/study-data.js?v=glass-quick-1"></script>
+<script src="scripts/study-data.js?v=desk-1"></script>
 <script src="scripts/ui.js?v=regions-1"></script>
 <script src="scripts/features.js?v=compact-timer-1"></script>
 <script src="scripts/test-bank.js?v=20261114-radio"></script>
-<script src="scripts/pdf-loader.js?v=study-review-1"></script>
+<script src="scripts/pdf-loader.js?v=desk-1"></script>
 <script src="scripts/gpa.js?v=web-reader-3"></script>
 <script src="scripts/wardrobe-collection.js?v=20261127-shop"></script>
 <script src="scripts/student-wardrobe.js?v=20261127-character"></script>
@@ -2496,15 +2498,15 @@
 <script src="scripts/timer.js?v=planner-1"></script>
 <script src="scripts/app-core.js?v=course-layout-1"></script>
 <script src="scripts/search-index.js?v=1"></script>
-<script src="scripts/learning.js?v=1"></script>
+<script src="scripts/learning.js?v=desk-1"></script>
 <script src="data/reader-pilot.js?v=1"></script>
 <script src="scripts/reader-explain.js?v=1"></script>
-<script src="scripts/pdf-reader.js?v=reader-ai-1"></script>
-<script src="scripts/app-materials.js?v=compact-timer-1"></script>
+<script src="scripts/pdf-reader.js?v=desk-1"></script>
+<script src="scripts/app-materials.js?v=desk-1"></script>
 <script src="data/compass-catalog.js?v=20261122-routes"></script>
 <script src="scripts/compass.js?v=search-1"></script>
 <script src="scripts/career.js?v=hub-find-1"></script>
-<script src="scripts/function-directory.js?v=study-2"></script>
+<script src="scripts/function-directory.js?v=desk-1"></script>
 <script src="data/student-offers.js?v=20261122-offers"></script>
 <script src="data/student-offers-catalog.js?v=20261122-offers"></script>
 <script src="data/student-offer-details.js?v=20261122-offers"></script>
@@ -2519,14 +2521,16 @@
 <script src="scripts/push.js?v=web-reader-3"></script>
 <script src="scripts/auth-dialog.js?v=20261112"></script>
 <script src="scripts/site-enhancements.js?v=20261120-policies"></script>
-<script src="scripts/policies.js?v=study-review-1"></script>
+<script src="scripts/policies.js?v=desk-1"></script>
 <script src="scripts/written-practice.js?v=20261115-premium-limits"></script>
 <script src="scripts/test-access.js?v=20261115-premium-limits"></script>
-<script src="scripts/mistakes.js?v=planner-1"></script>
+<script src="scripts/mistakes.js?v=desk-1"></script>
 <script src="scripts/planner-core.js?v=1"></script>
-<script src="scripts/planner.js?v=1"></script>
-<script src="scripts/account.js?v=planner-1"></script>
-<script src="scripts/hub-search.js?v=1"></script>
+<script src="scripts/planner.js?v=desk-1"></script>
+<script src="scripts/account.js?v=desk-1"></script>
+<script src="scripts/offline-library.js?v=1"></script>
+<script src="scripts/study-desk.js?v=1"></script>
+<script src="scripts/hub-search.js?v=desk-1"></script>
 <section class="sheet" id="sheet-account-delete" role="dialog" aria-modal="true" aria-labelledby="accountDeleteTitle" inert>
   <div class="sheet-head"><h2 id="accountDeleteTitle">Hesabımı sil</h2><button class="icon-btn" type="button" data-sheet-close aria-label="Bağla" data-i18n-aria="btnClose">✕</button></div>
   <div class="sheet-body" id="accountDeleteBody"></div>

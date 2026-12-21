@@ -78,7 +78,17 @@
         <div class="functions-grid${group.compact ? ' functions-grid--compact' : ''}">${cards}</div>
       </section>`;
     }).join('');
-    empty.textContent = list.childElementCount ? '' : tr('functionsEmpty');
+    const desk = $('#studyDesk', root);
+    let deskMatches = 0;
+    if (desk) {
+      for (const tool of desk.querySelectorAll('[data-open]')) {
+        const label = normAz(tool.textContent + ' ' + tool.dataset.open);
+        tool.hidden = (category && !['academic','tools'].includes(category)) || !terms.every(term => label.includes(term));
+        if (!tool.hidden) deskMatches++;
+      }
+      desk.hidden = !deskMatches;
+    }
+    empty.textContent = list.childElementCount || deskMatches ? '' : tr('functionsEmpty');
   }
 
   search.addEventListener('input', render);

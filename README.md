@@ -338,7 +338,7 @@ This project is released under the MIT License unless otherwise specified.
 
 ## Site maintenance and verification
 
-The curriculum includes subject search, printable PDF export and device-local completion tracking. After one successful online visit, the public app shell supports offline curriculum, GPA and timer tools. Remote PDFs and account services require internet access.
+The curriculum includes subject search, printable PDF export and device-local completion tracking. After one successful online visit, the public app shell supports offline curriculum, GPA and timer tools. Downloading new PDFs and syncing account records require internet access.
 
 Signed-in users can sync favorite materials, saved Compass articles, GPA subjects/history and exam dates across devices. `scripts/study-data.js` keeps an account-scoped offline journal; `study-load` and `study-save` actions in the existing `/api/push` function authenticate every request and store private data in `users/{uid}/study_data/main`. The existing Firebase service account configuration is sufficient. Saves merge changes against the device's last synced state and retry Firestore conflicts, preserving unrelated edits from another device. Sync runs after edits, on reconnect/focus and every 30 seconds while visible. Its status and a manual retry button are available in **More → Account data**. Existing browser-only records migrate to the first signed-in account; signing out hides its cached records. Account export and deletion include these records.
 
@@ -441,7 +441,7 @@ Parser and loading regression checks: `node --test tests/test-bank.test.cjs`.
 
 For browser quiz imports, PDF.js extracts text fragments and drawing operators. The optional Rust module orders the fragments by column and line and locates word gaps. Only coordinates, dimensions and UTF-16 lengths enter WASM. JavaScript reconstructs the text, recognizes radio and image markers and applies the existing scoring rules. Quiz cache keys and answer validation remain unchanged.
 
-The site serves `scripts/pdf-layout.wasm` directly and includes it in the versioned offline shell. The reader, quiz importer and AI material context share one on-demand PDF.js download with a pinned integrity digest. Failed loads can be retried. PDF.js and uncached catalogue PDFs still require network access. Quiz extraction continues in JavaScript while the module loads, if it fails or if a page exceeds 16,384 nonempty fragments. No Rust installation is required to serve the site.
+The site serves `scripts/pdf-layout.wasm` directly and includes it in the versioned offline shell. The reader, quiz importer and AI material context share one on-demand PDF.js download with a pinned integrity digest. Failed loads can be retried. The offline shell bundles PDF.js 3.11.174 and its worker from pdfjs-dist (Apache-2.0, see vendor/pdfjs-3.11.174/LICENSE). Uncached PDFs require internet access. Quiz extraction continues in JavaScript while the module loads, if it fails or if a page exceeds 16,384 nonempty fragments. No Rust installation is required to serve the site.
 
 The written-exam API builds `ai-vercel/lib/pdf-layout.wasm` with the Rust `server` feature. It orders single-column pages and identifies question headings from font sizes, style IDs, numbers, pages and flags. Rust ranks styles by distinct numbers and pages and checks for nearby answer markers. The Vercel function retains the PDF text, reference answers, scoring and time limits. It uses JavaScript for heading detection when the module fails or a document exceeds 32,768 visible lines. The browser build omits this server code.
 
@@ -550,7 +550,7 @@ the semester headings for groups containing matching subjects.
 ### Device study records and Arena sharing
 
 * The second recommendation group uses shared curriculum semesters for a selected major. The unfiltered catalogue uses the general heading.
-* Səhv dəftəri stores source references for wrong and blank answers from new public MCQ attempts on this device. It does not import private uploads, written practice or aggregate result history. Retry reads the public question bank without reserving a new graded test, submitting a score or awarding XP. Review dates use Baku time, with 1, 3 and 7 day intervals. New graded attempts continue to use the existing server quota.
+* Səhv dəftəri stores source references for wrong and blank answers from new public MCQ attempts in the private study collection. It does not import private uploads, written practice or aggregate result history. Retry reads the public question bank without reserving a new graded test, submitting a score or awarding XP. Review dates use Baku time, with 1, 3 and 7 day intervals. New graded attempts continue to use the existing server quota.
 * Publish the ai-vercel API together with the frontend. Arena records default to private. A signed-in player can enable or disable nickname sharing for all boards in the records panel. The API updates board visibility atomically, excludes legacy handles from responses and preserves scores. No database migration is required.
 * The mobile catalogue is generated from the same verified plans as the site. Use the Android repository's tools/sync-curriculum.py after regenerating data/mobile-catalog.json.
 
@@ -558,6 +558,15 @@ the semester headings for groups containing matching subjects.
 
 In **Timer & Exam** (`#/timer`), choose a major and semester to get subject suggestions. Add one-off, weekly or fortnightly classes in Baku time. Editing one date creates an exception and a separate class. The timetable warns before saving overlaps and links successive campuses to Compass.
 
-Choose **Study plan** on a countdown to set exam time, duration and resource subject. Allocate time to reading, practice and mistake review, then add available days with start times and minutes. Completed blocks stay fixed when redistributing missed time. Exam names and dates use existing study synchronization. Timetable entries, preparation settings and optional reminder preferences are local to the current account or guest on this device.
+Choose **Study plan** on a countdown to set exam time, duration and resource subject. Allocate time to reading, practice and mistake review, then add available days with start times and minutes. Completed blocks stay fixed when redistributing missed time. Exam names and dates use existing study synchronization. Timetable entries sync for signed-in accounts. Preparation settings and reminder preferences remain local to each account or guest on this device.
 
 Calendar export downloads a snapshot with stable exam IDs and optional 24-hour and 1-hour alarms. Remove previous imports before reimporting when dates change. Browser notifications require explicit permission and an open site. Suspended tabs may miss reminders. Calendar support depends on the importing app.
+
+
+### Study tools
+
+Under Functions, open Bookmarks, Flashcards or Offline library. In the reader choose Bookmarks to save the current page with a title and optional note. A note or an answered mistake review can prefill a new card. Show the answer and mark progress to schedule reviews in 1, 3 and 7 days using Baku dates. Individual cards are available for practice between reviews.
+
+Signed-in notes, cards, lessons and public mistake references use the private study journal and the Vercel study API. Deploy both together. Legacy timetable and mistake records migrate per UID. Guest records remain local. Account export and deletion include the study collection. Each new list accepts up to 500 rows and the shared document has an 800 KB application limit.
+
+Save offline on a public material stores the PDF in IndexedDB for this browser, accessible to all its users. Remove copies individually in Offline library. Clearing site storage or browser storage eviction can remove downloads. An update replaces the old file after download. Private uploads are excluded. Run `python3 tools/check-study-desk.py` with Playwright and Chromium to test offline reload and the full reader-to-card flow.

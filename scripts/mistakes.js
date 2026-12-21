@@ -95,7 +95,7 @@
     const modes = [['',tr('Yanlış və boş','Wrong and blank')],['wrong',tr('Yanlış','Wrong')],['skip',tr('Boş','Blank')],
       ['due',tr('Təkrar vaxtıdır','Due')],['known',tr('Öyrəndim','Mastered')]];
     box.innerHTML = `<summary>${tr('Səhv dəftəri','Mistake notebook')} · ${active.length}</summary>
-      <p class="wp-muted">${tr('Bu cihazda saxlanılır. Yalnız yeni, açıq Elektron-Test sualları. Təkrar pulsuzdur, XP vermir.','Saved on this device for new public MCQs. Review is free and earns no XP.')}</p>
+      <p class="wp-muted">${tr('Hesabla sinxronlaşdırılır. Yalnız yeni, açıq Elektron-Test sualları. Təkrar pulsuzdur, XP vermir.','New public MCQ mistakes sync with your account. Review is free and earns no XP.')}</p>
       <div class="wp-actions">
         <select data-subject aria-label="${tr('Fənn','Subject')}"><option value="">${tr('Bütün fənlər','All subjects')}</option>
         ${subjects.map(s => `<option ${subject === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>
@@ -167,6 +167,11 @@
       ${button('close',tr('Bağla','Close'))}`;
     area.querySelector('button').focus();
     area.onclick = event => {
+      if (event.target.dataset.action === 'card') {
+        event.stopPropagation();
+        if (token === generation && uid === L.owner()) UNEC.desk.open('cards',{draft:{front:q.question, back:q.options[q.answer]}});
+        return;
+      }
       if (event.target.dataset.answer === undefined || token !== generation) return;
       const correct = Number(event.target.dataset.answer) === q.answer;
       const result = review(row, correct);
@@ -175,6 +180,7 @@
       area.querySelector('[role=status]').textContent =
         (correct ? tr('Düzdür!','Correct!') : tr('Düzgün cavab: ','Correct answer: ') + q.options[q.answer]) +
         ' · ' + (result.mastered ? tr('Öyrəndim','Mastered') : tr('Növbəti təkrar: ','Next review: ') + result.due);
+      area.insertAdjacentHTML('beforeend',button('card',tr('Kart yarat','Make card')));
       if (index + 1 < queue.length) {
         const next = document.createElement('button');
         next.type = 'button';
@@ -192,6 +198,7 @@
     render();
     box.scrollIntoView({block:'center'});
   } };
+  window.addEventListener('unec:studychange', e => { if (e.detail.keys.includes('mistakes')) reset(); });
   window.addEventListener('unec:ownerchange', reset);
   window.addEventListener('unec:authchange', () => { if (uid !== L.owner()) reset(); });
   window.addEventListener('unec:langchange', render);

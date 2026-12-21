@@ -100,6 +100,8 @@ for (const directory of ['images', 'images/student-offers']) {
   }
 }
 assets.add('/scripts/pdf-layout.wasm');
+assets.add('/vendor/pdfjs-3.11.174/pdf.min.js');
+assets.add('/vendor/pdfjs-3.11.174/pdf.worker.min.js');
 assets.add('/scripts/search.wasm');
 assets.add('/scripts/particle-physics.js?v=1');
 assets.add('/scripts/particles.wasm');

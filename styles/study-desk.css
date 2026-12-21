@@ -1,0 +1,32 @@
+#studyDesk { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+#studyDesk button, .study-desk article > button {
+  display:flex; align-items:center; gap:7px; background:var(--color-primary-soft); color:var(--accent2);
+  border:1px solid var(--border); border-radius:12px; font:inherit; font-size:.85rem; font-weight:650;
+  padding:10px 12px; cursor:pointer; min-height:42px; text-align:start;
+}
+#studyDesk .ic, .study-desk header > .ic { width:19px; height:19px; flex:none; color:var(--accent2); }
+@media (max-width:540px) {
+  #studyDesk button { flex:1; flex-direction:column; padding:8px 3px; text-align:center; font-size:.78rem; }
+}
+html:has(.study-desk[open]) { overflow:hidden; }
+.study-desk {
+  margin:auto; width:min(94vw,540px); max-width:none; max-height:84dvh; padding:0 16px 16px;
+  border-radius:20px; background:var(--surface); color:var(--color-text-primary); border:1px solid var(--border);
+  box-shadow:var(--shadow-card); overflow-wrap:anywhere; overscroll-behavior:contain;
+}
+.study-desk::backdrop { background:rgb(0 9 22 / .68); }
+.study-desk header, .study-desk article > div, .desk-tools, .study-desk form div, .desk-review section div, .library-controls {
+  display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+}
+.study-desk header { position:sticky; top:0; z-index:1; padding-block:10px; background:var(--surface); }
+.study-desk h2 { flex:1; font-size:1.1rem; margin:0; }
+.study-desk article, .study-desk form { display:grid; gap:12px; padding:14px; margin-top:10px; background:var(--bg); border:1px solid var(--border); border-radius:14px; }
+.study-desk article strong, .study-desk p { white-space:pre-wrap; line-height:1.55; }
+.study-desk p, .study-desk small, .library-controls span { color:var(--color-text-secondary); }
+.study-desk textarea { resize:vertical; width:100%; margin-top:6px; padding:10px; border-radius:10px; background:var(--surface); color:inherit; border:1px solid var(--border); font:inherit; font-size:16px; }
+.study-desk [hidden] { display:none; }
+.study-desk .desk-review { margin-bottom:12px; }
+.library-controls { padding-block:8px; font-size:.85rem; }
+.pdf-reader .reader-mark { width:100%; height:36px; color:var(--accent2); font-size:.8rem; }
+
+#studyDesk[hidden], #studyDesk button[hidden] { display:none; }

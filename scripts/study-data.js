@@ -1,7 +1,8 @@
 // Account-scoped study records with offline edits and three-way cloud merging.
 (function () {
   'use strict';
-  const KEYS = ['favorites', 'unec_compass_saved', 'unec_gpa_subjects', 'unec_gpa_history', 'exam_countdowns', 'home_shortcuts'];
+  const extended = ['mistakes', 'lessons', 'bookmarks', 'cards'];
+  const KEYS = ['favorites', 'unec_compass_saved', 'unec_gpa_subjects', 'unec_gpa_history', 'exam_countdowns', 'home_shortcuts', ...extended];
   const PREFIX = 'unec_study_v1:';
   const endpoint = 'https://ericismyhero-github-io.vercel.app/api/push';
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -27,7 +28,7 @@
   try {
     if (!localStorage.getItem(PREFIX + 'migrated')) {
       for (const key of KEYS) {
-        if (key === 'home_shortcuts') continue; // Scoped legacy slots migrate in study-home.js.
+        if (key === 'home_shortcuts' || extended.includes(key)) continue; // Scoped legacy slots migrate in study-home.js.
         let value;
         try { value = JSON.parse(localStorage.getItem(key) || '[]'); } catch (_) { continue; }
         if (!Array.isArray(value) || !value.length) continue;
@@ -38,7 +39,7 @@
       }
       if (persist()) {
         localStorage.setItem(PREFIX + 'migrated', '1');
-        KEYS.filter(key => key !== 'home_shortcuts').forEach(key => localStorage.removeItem(key));
+        KEYS.filter(key => key !== 'home_shortcuts' && !extended.includes(key)).forEach(key => localStorage.removeItem(key));
       }
     }
   } catch (_) {}
@@ -85,19 +86,23 @@
     try {
       const idToken = await owner.getIdToken();
       if (version !== generation || paused) return;
-      const body = { action: sentDirty.length ? 'study-save' : 'study-load', idToken };
-      if (sentDirty.length) body.changes = sentDirty.map(key => ({ key, base: bases[key], value: sent[key] }));
+      // Keep existing sync usable during a staggered API rollout.
+      const legacy = sentDirty.filter(key => !extended.includes(key));
+      const sending = legacy.length ? legacy : sentDirty;
+      const body = { action: sending.length ? 'study-save' : 'study-load', idToken };
+      if (sending.length) body.changes = sending.map(key => ({ key, base: bases[key], value: sent[key] }));
       const response = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: controller.signal, cache: 'no-store' });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'study_unavailable');
       if (version !== generation || paused) return;
-      if (!data.values || !KEYS.every(key => Array.isArray(data.values[key]))) throw new Error('invalid_study_response');
+      if (!data.values || !KEYS.every(key => extended.includes(key) || Array.isArray(data.values[key]))) throw new Error('invalid_study_response');
       const updated = [];
       for (const key of KEYS) {
+        if (!Array.isArray(data.values[key])) continue;
         const remote = data.values[key], before = state.values[key];
-        if (state.dirty.includes(key) && (!sentDirty.includes(key) || !same(before, sent[key]))) {
+        if (state.dirty.includes(key) && (!sending.includes(key) || !same(before, sent[key]))) {
           // Edits made while a request was in flight remain pending.
-          state.values[key] = merge(key, remote, sentDirty.includes(key) ? sent[key] : state.bases[key], before);
+          state.values[key] = merge(key, remote, sending.includes(key) ? sent[key] : state.bases[key], before);
         } else {
           state.values[key] = remote;
           state.dirty = state.dirty.filter(value => value !== key);
@@ -133,10 +138,29 @@
       }
       if (persist()) persist({ version: 1, values: empty(), bases: empty(), dirty: [] }, 'guest');
     }
+    if (next) {
+      // Old records were already UID scoped. Never adopt the guest's lessons.
+      for (const type of ['mistakes', 'planner']) {
+        try {
+          const slot = 'unec_' + type + '_v1:' + JSON.stringify(scope);
+          const old = JSON.parse(localStorage.getItem(slot) || '[]');
+          const key = type === 'planner' ? 'lessons' : 'mistakes';
+          const rows = type === 'planner' ? old[0]?.classes : old;
+          if (!Array.isArray(rows) || !rows.length) continue;
+          state.values[key] = merge(key, rows, [], state.values[key]);
+          if (!state.dirty.includes(key)) state.dirty.push(key);
+          if (persist()) {
+            if (type === 'planner') localStorage.setItem(slot, JSON.stringify([{...old[0],classes:[]}]));
+            else localStorage.removeItem(slot);
+          }
+        } catch { /* Keep unreadable or unwritable legacy data in place. */ }
+      }
+    }
     setStatus(next ? 'pending' : 'guest'); changed(KEYS, 'account'); schedule(0);
   }
   window.UNECStudy = {
     keys: [...KEYS],
+    owns: uid => !!uid && scope === uid && user?.uid === uid,
     getItem(key) { if (!KEYS.includes(key)) throw new Error('Unknown study key'); return JSON.stringify(state.values[key]); },
     setItem(key, raw) {
       if (!KEYS.includes(key)) throw new Error('Unknown study key');
