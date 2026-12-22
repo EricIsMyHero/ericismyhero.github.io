@@ -4,7 +4,7 @@ import * as firestore from './firestore.js';
 
 export const STUDY_KEYS = ['favorites', 'unec_compass_saved', 'unec_gpa_subjects', 'unec_gpa_history', 'exam_countdowns', 'home_shortcuts', 'mistakes', 'lessons', 'bookmarks', 'cards'];
 const shortcutIds = new Set(['tests', 'gpa', 'requests', 'curriculum', 'compass', 'career',
-  'student-plus', 'timer', 'forest', 'missions', 'aquarium', 'games', 'arena-records', 'dashboard', 'courses', 'favorites', 'support']);
+  'student-plus', 'timer', 'forest', 'atlas', 'missions', 'aquarium', 'games', 'arena-records', 'dashboard', 'courses', 'favorites', 'support']);
 const sets = new Set(['favorites', 'unec_compass_saved']);
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const invalid = () => { throw new Error('invalid_study_data'); };

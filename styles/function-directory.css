@@ -151,12 +151,12 @@
 @container (min-width: 680px) {
   #functionsList {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     column-gap: 10px;
   }
   .functions-group { grid-column: 1 / -1; }
   .functions-group:has(#functionsInteractiveGroup):has(+ .functions-group #functionsExtra) {
-    grid-column: span 3;
+    grid-column: span 4;
   }
   .functions-group:has(#functionsInteractiveGroup) + .functions-group:has(#functionsExtra) {
     grid-column: span 2;

@@ -1,0 +1,64 @@
+#atlasRoot { max-width: 1120px; }
+.ta-head, .ta-head span, .ta-pages, .ta-island span, .ta-selection span, .ta-progress strong {
+  display:flex; align-items:center; gap:8px;
+}
+.ta-head { margin:4px 0 12px -8px; }
+.ta-head h1 { font-size:clamp(1.1rem,3vw,1.55rem); margin:0; }
+.ta-head span { margin-left:auto; color:var(--accent2); font-weight:700; font-size:var(--fs-sm); }
+.ta-layout { display:grid; gap:12px; grid-template-columns:minmax(0,1fr); }
+.ta-map {
+  position:relative; isolation:isolate; aspect-ratio:1;
+  container-type:inline-size; border-radius:var(--r-xl); overflow:hidden;
+  background:
+    radial-gradient(ellipse at 24% 15%,#23c3bf,transparent 34%),
+    radial-gradient(ellipse at 78% 78%,#0bafbb,transparent 37%),
+    linear-gradient(145deg,#116b91,#093964 55%,#0d6280);
+  box-shadow:inset 0 0 32px #03244566, inset 0 0 0 1px #baf6ff45;
+}
+.ta-map[data-sea="1"] { background:radial-gradient(ellipse at 65% 24%,#5990be,transparent 56%),linear-gradient(140deg,#124552,#107e89); }
+.ta-map[data-sea="2"] { background:radial-gradient(ellipse at 30% 65%,#428dc6,transparent 65%),linear-gradient(120deg,#293464,#513978); }
+.ta-water { position:absolute; width:100%; height:100%; color:#befaff; }
+.ta-island {
+  position:absolute; width:47%; height:32%; left:1%; top:1%;
+  border:0; background:none; display:flex; flex-direction:column;
+  justify-content:end; align-items:center; cursor:pointer; padding:0;
+  color:white; border-radius:var(--r-lg);
+}
+.ta-island:nth-of-type(2), .ta-island:nth-of-type(5) { left:52%; }
+.ta-island:nth-of-type(3) { left:26.5%; top:32%; }
+.ta-island:nth-of-type(n+4) { top:64%; }
+.ta-art { display:block; width:78%; min-height:0; flex:1; transition:transform .2s; }
+.ta-locked .ta-art { filter:saturate(.4); opacity:.78; }
+.ta-island[aria-pressed=true] .ta-art { filter:drop-shadow(0 0 8px #87ffff88); opacity:1; }
+.ta-island span {
+  margin-top:-1cqi; background:#052540ef; padding:5px 9px; max-width:98%;
+  border-radius:14px; border:1px solid #c2f5ff66; font-size:clamp(.68rem,3.1cqi,.95rem);
+  gap:4px; line-height:1.25;
+}
+.ta-island .ic { width:1em; height:1em; flex:none; }
+.ta-island b { text-overflow:ellipsis; overflow:hidden; white-space:nowrap; }
+.ta-island[aria-pressed=true] span { background:#fff2bd; color:#112d47; border-color:#fff; }
+.ta-pages { justify-content:center; gap:20px; margin-top:6px; font-weight:700; font-size:var(--fs-sm); }
+.ta-pages button { background:var(--color-surface-elevated); border:1px solid var(--border); }
+.ta-pages button:disabled { opacity:.4; }
+.ta-info { padding:clamp(14px,2vw,24px); background:var(--color-surface-elevated); border:1px solid var(--border); border-radius:var(--r-xl); min-width:0; }
+.ta-info label, .ta-info p { color:var(--color-text-secondary); font-size:var(--fs-sm); line-height:1.5; }
+.ta-info select { width:100%; margin:6px 0 18px; min-height:46px; padding:8px; border:1px solid var(--border); background:var(--color-surface); color:var(--color-text-primary); border-radius:var(--r-md); font:inherit; }
+.ta-selection span { color:var(--accent2); font-weight:700; font-size:var(--fs-sm); }
+.ta-selection h2 { font-size:1.3rem; margin:6px 0; overflow-wrap:anywhere; }
+.ta-info p { margin:6px 0 14px; }
+.ta-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.ta-actions a { flex:1; }
+.ta-progress { border-top:1px solid var(--border); padding-top:18px; margin-top:20px; }
+.ta-progress strong { justify-content:space-between; }
+.ta-progress progress { width:100%; accent-color:var(--accent); height:12px; }
+.ta-progress button { width:100%; white-space:normal; height:auto; }
+@media(min-width:760px) {
+  .ta-layout { grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr); gap:20px; align-items:start; }
+}
+@media(max-width:360px) { .ta-head span .ic {display:none;} }
+@media(prefers-reduced-motion:no-preference) {
+  .ta-boat { animation:ta-bob 4s ease-in-out infinite alternate; }
+  .ta-island:hover .ta-art { transform:translateY(-3px); }
+}
+@keyframes ta-bob { to {transform:translate(5px,4px) rotate(6deg);} }

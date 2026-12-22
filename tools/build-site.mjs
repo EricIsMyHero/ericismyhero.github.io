@@ -104,7 +104,7 @@ for (const directory of ['images', 'images/student-offers']) {
 assets.add('/scripts/pdf-layout.wasm');
 assets.add('/vendor/pdfjs-3.11.174/pdf.min.js');
 assets.add('/vendor/pdfjs-3.11.174/pdf.worker.min.js');
-for (const file of ['economy', 'economy-model', 'harbor', 'dice', 'dice-model', 'jelly', 'forest-model', 'grove']) assets.add('/scripts/' + file + '.mjs');
+for (const file of ['economy', 'economy-model', 'harbor', 'dice', 'dice-model', 'jelly', 'forest-model', 'grove', 'atlas-model']) assets.add('/scripts/' + file + '.mjs');
 assets.add('/scripts/pond.mjs');
 assets.add('/scripts/pond-share.mjs');
 assets.add('/vendor/three-0.160.1/three.module.min.js');

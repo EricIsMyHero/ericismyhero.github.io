@@ -70,6 +70,7 @@
     { id: 'career',     icon: 'briefcase',       key: 'navCareer',   route: '/career', fc: 'career', desc: 'careerIntro' },
     { id: 'requests',   icon: 'folder-open',     key: 'navRequests', route: '/requests',   fc: 'requests', desc: 'featRequestsDesc' },
     { id: 'missions', icon: 'target', key: 'navMissions', route: '/missions', fc: 'missions', desc: 'missionsDesc' },
+    { id: 'atlas', icon: 'globe', key: 'navAtlas', route: '/atlas', fc: 'atlas', desc: 'atlasDesc' },
     { id: 'forest', icon: 'leaf', key: 'navForest', route: '/forest', fc: 'forest', desc: 'forestDesc' },
     { id: 'aquarium', icon: 'fish', key: 'navAquarium', route: '/aquarium', fc: 'aquarium', desc: 'aquariumDesc' },
     { id: 'timer',      icon: 'timer',           key: 'navTimer',    route: '/timer',      fc: 'timer',    desc: 'featTimerDesc' },
@@ -82,7 +83,7 @@
   // Hansı bölmə hansı aşağı-naviqasiya elementini işıqlandırır
   const TAB_PARENT = {
     home: 'home', functions: 'functions', tests: 'functions', gpa: 'functions', curriculum: 'functions',
-    compass: 'functions', 'student-plus': 'functions', games: 'functions', career: 'functions', requests: 'functions', missions: 'functions', forest: 'functions', aquarium: 'functions', timer: 'functions', dashboard: 'functions',
+    compass: 'functions', 'student-plus': 'functions', games: 'functions', career: 'functions', requests: 'functions', missions: 'functions', forest: 'functions', atlas: 'functions', aquarium: 'functions', timer: 'functions', dashboard: 'functions',
     courses: 'courses', support: 'functions', more: 'more'
   };
   const SIDE_NAV = ['home', 'functions', 'courses', 'more']
@@ -192,7 +193,7 @@
   // ── Router ──────────────────────────────────────────────────
   // Public catalogue routes: #/materials, #/materials/all, #/subject/<name>,
   // #/material/<subject>/<file>, #/extra/<file>. Old course-based hashes remain aliases.
-  const TABS = ['home', 'functions', 'courses', 'support', 'tests', 'gpa', 'dashboard', 'curriculum', 'compass', 'career', 'student-plus', 'games', 'requests', 'timer', 'aquarium', 'missions', 'forest', 'more'];
+  const TABS = ['home', 'functions', 'courses', 'support', 'tests', 'gpa', 'dashboard', 'curriculum', 'compass', 'career', 'student-plus', 'games', 'requests', 'timer', 'aquarium', 'missions', 'forest', 'atlas', 'more'];
   let route = null;
   let prevRoute = null;
   let depth = (history.state && history.state.i) || 0;
@@ -248,7 +249,7 @@
     if (r.view === 'subjects')  return '/home';
     if (r.view === 'home')      return '/home';
     if (r.view === 'thread')    return '/requests';
-    if (r.tab === 'forest' || r.tab === 'aquarium' || r.tab === 'missions') return '/functions';
+    if (r.tab === 'atlas' || r.tab === 'forest' || r.tab === 'aquarium' || r.tab === 'missions') return '/functions';
     if (r.tab === 'dashboard')  return '/more';
     return '/home';
   }

@@ -578,11 +578,12 @@ function renderTestSubjects() {
   document.getElementById('testEmptyState').hidden=!!names.length;
   document.getElementById('testSubjectSection').hidden=!names.length;
   const route=window.UNEC?.route;
-  if(route?.tab==='tests'&&route.query?.dice&&route!==testState.diceRoute&&
+  const file = route?.query?.practice || route?.query?.dice;
+  if(route?.tab==='tests'&&file&&route!==testState.practiceRoute&&
       !testState.currentQuiz.length&&!testState.starting&&window.getCurrentUser?.()){
-    const choice=Object.values(window.TEST_CATALOG||{}).flat().find(row=>row.file===route.query.dice&&row.url.startsWith('https://'));
+    const choice=Object.values(window.TEST_CATALOG||{}).flat().find(row=>row.file===file&&row.url.startsWith('https://'));
     if(choice){
-      testState.diceRoute=route;
+      testState.practiceRoute=route;
       selectSubject(choice.subject,null,false,choice.url);
       return;
     }

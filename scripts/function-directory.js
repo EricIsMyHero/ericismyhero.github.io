@@ -30,6 +30,7 @@
       ['missions', ['interactive', 'planning']],
       ['forest', ['interactive']],
       ['aquarium', ['interactive']],
+      ['atlas', ['interactive']],
     ] },
     { key: 'functionsExtra', items: [
       ['games', ['extra']],
