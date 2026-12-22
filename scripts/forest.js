@@ -120,7 +120,7 @@
       if(stats.planted!==before.planted||stats.best!==before.best)update();
     }
     try{
-      model=await import('./forest-model.mjs');
+      [model]=await Promise.all([import('./forest-model.mjs'),window.loadStudyKernel?.()]);
       if(epoch!==generation)return;
       if(guest)return accept({pomodoroSessions:48,streak:30});
       const ref=getDb().collection('users').doc(user.uid).collection('progress').doc('main');

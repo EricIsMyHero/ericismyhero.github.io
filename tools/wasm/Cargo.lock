@@ -17,3 +17,7 @@ version = "0.1.0"
 [[package]]
 name = "simulation"
 version = "0.1.0"
+
+[[package]]
+name = "study"
+version = "0.1.0"

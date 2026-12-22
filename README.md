@@ -454,13 +454,15 @@ Semester Defense uses a shared buffer for up to 460 visual particles. Rust advan
 
 The economy simulator and aquarium use `scripts/simulation.wasm`. Rust computes trade quotes and settlements in integer currency units and generates the aquarium light texture. The browser keeps the controls, canvas, rendering and saved game state. JavaScript handles these computations if WebAssembly fails to load. The parity test covers every combination of week, product, port, quantity and sale price, and compares the full light texture. Run `python3 tools/check-economy.py` and `python3 tools/check-aquarium.py` with Chromium and Playwright to exercise both browser paths.
 
+The on-demand `scripts/study.wasm` module handles GPA and target scores, forest growth and plant types, island unlocks, ring collisions, tower timing, and koi steering and mesh deformation. The host copies numeric outputs before the next synchronous call. Names, account identifiers, and saved results stay in the application. GPA batches above 2,048 rows and maps over 4,096 subjects use JavaScript. Run `python3 tools/check-study-kernel.py` to verify live WASM calls and the blocked-download fallback.
+
 Install rustup and run the following from the repository root. The workspace in `tools/wasm` pins its compiler and WASM target. Include the generated browser modules, server binary and offline manifest in the change. CI compares rebuilt binaries with `tools/wasm/build.sh --check`.
 
 ```sh
 tools/wasm/build.sh
 (cd tools/wasm && cargo test --workspace --all-features --locked)
 node tools/build-site.mjs
-node --test tests/pdf-layout.test.cjs tests/pdf-radio.test.cjs tests/test-bank.test.cjs tests/written-layout.test.mjs tests/search-wasm.test.cjs tests/particles.test.cjs tests/simulation.test.mjs
+node --test tests/pdf-layout.test.cjs tests/pdf-radio.test.cjs tests/test-bank.test.cjs tests/written-layout.test.mjs tests/search-wasm.test.cjs tests/particles.test.cjs tests/simulation.test.mjs tests/study-kernel.test.mjs
 ```
 
 To compare both paths locally, install Python Playwright and Chromium, then supply trusted local PDFs and the same PDF.js version used by the site. The benchmark routes requests to local files and checks the SHA-256 digest of the full text and parsed results on every run.

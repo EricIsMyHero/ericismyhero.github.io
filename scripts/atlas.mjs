@@ -129,7 +129,7 @@ function render() {
   if (focus !== undefined) find('[aria-pressed="true"]').focus({preventScroll:true});
 }
 
-function mount(event) {
+async function mount(event) {
   const epoch = ++generation;
   stop?.();
   stop = null;
@@ -137,6 +137,9 @@ function mount(event) {
   if (event?.type === 'unec:ownerchange') selected = 0;
   root.replaceChildren();
   if (U.route?.tab !== 'atlas') return;
+  root.textContent = tx('Xəritə yüklənir…','Loading map…');
+  if (!window.UNECStudyKernel) await window.loadStudyKernel?.();
+  if (epoch !== generation) return;
   const names = Object.keys(U.getSubjectCatalog());
   subjects = [...new Set([...start.filter(s=>names.includes(s)),...names])];
   tests = UNECTestBank.catalog(data, BASE);
@@ -147,7 +150,6 @@ function mount(event) {
     render();
     return;
   }
-  root.textContent = tx('Xəritə yüklənir…','Loading map…');
   const valid = () => epoch === generation && uid === window.getCurrentUser?.()?.uid;
   const fail = () => {
     if (valid()) root.innerHTML = `<p role="alert">${tx('Sınaq nəticələri yüklənmədi.','Could not load test results.')}</p>

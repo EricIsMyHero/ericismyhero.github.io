@@ -76,13 +76,42 @@
   const aperture = state => difficulties[state.difficulty].gap - .035 * (state.round - 1);
   const outside = state => state.escapedAt !== null || state.elapsed < state.soundUntil;
 
-  function step(state, seconds) {
-    state.elapsed += seconds;
-    state.ringShift = Math.max(0, state.ringShift - 260 * seconds);
+  function moveBall(state, seconds, gapAngle, width) {
+    const kernel = window.UNECStudyKernel;
+    if (kernel) {
+      const {api, buf} = kernel;
+      const passed = api.ring(state.x, state.y, state.vx, state.vy, seconds, innerRadius, gapAngle, width);
+      state.x = buf[0]; state.y = buf[1]; state.vx = buf[2]; state.vy = buf[3];
+      return passed;
+    }
     state.x += state.vx * seconds;
     state.y += state.vy * seconds;
 
+    const distance = Math.hypot(state.x, state.y);
+    const contact = innerRadius;
+    if (distance < contact) return 0;
+    const angle = Math.atan2(state.y, state.x);
+    const offset = angle - gapAngle;
+    const clearance = Math.abs(Math.atan2(Math.sin(offset), Math.cos(offset)));
+    if (clearance < width) return distance;
+    const nx = state.x / distance;
+    const ny = state.y / distance;
+    const outward = state.vx * nx + state.vy * ny;
+    if (outward > 0) {
+      state.vx -= 2 * outward * nx;
+      state.vy -= 2 * outward * ny;
+    }
+    state.x = nx * (contact - .15);
+    state.y = ny * (contact - .15);
+    return 0;
+  }
+
+  function step(state, seconds) {
+    state.elapsed += seconds;
+    state.ringShift = Math.max(0, state.ringShift - 260 * seconds);
     if (state.escapedAt !== null) {
+      state.x += state.vx * seconds;
+      state.y += state.vy * seconds;
       if (state.elapsed - state.escapedAt >= 1.35) {
         if (state.round === stages) state.phase = 'won';
         else {
@@ -93,14 +122,9 @@
       return;
     }
 
-    const distance = Math.hypot(state.x, state.y);
-    const contact = innerRadius;
-    if (distance < contact) return;
-    const angle = Math.atan2(state.y, state.x);
     const gapAngle = ringGap(state, state.cleared);
-    const offset = angle - gapAngle;
-    const clearance = Math.abs(Math.atan2(Math.sin(offset), Math.cos(offset)));
-    if (clearance < aperture(state) - ballRadius / innerRadius) {
+    const distance = moveBall(state, seconds, gapAngle, aperture(state) - ballRadius / innerRadius);
+    if (distance) {
       if (!reducedMotion.matches) state.halos.push({ radius: innerRadius + state.ringShift, angle: gapAngle, at: state.elapsed });
       state.cleared++;
       state.totalCleared++;
@@ -114,17 +138,7 @@
         state.y *= scale;
         if (!reducedMotion.matches) state.ringShift += ringSpacing;
       }
-      return;
     }
-    const nx = state.x / distance;
-    const ny = state.y / distance;
-    const outward = state.vx * nx + state.vy * ny;
-    if (outward > 0) {
-      state.vx -= 2 * outward * nx;
-      state.vy -= 2 * outward * ny;
-    }
-    state.x = nx * (contact - .15);
-    state.y = ny * (contact - .15);
   }
 
   function setSound(state) {

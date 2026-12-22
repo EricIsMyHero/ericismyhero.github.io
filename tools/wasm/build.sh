@@ -20,6 +20,7 @@ publish pdf_layout ../../scripts/pdf-layout.wasm
 publish search ../../scripts/search.wasm
 publish particles ../../scripts/particles.wasm
 publish simulation ../../scripts/simulation.wasm
+publish study ../../scripts/study.wasm
 
 # Keep server-only written exam detection out of the browser download.
 build -p pdf-layout --features server

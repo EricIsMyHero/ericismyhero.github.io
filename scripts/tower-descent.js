@@ -84,11 +84,23 @@
   }
 
   function step(state, dt) {
-    state.power = Math.max(0, state.power - dt);
-    if (state.held) state.charge = Math.min(holdTime, state.charge + dt);
+    const kernel = window.UNECStudyKernel;
+    const duration = state.fall ? state.fall.duration : bounceTime;
+    let age = state.fall ? state.fall.age : state.bounce;
+    let hit;
+    if (kernel) {
+      const {api, buf} = kernel;
+      hit = api.tower(state.power, state.charge, Number(state.held), age, dt, holdTime, duration);
+      state.power = buf[0]; state.charge = buf[1]; age = buf[2];
+    } else {
+      state.power = Math.max(0, state.power - dt);
+      if (state.held) state.charge = Math.min(holdTime, state.charge + dt);
+      age += dt;
+      hit = age >= duration;
+    }
     if (state.fall) {
-      state.fall.age += dt;
-      if (state.fall.age >= state.fall.duration) {
+      state.fall.age = age;
+      if (hit) {
         state.floor++;
         state.fall = null;
         state.fragment = null;
@@ -101,11 +113,8 @@
       }
       return;
     }
-    state.bounce += dt;
-    if (state.bounce >= bounceTime) {
-      state.bounce = 0;
-      impact(state);
-    }
+    state.bounce = hit ? 0 : age;
+    if (hit) impact(state);
   }
 
   function draw(state) {

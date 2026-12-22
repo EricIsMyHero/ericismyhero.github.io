@@ -127,8 +127,14 @@ function koiMesh(image) {
   }
   const mesh=new T.Mesh(geometry,new T.MeshStandardMaterial({map:texture,transparent:true,roughness:.55}));
   const rest=p.array.slice();
+  let shared;
   return {mesh,animate(phase){
-    for(let i=0;i<p.count;i++) {
+    const kernel=window.UNECStudyKernel;
+    if(kernel){
+      const ptr=kernel.api.spine(phase);
+      shared??=new Float32Array(kernel.api.memory.buffer,ptr,p.array.length);
+      p.array.set(shared);
+    }else for(let i=0;i<p.count;i++) {
       const t=rest[i*3]+.5;
       p.setY(i,rest[i*3+1]+(.012+.115*t*t)*Math.sin(phase-5*t));
     }
@@ -216,27 +222,40 @@ export function pond(host,state,mini){
     const target=pellets[i%pellets.length];
     const goalX=target?.x??(.50+.26*Math.cos(time*.21+i*2.1));
     const goalY=target?.y??(.49+.24*Math.sin(time*.29+i*2.1));
-    let dx=(goalX-f.x)*w,dy=(goalY-f.y)*h;
-    for(const other of school) {
-      if(other===f) continue;
-      const ax=(f.x-other.x)*w,ay=(f.y-other.y)*h;
-      const distance=Math.max(1,Math.hypot(ax,ay));
-      const space=length*(target ? .25 : .59);
-      if(distance<space){
-        dx+=ax*(space-distance)*4/distance;
-        dy+=ay*(space-distance)*4/distance;
+    const kernel=window.UNECStudyKernel;
+    let ate;
+    if(kernel){
+      const {api,buf}=kernel;
+      for(let n=0;n<school.length;n++){
+        buf[2*n]=school[n].x;
+        buf[2*n+1]=school[n].y;
       }
+      ate=api.swim(school.length,i,w,h,length,goalX,goalY,f.angle,f.phase,dt,Number(!!target));
+      f.x=buf[0]; f.y=buf[1]; f.angle=buf[2]; f.phase=buf[3];
+    }else{
+      let dx=(goalX-f.x)*w,dy=(goalY-f.y)*h;
+      for(const other of school) {
+        if(other===f) continue;
+        const ax=(f.x-other.x)*w,ay=(f.y-other.y)*h;
+        const distance=Math.max(1,Math.hypot(ax,ay));
+        const space=length*(target ? .25 : .59);
+        if(distance<space){
+          dx+=ax*(space-distance)*4/distance;
+          dy+=ay*(space-distance)*4/distance;
+        }
+      }
+      const delta=Math.atan2(dy,dx)-f.angle;
+      const turn=Math.atan2(Math.sin(delta),Math.cos(delta));
+      const effort=target?1.9:1;
+      f.angle+=Math.max(-1.6,Math.min(1.6,turn*2.2))*dt*effort;
+      const speed=length*(.22+.05*Math.cos(f.phase)) * effort * (Math.abs(turn)>1.4 ? .32 : 1);
+      f.x=Math.max(.18,Math.min(.82,f.x+speed*Math.cos(f.angle)*dt/w));
+      f.y=Math.max(.18,Math.min(.82,f.y+speed*Math.sin(f.angle)*dt/h));
+      f.phase+=dt*(2.6+i*.2)*effort;
+      ate=target&&Math.hypot(dx-length*.4*Math.cos(f.angle),dy-length*.4*Math.sin(f.angle))<length*.17;
     }
-    const delta=Math.atan2(dy,dx)-f.angle;
-    const turn=Math.atan2(Math.sin(delta),Math.cos(delta));
-    const effort=target?1.9:1;
-    f.angle+=Math.max(-1.6,Math.min(1.6,turn*2.2))*dt*effort;
-    const speed=length*(.22+.05*Math.cos(f.phase)) * effort * (Math.abs(turn)>1.4 ? .32 : 1);
-    f.x=Math.max(.18,Math.min(.82,f.x+speed*Math.cos(f.angle)*dt/w));
-    f.y=Math.max(.18,Math.min(.82,f.y+speed*Math.sin(f.angle)*dt/h));
-    f.phase+=dt*(2.6+i*.2)*effort;
     const x=f.x*w,y=f.y*h;
-    if(target&&Math.hypot(dx-length*.4*Math.cos(f.angle),dy-length*.4*Math.sin(f.angle))<length*.17){
+    if(ate){
       ripple(target.x*w,target.y*h);pellets.splice(pellets.indexOf(target),1);
     }
     shadows.save();

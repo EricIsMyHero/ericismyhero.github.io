@@ -16,24 +16,33 @@ function earnedCredit(s) {
 }
 
 function calculateGPA(list) {
-  let num = 0, den = 0;
+  return gpaMetrics(list).average.toFixed(2);
+}
+
+function gpaMetrics(list, target = 0, remaining = 0) {
+  const kernel = window.UNECStudyKernel;
+  if (kernel && list.length * 2 <= kernel.buf.length) {
+    const {api, buf} = kernel;
+    for (let i = 0; i < list.length; i++) {
+      buf[2*i] = Number(list[i].credit);
+      buf[2*i+1] = Number(list[i].score);
+    }
+    const average = api.gpa(list.length, target, remaining);
+    return {average, total:buf[0], earned:buf[1], required:buf[2]};
+  }
+  let num = 0, den = 0, earned = 0;
   list.forEach(s => {
     const credit = Number(s.credit), score = Number(s.score);
     if (!Number.isFinite(credit) || credit <= 0 || !Number.isFinite(score) || score < 0 || score > 100) return;
     // ÜOMG uses earned credits above and all attempted credits below.
-    num += score * earnedCredit(s);
+    if (isPassed(score)) {
+      num += score * credit;
+      earned += credit;
+    }
     den += credit;
   });
-  if (den === 0) return '0.00';
-  return (num / den).toFixed(2);
-}
-
-function getTotalCredits(list) {
-  return list.reduce((a, s) => a + Number(s.credit), 0);
-}
-
-function getEarnedCredits(list) {
-  return list.reduce((a, s) => a + earnedCredit(s), 0);
+  return {average:den ? num / den : 0, total:den, earned,
+    required:remaining > 0 ? (target * (den + remaining) - num) / remaining : 0};
 }
 
 function getGradeLabel(gpa) {
@@ -182,9 +191,8 @@ function updateSubject(id, field, value) {
 // ── Summary render ────────────────────────────────────────────
 let _lastGPA = '0.00';
 function gpaRenderSummary(recordSnapshot = true) {
-  const gpa    = calculateGPA(gpaSubjects);
-  const total  = getTotalCredits(gpaSubjects);
-  const earned = getEarnedCredits(gpaSubjects);
+  const {average, total, earned} = gpaMetrics(gpaSubjects);
+  const gpa = average.toFixed(2);
   const grade  = getGradeLabel(gpa);
 
   const gpaEl   = document.getElementById('gpa-current');
@@ -236,9 +244,7 @@ function gpaRenderPredictor() {
   if (!Number.isFinite(targetVal) || targetVal < 0 || targetVal > 100 || !Number.isFinite(remCr)) {
     resultEl.textContent = t('gpaPredictInvalid'); return;
   }
-  const attemptedNow = getTotalCredits(gpaSubjects);
-  const weightedNow = gpaSubjects.reduce((a, s) => a + Number(s.score) * earnedCredit(s), 0);
-  const required = (targetVal * (attemptedNow + remCr) - weightedNow) / remCr;
+  const {required} = gpaMetrics(gpaSubjects, targetVal, remCr);
 
   let msg, cls, icon;
   if (required > 100) {
