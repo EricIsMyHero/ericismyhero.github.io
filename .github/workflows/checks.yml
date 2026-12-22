@@ -19,6 +19,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: npm ci --prefix ai-vercel --ignore-scripts
+      - run: cd tools/wasm && cargo test --workspace --all-features --locked
       - run: tools/wasm/build.sh --check
       - run: node --test tests/*.test.cjs tests/*.test.mjs
       - run: python3 -m unittest discover -s tests -p '*_test.py'

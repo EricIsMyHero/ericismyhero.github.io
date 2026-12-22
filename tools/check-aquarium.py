@@ -36,10 +36,14 @@ def check(page, fallback):
     page.route('**/*', layout['serve'])
     page.route('**/api/push', api)
     page.set_default_timeout(6000)
+    block_wasm = fallback
+    if block_wasm:
+        page.route('**/scripts/simulation.wasm', lambda route: route.abort())
     page.goto('http://localhost/?splash=off#/functions')
     page.locator('#functionsList [data-function-id=aquarium]').click()
     water = page.locator('.aq-water canvas')
     expect(water).to_have_count(3 if fallback else 4)
+    assert page.evaluate("async () => !!(await import('/scripts/simulation.mjs')).simulation()") != block_wasm
     action = lambda name: page.locator('#aqRoot [data-a=' + name + ']').first
     action('rain').click()
     expect(action('rain')).to_have_attribute('aria-pressed', 'true')

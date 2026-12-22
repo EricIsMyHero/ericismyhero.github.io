@@ -104,13 +104,14 @@ for (const directory of ['images', 'images/student-offers']) {
 assets.add('/scripts/pdf-layout.wasm');
 assets.add('/vendor/pdfjs-3.11.174/pdf.min.js');
 assets.add('/vendor/pdfjs-3.11.174/pdf.worker.min.js');
-for (const file of ['economy', 'economy-model', 'harbor', 'dice', 'dice-model', 'jelly', 'forest-model', 'grove', 'atlas-model']) assets.add('/scripts/' + file + '.mjs');
+for (const file of ['economy', 'economy-model', 'harbor', 'dice', 'dice-model', 'jelly', 'forest-model', 'grove', 'atlas-model', 'simulation', 'caustics']) assets.add('/scripts/' + file + '.mjs');
 assets.add('/scripts/pond.mjs');
 assets.add('/scripts/pond-share.mjs');
 assets.add('/vendor/three-0.160.1/three.module.min.js');
 assets.add('/scripts/search.wasm');
 assets.add('/scripts/particle-physics.js?v=1');
 assets.add('/scripts/particles.wasm');
+assets.add('/scripts/simulation.wasm');
 const sorted = [...assets].sort(), hash = crypto.createHash('sha256');
 for (const url of sorted) {
   const pathname = url.slice(1).split('?')[0];

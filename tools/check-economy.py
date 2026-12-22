@@ -11,6 +11,9 @@ def check(page, width, webgl):
     page.route('**/*', layout['serve'])
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
+    block_wasm = width == 320
+    if block_wasm:
+        page.route('**/scripts/simulation.wasm', lambda route: route.abort())
     page.goto('http://localhost/?splash=off#/games')
     page.locator('a[href="#/games/economy"]').click()
     def action(name, value=None):
@@ -23,6 +26,7 @@ def check(page, width, webgl):
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
 
     expect(action('ship')).to_be_visible()
+    assert page.evaluate("async () => !!(await import('/scripts/simulation.mjs')).simulation()") != block_wasm
     expect(page.locator('.eco-scene canvas')).to_have_count(int(webgl))
     fits()
     action('direction',2).click()

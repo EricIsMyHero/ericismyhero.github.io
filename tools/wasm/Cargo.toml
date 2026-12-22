@@ -1,5 +1,5 @@
 [workspace]
-members = ["pdf-layout", "search", "particles"]
+members = ["pdf-layout", "search", "particles", "simulation"]
 resolver = "3"
 
 [profile.release]

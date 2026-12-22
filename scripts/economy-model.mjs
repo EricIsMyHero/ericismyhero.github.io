@@ -1,3 +1,6 @@
+import {simulation} from './simulation.mjs';
+const api=simulation();
+
 // All money is integer qəpik or US cents. Fictional teaching scenarios.
 export const initial=1000000, goal=1500000, weeks=8;
 export const products=[
@@ -17,6 +20,13 @@ export function quote(state,{product,port,units}){
   check(!finished(state)&&!state.cargo&&Number.isInteger(product)&&products[product]&&
     Number.isInteger(port)&&ports[port]&&Number.isInteger(units)&&units>=1&&units<=20);
   const i=state.week-1,p=products[product],exporting=p.exporting;
+  if(api){
+    const ptr=api.quote(state.week,product,port,units);
+    check(ptr);
+    const [price,buy,freight,tariff,duty,cost,fx,market,demand,forecast,breakEven,estimate]=
+      new Int32Array(api.memory.buffer,ptr,12);
+    return {product,port,units,exporting,price,buy,freight,tariff,duty,cost,fx,market,demand,forecast,breakEven,estimate};
+  }
   const price=Math.round(p.buy*(100+shock[(i+product*2)%8])/100);
   const buy=Math.round(price*units*(exporting?100:fx[i])/100);
   const freight=(port?19500:12500)+units*(port?4300:3200)+(i===3?units*2100:0);
@@ -40,6 +50,12 @@ export function sale(state,rate){
   const q=state.cargo;
   check(q&&[-10,0,10].includes(rate));
   const i=state.week-1;
+  if(api){
+    const ptr=api.sale(state.week,q.product,q.port,q.units,rate);
+    check(ptr);
+    const [change,demand,price,sold,clearance,revenue,profit,fx]=new Int32Array(api.memory.buffer,ptr,8);
+    return {rate,change,demand,price,sold,clearance,revenue,profit,fx};
+  }
   const change=shock[(i+q.product*3+q.port+1)%8];
   const demand=Math.max(1,q.demand+Math.round(change/4)-rate/2);
   const price=Math.round(q.market*(100+change)*(100+rate)*(q.exporting?fx[i+1]:100)/1000000);
