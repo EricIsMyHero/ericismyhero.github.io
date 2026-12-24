@@ -1,5 +1,6 @@
 // Server-owned PDF extraction. Browser-supplied questions/references are never trusted.
 import { readFileSync } from 'node:fs';
+import bank from './test-bank.cjs';
 import crypto from 'node:crypto';
 import { setImmediate as yieldToEventLoop } from 'node:timers/promises';
 export const REFERENCE_MAX = 6500;
@@ -83,7 +84,7 @@ function enoughLetters(text) {
   return true;
 }
 
-export function writtenQuestions(lines, wasm = writtenLayout()) {
+export function writtenQuestions(lines, wasm = writtenLayout(), mixed = false) {
   const visible = lines.filter(l => l.text && !l.toc && !/^(?:\d+(?:\s*\/\s*\d+)?|Mövzu\s*\d+\s*\/\s*Sual\s*\d+.*)$/iu.test(l.text));
   const matches = visible.map(line => numbered(line.text));
   let starts;
@@ -94,6 +95,7 @@ export function writtenQuestions(lines, wasm = writtenLayout()) {
   const questions=[], seen=new Set();let skipped=0;
   for(let n=0;n<starts.length;n++) {
     const start=starts[n], end=starts[n+1]??visible.length, first=visible[start], match=matches[start];
+    if(mixed && bank.hasChoices(visible.slice(start+1,end).map(line=>line.text))){skipped++;continue;}
     let title=match[2], cursor=start+1;
     while(cursor<end && visible[cursor].size>=first.size*.95 && visible[cursor].font===first.font && !answer.test(visible[cursor].text) && title.length<500)title+=' '+visible[cursor++].text;
     const reference=normalize(visible.slice(cursor,end).map(l=>l.text).join('\n').replace(answer,''));
@@ -181,6 +183,24 @@ export function writtenPageLines(items, page, wasm = writtenLayout()) {
   return lines;
 }
 
+// UNEC exports use the entire page. Only discard centered page counters.
+export function privatePageItems(items,page,width){
+  const counter=new RegExp('^'+page+'(?:\\s*/\\s*\\d+)?$');
+  const visible=items.filter(i=>i.str?.trim() && !(i.transform[5]<35 &&
+    Math.abs(i.transform[4]-width/2)<35 && counter.test(i.str.trim())));
+  return visible.map((item,i)=>{
+    // A bullet may be vertically centered between two lines of a wrapped option.
+    const next=visible[i+1];
+    if(!next || !/^[•∙·●◦‣▪◾■◆✓✔√☑\uf0b7\uf0fc]$/u.test(item.str.trim()))return item;
+    const dx=next.transform[4]-item.transform[4],dy=next.transform[5]-item.transform[5];
+    const height=next.height||Math.abs(next.transform[3])||10;
+    if(dx<=0||dx>4*height||dy<=0||dy>height)return item;
+    const transform=item.transform.slice();
+    transform[5]=next.transform[5];
+    return {...item,transform};
+  });
+}
+
 export async function parseWrittenPdf(bytes, {includeText=false}={}) {
   const {getDocumentProxy,getResolvedPDFJS}=await import('unpdf');
   const ops=includeText?(await getResolvedPDFJS()).OPS:null;
@@ -191,7 +211,7 @@ export async function parseWrittenPdf(bytes, {includeText=false}={}) {
     for(let n=1;n<=pdf.numPages;n++) {
       if(Date.now()>deadline)throw new Error('source_timeout');
       const page=await pdf.getPage(n), viewport=page.getViewport({scale:1}), content=await page.getTextContent();
-      const items=content.items.filter(i=>i.str?.trim()&&i.transform[5]>40&&i.transform[5]<viewport.height-18);
+      const items=includeText?privatePageItems(content.items,n,viewport.width):content.items.filter(i=>i.str?.trim()&&i.transform[5]>40&&i.transform[5]<viewport.height-18);
       const pageLines = writtenPageLines(items,n);
       const toc=pageLines.some(l=>/^(?:mündəricat|sual xəritəsi|contents|table of contents)/iu.test(l.text)) || pageLines.filter(l=>/(?:\.\s*){6,}/.test(l.text)).length>=3;
       for (const line of pageLines) { line.toc = toc; lines.push(line); }
@@ -203,7 +223,7 @@ export async function parseWrittenPdf(bytes, {includeText=false}={}) {
       page.cleanup();
       if (n % 5 === 0) await yieldToEventLoop();
     }
-    return {...writtenQuestions(lines),...(includeText?{text:textPages.join('\n\f\n')}:{}),pages:pdf.numPages,sha:crypto.createHash('sha256').update(bytes).digest('hex')};
+    return {...writtenQuestions(lines,undefined,includeText),...(includeText?{text:textPages.join('\n\f\n')}:{}),pages:pdf.numPages,sha:crypto.createHash('sha256').update(bytes).digest('hex')};
   } finally {await pdf.loadingTask.destroy();}
 }
 export async function downloadPublicPdf(source) {

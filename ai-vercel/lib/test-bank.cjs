@@ -2,7 +2,7 @@
 // Pure catalogue, question parsing and merge rules, shared by the browser and tests.
 (function (root) {
   'use strict';
-  const VERSION = '20261114-3';
+  const VERSION = '20261220-1';
   const IMAGE = '[UNEC_PDF_IMAGE]';
   const clean = s => String(s || '').normalize('NFC').replace(/\u00ad/g, '').replace(/\s+/g, ' ').trim();
   const CHECK = /^[✓✔√☑]/u;
@@ -36,8 +36,18 @@
     return { text: clean(text), correct, label: label ? label[1].toUpperCase() : null };
   }
 
+  // Unmarked A/B alternatives are still choices, never a written reference.
+  // Plain bullet lists in an essay need stronger evidence (a marked answer).
+  function hasChoices(lines) {
+    return choiceEvidence(lines.map(option).filter(Boolean));
+  }
+  function choiceEvidence(options) {
+    return options.length >= 2 && (options.some(o => o.correct) ||
+      (options.some(o => o.label === 'A') && options.some(o => o.label === 'B')));
+  }
+
   function parse(text) {
-    const questions = [], stats = { detected: 0, rejected: 0, unmarked: 0, ambiguous: 0, malformed: 0 };
+    const questions = [], stats = { detected: 0, skippedChoices: 0, rejected: 0, unmarked: 0, ambiguous: 0, malformed: 0 };
     let current = null, page = 1;
     function flush() {
       if (!current) return;
@@ -54,7 +64,10 @@
       if (question.length < 3 || !/[\p{L}\p{N}]/u.test(question) || current.text.concat(options).some(t => t.includes(IMAGE)) || options.length < 2 || options.length > 10 || options.some(o => !o) || new Set(options).size !== options.length || (labels.length && (labels.length !== options.length || labels.some((l, i) => l !== 'ABCDEFGH'[i])))) reason = 'malformed';
       else if (!marked.length) reason = 'unmarked';
       else if (marked.length !== 1 || marked[0] < 0) reason = 'ambiguous';
-      if (reason) { stats.rejected++; stats[reason]++; }
+      if (reason) {
+        stats.rejected++; stats[reason]++;
+        if (choiceEvidence(current.options)) stats.skippedChoices++;
+      }
       else questions.push({ question, options, answer: marked[0], number: current.number, page: current.page });
       current = null;
     }
@@ -62,7 +75,7 @@
       if (raw === '\f') { page++; continue; }
       const line = clean(raw);
       if (!line || HEADER.test(line)) continue;
-      const number = /^(\d{1,4})[.)](?:\s+(.+))?$/.exec(line);
+      const number = /^(?:Sual\s*)?(\d{1,4})[.)](?!\d)\s*(.*)$/iu.exec(line);
       if (number && (!current || (current.options.length > 0 && current.options.at(-1).text))) {
         flush(); current = { number: Number(number[1]), page, text: number[2] ? [number[2]] : [], options: [], explicit: null }; continue;
       }
@@ -98,7 +111,7 @@
     }
     return { questions: [...unique].filter(([key]) => !conflicts.has(key)).map(([, q]) => q), duplicates, conflicts: conflicts.size };
   }
-  const api = { VERSION, IMAGE, catalog, parse, merge };
+  const api = { VERSION, IMAGE, catalog, parse, merge, hasChoices };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.UNECTestBank = api;
 })(typeof window === 'undefined' ? globalThis : window);

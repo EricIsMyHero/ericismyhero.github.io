@@ -140,3 +140,61 @@ test('an expired parser lease cannot overwrite a newer import in the same slot',
  const source=(await f.call('get',{sourceId:newer.json.source.id})).json.source;assert.equal(source.file,'new.pdf');
  assert.equal((await f.call('status')).json.usage.used,1);
 });
+
+function largeQuizPdf(){
+ const objects=['<< /Type /Catalog /Pages 2 0 R >>',
+  '<< /Type /Pages /Kids ['+Array.from({length:140},(_,p)=>(4+p*2)+' 0 R').join(' ')+'] /Count 140 >>',
+  '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
+ for(let p=0;p<140;p++){
+  const lines=[];
+  for(let i=1;i<=5;i++){
+   const n=p*5+i;
+   lines.push(n+'. Which answer is correct for example '+n+'?',
+    ...['A','B','C','D'].map(l=>l+'. Long option for example '+n+' with detailed information on economic theory and trade '+l),
+    'Cavab: B');
+  }
+  const stream=lines.map((s,i)=>'BT /F1 '+(i%6?10:14)+' Tf 50 '+(832-i*28)+' Td ('+s+') Tj ET\n').join('');
+  objects.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 3 0 R >> >> /Contents '+(5+p*2)+' 0 R >>',
+   '<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream');
+ }
+ let pdf='%PDF-1.4\n',xref='0000000000 65535 f \n';
+ objects.forEach((obj,i)=>{xref+=String(pdf.length).padStart(10,'0')+' 00000 n \n';pdf+=(i+1)+' 0 obj\n'+obj+'\nendobj\n';});
+ const size=objects.length+1;
+ pdf+='xref\n0 '+size+'\n'+xref+'trailer\n<< /Size '+size+' /Root 1 0 R >>\nstartxref\n'+pdf.length+'\n%%EOF';
+ return Buffer.from(pdf).toString('base64');
+}
+test('700 marked questions survive PDF extraction, storage and retrieval without written duplicates',async()=>{
+ const f=fixture();delete f.services.parse;
+ const r=await f.call('upload',{...f.body,pdf:largeQuizPdf()});
+ assert.equal(r.status,200);
+ assert.deepEqual([r.json.source.mcq,r.json.source.written],[700,0]);
+ const {source}= (await f.call('status')).json;
+ assert.equal(source.mcq,700);
+ const {questions}= (await f.call('get',{sourceId:source.id})).json;
+ assert.ok(JSON.stringify(questions).length>200000);
+ assert.deepEqual(questions.map(q=>[q.number,q.page,q.answer]),Array.from({length:700},(_,i)=>[i+1,1+Math.floor(i/5),1]));
+});
+test('mixed PDF separates compact headings, missing keys and conflicting keys from written work',async()=>{
+ const f=fixture();
+ f.services.parse=async()=>({questions:f.questions,text:[
+  'Sual 1.Hansı variant doğrudur?', 'A) Bir', 'B) İki', 'Cavab: B',
+  '2)Açar yoxdur?', 'A) Bir','B) İki',
+  '3. İki cavab?', '√ Bir','√ İki',
+  '4. Yazılı sualı izah edin', 'Cavab: Geniş izah'
+ ].join('\n')});
+ const {json:{source}}=await f.call('upload',f.body);
+ assert.deepEqual([source.mcq,source.written,source.skippedChoices],[1,6,2]);
+ assert.equal((await f.call('get',{sourceId:source.id})).json.questions[0].number,1);
+});
+test('oversized pools fail explicitly without charging or returning an incomplete bank',async()=>{
+ const f=fixture();
+ f.services.parse=async()=>({questions:[],text:Array.from({length:700},(_,i)=>(i+1)+'. Which?\n√ '+ 'a'.repeat(5100)+'\n• Other').join('\n')});
+ assert.equal((await f.call('upload',f.body)).json.error,'pdf_question_bank_too_large');
+ assert.equal((await f.call('status')).json.usage.used,0);
+});
+test('a centered checkmark starts its wrapped option, leaving the preceding choice intact',async()=>{
+ const {privatePageItems,writtenPageLines}=await import('../ai-vercel/lib/written-pdf.js');
+ const item=(str,x,y)=>({str,transform:[10,0,0,10,x,y],width:10,height:10,fontName:'A'});
+ const items=[item('•',31,34),item('One',46,34),item('√',31,14),item('Two',46,19),item('continued',46,9),item('1',298,6)];
+ assert.deepEqual(writtenPageLines(privatePageItems(items,1,595),1).map(l=>l.text),['• One','√ Two','continued']);
+});

@@ -1,4 +1,5 @@
 // User-initiated export and resumable deletion. Job state and paths never come from the browser.
+import {unpackSource} from './practice-storage.js';
 import * as firestore from './firestore.js';
 import { verifyIdToken } from './payments.js';
 import { r2Delete } from './r2.js';
@@ -102,7 +103,7 @@ export async function accountAction(action, b, env = process.env, services = {})
         .map(doc => ({ category: doc.path.split('/')[1], data: doc.data })),
       closedPractice: (await db.getDoc(usagePath(user.uid), env))?.data.closedPractice || null,
       writtenPractice: (await db.getDoc(usagePath(user.uid), env))?.data.written || null,
-      privatePdfSources: (await db.listDocs(usagePath(user.uid)+'/practice_sources', {pageSize:2}, env)).docs.map(d=>d.data),
+      privatePdfSources: (await db.listDocs(usagePath(user.uid)+'/practice_sources', {pageSize:2}, env)).docs.map(d=>unpackSource(d.data)),
     } };
     if (b.confirm !== 'DELETE') return { status: 400, json: { error: 'confirmation_required' } };
     if (!recentLogin(b.idToken, user.uid)) return { status: 403, json: { error: 'recent_login_required' } };

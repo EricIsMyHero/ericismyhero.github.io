@@ -1,4 +1,5 @@
 // Private imports: original bytes and browser-supplied answer pools are never stored.
+import {packChoices,unpackSource} from './practice-storage.js';
 import crypto from 'node:crypto';
 import {getDoc,createDoc,patchDoc} from './firestore.js';
 import {usagePath,dayKey} from './ai.js';
@@ -16,10 +17,10 @@ export async function getPrivatePdf(uid,id,env=process.env,db=defaults,now=Date.
   if(!match||!days(now).includes(match[1]))throw error('private_pdf_expired',410);
   const doc=await db.get(privatePdfPath(uid,match[1],Number(match[2])||0),env);
   if(!doc||doc.data.day!==match[1])throw error('private_pdf_not_found',404);
-  return doc.data;
+  return unpackSource(doc.data);
 }
 function view(data){return {id:'private:'+data.day+(data.slot?':'+data.slot:''),private:true,day:data.day,file:data.file,name:data.file,subject:data.file,url:'',addedAt:data.createdAt,
-  written:data.written.questions.length,mcq:data.mcq.length};}
+  skippedChoices:data.skippedChoices||0,written:data.written.questions.length,mcq:data.mcq.count??data.mcq.length};}
 export async function privateSource(uid,id,env,db,now){return view(await getPrivatePdf(uid,id,env,db,now));}
 export async function privatePool(uid,source,env,db,now){const data=await getPrivatePdf(uid,source.id,env,db,now);return {sha:data.sha,questions:data.written.questions};}
 async function update(uid,change,env,db){
@@ -78,11 +79,14 @@ export async function practicePdfAction(b,uid,env=process.env,services={}){
     const path=privatePdfPath(uid,today,claim.slot);let stored=false,data;
     try{
       const parsed=await parse(bytes,{includeText:true});
-      const written=limited(parsed.questions,60,400000),mcq=limited(bank.parse(parsed.text||'').questions,200,200000);
-      if(written.length<3&&!mcq.length)throw error('pdf_no_questions',422);
+      const written=limited(parsed.questions,60,400000);
+      const {questions,stats}=bank.parse(parsed.text||'');
+      const mcq=packChoices(questions,written);
+      if(!mcq)throw error('pdf_question_bank_too_large',422);
+      if(written.length<3&&!questions.length)throw error('pdf_no_questions',422);
       const active=(await db.get(usagePath(uid),env))?.data.practiceUpload;
       if(active?.token!==token||active.until<=clock())throw error('pdf_busy',409);
-      data={day:today,slot:claim.slot,requestId:b.requestId,file:b.file,sha,written:{questions:written},mcq,createdAt:new Date(clock()).toISOString()};
+      data={day:today,slot:claim.slot,requestId:b.requestId,file:b.file,sha,skippedChoices:stats.skippedChoices,written:{questions:written},mcq,createdAt:new Date(clock()).toISOString()};
       const previous=await db.get(path,env);
       // A new import must never overwrite a source used by an existing exam.
       if(previous?.data.day===today)throw error('pdf_busy',409);
