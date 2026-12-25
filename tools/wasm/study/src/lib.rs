@@ -3,6 +3,7 @@
 use std::cell::RefCell;
 
 mod motion;
+mod draft;
 
 const CAPACITY: usize = 4096;
 thread_local! {

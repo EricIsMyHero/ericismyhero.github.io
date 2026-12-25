@@ -75,6 +75,24 @@ export function validateGrade(raw,reference){
     quote:value.canGrade?normalize(value.quote).slice(0,500):'',
     missing:Array.isArray(value.missing)?value.missing.filter(s=>typeof s==='string').slice(0,4).map(s=>s.slice(0,250)):[]};
 }
+// Search only this user's existing two-day history. Never match by keyword
+// overlap: punctuation, numbers and negations can completely change an answer.
+function previousGrade(state,exam,index){
+  const answer=exam.answers[index], question=exam.questions[index];
+  if(!answer.trim())return null;
+  for(const {exams} of Object.values(state.days)){
+    for(const prior of exams){
+      if(prior.status!=='graded'||prior.lang!==exam.lang||
+         prior.source.id!==exam.source.id||prior.source.sha!==exam.source.sha)continue;
+      const i=prior.questions.findIndex(q=>q.id===question.id&&q.title===question.title);
+      if(i>=0 && prior.answers[i]===answer && Number.isFinite(prior.results[i]?.score)){
+        return prior.results[i];
+      }
+    }
+  }
+  return null;
+}
+
 export async function gradeWithGroq(question,answer,lang,env){
   const model=env.WRITTEN_EXAM_MODEL||'openai/gpt-oss-120b';
   const response=await fetch('https://api.groq.com/openai/v1/chat/completions',{
@@ -157,7 +175,7 @@ export async function writtenAction(b,uid,env=process.env,services={}){
         const index=exam.results.findIndex(r=>!r);
         if(index<0){exam.status='graded';return {exam:examView(exam,b.day,time),usage:usage(state,time,limit)};}
         exam.status='grading';exam.lease={token,until:time+45000,index};
-        selected={exam:structuredClone(exam),index};return null;
+        selected={exam:structuredClone(exam),index,prior:previousGrade(state,exam,index)};return null;
       },env,db,now);
       if(reserved)return {status:200,json:await persist(reserved)};
       let result,failure;
@@ -168,9 +186,10 @@ export async function writtenAction(b,uid,env=process.env,services={}){
           const source=await resolve(selected.exam.source.id);if(!source)throw err('source_changed',422);
           const pool=await poolFor(source),question=pool.questions.find(q=>q.id===selected.exam.questions[selected.index].id);
           if(pool.sha!==selected.exam.source.sha||!question)throw err('source_changed',422);
-          result=await grade(question,answer,selected.exam.lang,env);
+          result=selected.prior??await grade(question,answer,selected.exam.lang,env);
           // Validate mock/provider implementations at the same boundary as production.
           result=validateGrade({canGrade:result.score!==null,...result},question.reference);
+          if(selected.prior)result.reused=true;
         }
       }catch(e){failure=e;}
       const value=await mutate(uid,(state,time)=>{

@@ -105,3 +105,21 @@ test('oversized batches keep the JS path instead of truncating work',()=>{
   vm.runInContext(read('gpa.js').toString(),context);
   assert.equal(context.calculateGPA(Array(2049).fill({score:65,credit:5})),'65.00');
 });
+
+test('device analysis counts words, whole terms and exact prompt echoes, clearing draft bytes',()=>{
+  const analyze=(title,draft)=>{
+    const enc=new TextEncoder(), q=enc.encode(title), a=enc.encode(draft);
+    const bytes=new Uint8Array(api.memory.buffer,api.draft_buffer(),q.length+a.length);
+    bytes.set(q);bytes.set(a,q.length);
+    assert.equal(api.analyze_draft(q.length,a.length),1);
+    assert.ok(bytes.every(x=>x===0));
+    return Array.from(buf.slice(0,3+3*buf[1]));
+  };
+  const result=analyze('əmək və tələb nədir?', 'əmək əmək tələbələr üçün vacibdir.');
+  assert.deepEqual(result.slice(0,3),[5,2,0]);
+  assert.equal(result[5],1);
+  assert.equal(result[8],0);
+  assert.deepEqual(analyze('what is inflation?', 'what is inflation?').slice(0,3),[3,1,1]);
+  assert.deepEqual(analyze('what is inflation?', '').slice(0,3),[0,1,0]);
+  assert.equal(api.analyze_draft(65535,1),0);
+});

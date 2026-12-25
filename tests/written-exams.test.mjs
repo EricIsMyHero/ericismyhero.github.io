@@ -148,3 +148,28 @@ test('Premium allows five written starts; downgrades preserve consumed starts an
  assert.equal((await f.start('midterm','premium-exam-00006')).status,429);
  assert.equal((await f.start('semester','premium-exam-00005')).json.usage.used,5);
 });
+
+test('repeat practice reuses only a verified grade for the same owner, PDF, question, language and answer',async()=>{
+  const f=fixture();
+  f.services.random=n=>n-1;
+  async function attempt(id,answer,lang='az',uid='owner'){
+    let e=(await f.call('start',{mode:'midterm',requestId:'repeat-attempt-000'+id,sourceId:f.source.id,lang},uid)).json.exam;
+    e=(await f.call('finish',{...f.answer(e),answer},uid)).json.exam;
+    for(let i=0;i<3;i++)e=(await f.call('grade',f.pointer(e),uid)).json.exam;
+    assert.equal(e.total,8.5);
+    return e.questions[0].result;
+  }
+  const answer='The rate of growth was 1.5%.';
+  await attempt(1,answer);
+  const repeat=await attempt(2,answer);
+  assert.equal(f.grades,1);
+  assert.equal(repeat.reused,true);
+  await attempt(3,'The rate of growth was 15%.');
+  await attempt(4,answer,'az','other');
+  assert.equal(f.grades,3);
+  f.advance(86400000);
+  await attempt(5,answer,'en');
+  f.pool.sha='changed';
+  await attempt(6,answer);
+  assert.equal(f.grades,5);
+});
