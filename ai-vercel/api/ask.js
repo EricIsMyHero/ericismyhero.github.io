@@ -34,6 +34,13 @@ export default async function handler(req, res) {
   }
   const user = await verifyIdToken(b.idToken);
   if (!user) return res.status(401).json({ error: 'login_required' });
+  if (typeof b.action === 'string' && b.action.startsWith('dashboard-')) {
+    try {
+      const {dashboardLock} = await import('../lib/dashboard-lock.js');
+      const result = await dashboardLock(b, user, origin);
+      return res.status(result.status).json(result.json);
+    } catch { return res.status(503).json({error:'lock_unavailable'}); }
+  }
   if(typeof b.action==='string'&&b.action.startsWith('closed-')){
     try{const {closedAction}=await import('../lib/closed-practice.js');const result=await closedAction(b,user.uid);return res.status(result.status).json(result.json);}
     catch{return res.status(503).json({error:'closed_unavailable'});}

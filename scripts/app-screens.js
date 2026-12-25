@@ -279,12 +279,6 @@
     const r = U.route;
     if (r && r.tab === 'more') U.renderMore();
     if (r && r.tab === 'home') U.renderStudyHome();
-    if (r && r.tab === 'dashboard') {
-      const logged = isLogged();
-      const g = $('#dash-guest-view'), u = $('#dash-user-view');
-      if (g) g.style.display = logged ? 'none' : '';
-      if (u) u.style.display = logged ? '' : 'none';
-    }
   });
 
   window.addEventListener('unec:favchange', () => {

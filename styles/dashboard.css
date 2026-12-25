@@ -396,3 +396,23 @@
   color: var(--muted);
   margin-top: 2px;
 }
+
+/* Keep the Dashboard private even when its grid/flex rules load later. */
+#dash-user-view[hidden], #dash-gate[hidden], #dash-guest-view[hidden] { display:none !important; }
+#dash-security { padding:0; border:1px solid var(--border); border-radius:var(--r-xl); background:var(--color-surface); }
+#dash-security summary { display:flex; align-items:center; gap:10px; padding:16px; cursor:pointer; font-weight:650; }
+#dash-security summary .ic { color:var(--tone-text); }
+#dash-security summary small { margin-inline-start:auto; color:var(--color-text-secondary); }
+#dash-security summary::after { content:""; width:7px; height:7px; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg); }
+#dash-security[open] summary::after { transform:rotate(225deg); }
+#dash-security-options, #dash-gate details[open] { display:grid; gap:12px; padding:0 16px 16px; text-align:start; }
+#dash-security-options p { margin:0; font-size:var(--fs-sm); color:var(--color-text-secondary); }
+#dash-security-options code { display:block; padding:12px; border-radius:12px; background:var(--color-background-alt); overflow-wrap:anywhere; user-select:all; }
+#dash-gate details { max-width:100%; margin-top:6px; }
+#dash-gate summary { cursor:pointer; font-weight:600; }
+#dash-security-options input:not([type=checkbox]), #dash-security-options select, #dash-gate input {
+  display:block; width:100%; min-width:0; padding:10px; margin-top:6px; font:inherit;
+  color:var(--text); background:var(--color-surface); border:1px solid var(--border); border-radius:12px;
+}
+#dash-security-options .btn, #dash-gate .btn { white-space:normal; min-height:44px; height:auto; padding:10px 14px; }
+#dash-settings-link[hidden] { display:none !important; }

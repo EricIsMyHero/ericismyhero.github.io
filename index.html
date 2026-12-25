@@ -132,7 +132,7 @@
   <link rel="stylesheet" href="styles/features.css?v=compact-timer-1">
   <link rel="stylesheet" href="styles/curriculum.css?v=course-layout-1">
   <link rel="stylesheet" href="styles/gpa.css?v=20261122-contrast">
-  <link rel="stylesheet" href="styles/dashboard.css?v=20261123-profile">
+  <link rel="stylesheet" href="styles/dashboard.css?v=lock-1">
   <link rel="stylesheet" href="styles/arena-identity.css?v=20261127-arena">
   <link rel="stylesheet" href="styles/semester-dashboard.css?v=dashboard-2">
   <link rel="stylesheet" href="styles/chat.css?v=20261122-contrast">
@@ -1120,8 +1120,8 @@
             </section>
           </div>
 
-          <!-- Giriş etmiş -->
-          <div id="dash-user-view" class="dash-grid" style="display:none;">
+          <section id="dash-gate" class="dash-login-prompt function-panel" hidden aria-live="polite"></section>
+          <div id="dash-user-view" class="dash-grid" hidden inert>
 
             <section class="semester-hub-banner" aria-labelledby="dash-greeting">
               <div class="dash-hello">
@@ -1194,6 +1194,10 @@
 
                 <button class="btn btn--ghost btn--block dash-signout-btn" type="button" onclick="signOut()"><svg class="ic"><use href="#i-log-out"/></svg><span data-i18n="dashSignOut">Çıxış</span></button>
               </section>
+              <details id="dash-security" class="function-panel">
+                <summary><svg class="ic" aria-hidden="true"><use href="#i-shield-check"/></svg><span></span><small></small></summary>
+                <div id="dash-security-options"></div>
+              </details>
             </div>
 
             <div class="dash-col dash-col--main">
@@ -2205,6 +2209,10 @@
         <button class="chip" type="button" data-set-lang="en" aria-pressed="false">English</button>
       </div>
     </div>
+    <div class="opt-group" id="dash-settings-link" hidden>
+      <h3></h3>
+      <button type="button" class="chip"><svg class="ic" aria-hidden="true"><use href="#i-shield-check"/></svg> <span></span></button>
+    </div>
     <div class="opt-group">
       <h3 data-i18n="pushGroup">Bildirişlər</h3>
       <div class="push-box" data-push-box hidden></div>
@@ -2526,7 +2534,8 @@
 <script src="scripts/chat.js?v=web-reader-3"></script>
 <script src="scripts/ratings.js?v=web-reader-3"></script>
 <script src="scripts/requests.js?v=20261106-3"></script>
-<script src="scripts/dashboard.js?v=dashboard-2"></script>
+<script src="scripts/dashboard-lock.js?v=1"></script>
+<script src="scripts/dashboard.js?v=lock-1"></script>
 <script src="scripts/semester-dashboard.js?v=dashboard-2"></script>
 <script src="scripts/payments.js?v=web-reader-3"></script>
 <script src="scripts/curriculum-progress.js?v=20261106-4"></script>
@@ -2535,7 +2544,7 @@
 <script src="scripts/curriculum.js?v=20261114-curriculum-clean"></script>
 <script src="scripts/badges.js?v=dashboard-2"></script>
 <script src="scripts/timer.js?v=aquarium-1"></script>
-<script src="scripts/app-core.js?v=atlas-1"></script>
+<script src="scripts/app-core.js?v=lock-1"></script>
 <script src="scripts/search-index.js?v=1"></script>
 <script src="scripts/learning.js?v=desk-1"></script>
 <script src="data/reader-pilot.js?v=1"></script>
@@ -2556,7 +2565,7 @@
 <script src="scripts/student-plus.js?v=study-1"></script>
 <script src="scripts/study-home.js?v=glass-quick-1"></script>
 <script src="scripts/news-cover.js?v=2"></script>
-<script src="scripts/app-screens.js?v=compact-actions-1"></script>
+<script src="scripts/app-screens.js?v=lock-1"></script>
 <script src="scripts/push.js?v=compact-actions-1"></script>
 <script src="scripts/auth-dialog.js?v=20261112"></script>
 <script src="scripts/site-enhancements.js?v=20261120-policies"></script>

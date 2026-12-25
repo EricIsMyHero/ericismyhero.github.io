@@ -57,6 +57,7 @@ document.getElementById('dash-level').addEventListener('click', event => {
 
 // ── Dashboard tab render ──────────────────────────────────────
 function renderDashboard() {
+  if (!window.DashboardLock?.allowed()) return;
   const profile  = getProfile();
   const user     = getCurrentUser();
   if(!user)return;
@@ -195,7 +196,7 @@ async function _loadRecentQuizzes(uid) {
                               .orderBy('timestamp', 'desc')
                               .limit(4).get();
 
-    if(getCurrentUser()?.uid!==uid)return;
+    if(getCurrentUser()?.uid!==uid || !window.DashboardLock?.allowed())return;
     const container = document.getElementById('dash-recent-quizzes');
     if (!container) return;
 
@@ -358,6 +359,7 @@ function _subjectIcon(subject) {
 
 // ── Quiz nəticələri modali ────────────────────────────────────
 async function openQuizResultsModal() {
+  if (!window.DashboardLock?.allowed()) return;
   const overlay = document.getElementById('quizResultsOverlay');
   const body    = document.getElementById('quiz-results-body');
   if (!overlay || !body) return;
@@ -377,7 +379,7 @@ async function openQuizResultsModal() {
       .orderBy('timestamp', 'desc')
       .limit(20).get();
 
-    if(getCurrentUser()?.uid!==resultOwner)return;
+    if(getCurrentUser()?.uid!==resultOwner || !window.DashboardLock?.allowed())return;
     if (snap.empty) {
       body.innerHTML = `<div class="quiz-results-empty">${t('dashNoTests')}</div>`;
       return;

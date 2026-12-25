@@ -335,14 +335,7 @@
       case 'requests':   if (typeof initMaterialRequests === 'function') initMaterialRequests(); break;
       case 'timer':      if (typeof initTimer === 'function') initTimer(); break;
       case 'support':    if (typeof initSupport === 'function') initSupport(); break;
-      case 'dashboard': {
-        const logged = typeof isLoggedIn === 'function' && isLoggedIn();
-        const g = $('#dash-guest-view'), u = $('#dash-user-view');
-        if (g) g.style.display = logged ? 'none' : '';
-        if (u) u.style.display = logged ? '' : 'none';
-        if (logged && typeof renderDashboard === 'function') renderDashboard();
-        break;
-      }
+      case 'dashboard': window.DashboardLock?.enter(); break;
       case 'more': if (U.renderMore) U.renderMore(); break;
       case 'home': if (U.renderHome) U.renderHome(); break;
       default: break;

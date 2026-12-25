@@ -4,6 +4,7 @@
   "type": "module",
   "description": "UNEC AI Köməkçi - Vercel Serverless Backend",
   "dependencies": {
+    "@simplewebauthn/server": "^13.3.3",
     "unpdf": "2.1.0"
   },
   "engines": {
