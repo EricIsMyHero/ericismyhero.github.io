@@ -55,7 +55,7 @@ test('notifications are optional by default and can only be made mandatory expli
 test('a failed AI provider call refunds the server quota and reports an error instead of a fabricated answer', async () => {
   const previousFetch = globalThis.fetch;
   const saved = { FIREBASE_API_KEY: process.env.FIREBASE_API_KEY, FIREBASE_SERVICE_ACCOUNT: process.env.FIREBASE_SERVICE_ACCOUNT };
-  let stored, providerCalls = 0;
+  let stored, providerCalls = 0, draftPayload;
   const privateKey = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({ type: 'pkcs8', format: 'pem' });
   process.env.FIREBASE_API_KEY = 'test-only';
   process.env.FIREBASE_SERVICE_ACCOUNT = JSON.stringify({ project_id: 'test-only', client_email: 'test@example.invalid', private_key: privateKey });
@@ -66,7 +66,14 @@ test('a failed AI provider call refunds the server quota and reports an error in
     if (url.includes('accounts:lookup')) return json({ users: [{ localId: 'me' }] });
     if (url.includes('oauth2.googleapis.com')) return json({ access_token: 'test-only-token', expires_in: 3600 });
     if (url.includes(':runQuery')) return json([]);
-    if (url.includes('api.groq.com')) { providerCalls++; return json({ error: 'upstream down' }, 503); }
+    if (url.includes('api.groq.com')) {
+      providerCalls++;
+      if(providerCalls===2){
+        draftPayload=JSON.parse(opts.body);
+        return json({choices:[{message:{content:'Explain why demand changes.'}}]});
+      }
+      return json({ error: 'upstream down' }, 503);
+    }
     if (url.includes('firestore.googleapis.com')) {
       if (opts.method === 'POST') { stored = fromFields(JSON.parse(opts.body).fields); return json(document()); }
       if (opts.method === 'PATCH') { stored = { ...stored, ...fromFields(JSON.parse(opts.body).fields) }; return json(document()); }
@@ -87,6 +94,27 @@ test('a failed AI provider call refunds the server quota and reports an error in
     assert.equal(res.code, 502); assert.equal(res.value.error, 'provider_unavailable'); assert.equal(providerCalls, 1); assert.equal(stored.count, 0);
     const usage = response(); await ask({ method: 'POST', headers: {}, body: { idToken: 'x'.repeat(30), action: 'usage' } }, usage);
     assert.equal(usage.value.remaining, 5);
+    const draft=async answer=>{
+      const res=response();
+      await ask({method:'POST',headers:{},body:{idToken:'x'.repeat(30),action:'draft-feedback',
+        question:'What determines demand?',answer,context:'not part of this draft',score:10,lang:'en'}},res);
+      return res;
+    };
+    stored.lastAt=null;
+    for(const bad of [' ',42,'x'.repeat(4001)])assert.equal((await draft(bad)).code,400);
+    assert.equal(stored.count,0);
+    const result=await draft('Price and income.');
+    assert.equal(result.code,200);
+    assert.equal(result.value.usage.remaining,4);
+    assert.equal(result.value.score,undefined);
+    assert.deepEqual(JSON.parse(draftPayload.messages[1].content),{question:'What determines demand?',answer:'Price and income.'});
+    assert.match(draftPayload.messages[0].content,/English/);
+    stored.lastAt=null;
+    assert.equal((await draft('Fail')).code,502);
+    assert.equal(stored.count,1);
+    stored.count=5;
+    assert.equal((await draft('Over quota')).code,429);
+    assert.equal(providerCalls,3);
   } finally {
     globalThis.fetch = previousFetch; _resetTokenCache();
     for (const [key, value] of Object.entries(saved)) { if (value === undefined) delete process.env[key]; else process.env[key] = value; }
