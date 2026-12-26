@@ -258,13 +258,16 @@
   }
   function auth(){
     const next=user()?.uid||'';if(next===uid){route();return;}
-    stash();if(uid)clearDrafts(uid);uid=next;epoch++;exam=null;usage=null;enabled=false;loaded=false;busy=false;dirty=false;pending=null;message='';clearTimeout(retryTimer);route();
+    stash();if(uid)clearDrafts(uid);
+    const pane=$('test-written-pane');if(pane)pane.textContent='';
+    subject='';source='';offset=0;rev=0;lastAttempt=0;
+    uid=next;epoch++;exam=null;usage=null;enabled=false;loaded=false;busy=false;dirty=false;pending=null;message='';clearTimeout(retryTimer);route();
   }
   window.WrittenPractice={attachDraftHints,choosePrivate(value){subject=text('Şəxsi PDF','My PDF');source=value.id;pending=null;this.setMode('written');render();},setMode(value){
     if(value==='written'&&typeof testState!=='undefined'&&testState.currentQuiz.length&&!testState.result){if(!confirm(t('testExitConfirm')))return;resetTest();}
     stash();window.UNEC.go('/tests'+(value==='written'?'?mode=written':''));
   },refresh};
-  window.addEventListener('unec:routechange',route);window.addEventListener('unec:authchange',auth);
+  window.addEventListener('unec:routechange',route);window.addEventListener('unec:ownerchange',auth);window.addEventListener('unec:authchange',auth);
   window.addEventListener('unec:langchange',()=>{stash();render();});
   document.addEventListener('DOMContentLoaded',()=>{auth();route();});
   window.addEventListener('unec:premiumchange',()=>{if(uid)refresh();});

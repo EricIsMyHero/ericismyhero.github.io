@@ -111,7 +111,7 @@ export default async function handler(req, res) {
 
     if (['account-export', 'account-delete'].includes(b.action)) {
       const { accountAction } = await import('../lib/account.js');
-      const r = await accountAction(b.action, b);
+      const r = await accountAction(b.action, b, process.env, { origin: req.headers.origin });
       return res.status(r.status).json(r.json);
     }
 

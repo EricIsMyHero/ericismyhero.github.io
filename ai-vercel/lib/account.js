@@ -95,16 +95,30 @@ export async function accountAction(action, b, env = process.env, services = {})
   if (!user) return { status: 401, json: { error: 'login_required' } };
   const path = 'account_deletions/' + user.uid;
   try {
-    if (action === 'account-export') return { status: 200, json: {
-      schemaVersion: 1, exportedAt: new Date().toISOString(),
-      account: user, scope: 'Account profile, private study records and arena records; public discussions are not included.',
-      records: await exportProfile(user.uid, db, env),
-      arenaRecords: (await Promise.all(arenaPaths(user.uid).map(path => db.getDoc(path, env)))).filter(Boolean)
-        .map(doc => ({ category: doc.path.split('/')[1], data: doc.data })),
-      closedPractice: (await db.getDoc(usagePath(user.uid), env))?.data.closedPractice || null,
-      writtenPractice: (await db.getDoc(usagePath(user.uid), env))?.data.written || null,
-      privatePdfSources: (await db.listDocs(usagePath(user.uid)+'/practice_sources', {pageSize:2}, env)).docs.map(d=>unpackSource(d.data)),
-    } };
+    if (action === 'account-export') {
+      const lock = await db.getDoc(usagePath(user.uid) + '/security/dashboard', env);
+      if (lock?.data?.key) {
+        // Consume the export-specific challenge here. No reusable unlock token.
+        const { dashboardLock } = await import('./dashboard-lock.js');
+        const result = await dashboardLock({
+          action: b.assertion ? 'dashboard-finish' : 'dashboard-begin',
+          purpose: 'export', response: b.assertion
+        }, user, services.origin, { db });
+        if (result.status !== 200) return result;
+        if (!b.assertion) return { status: 403, json: { error: 'passkey_required', options: result.json.options } };
+        if (!result.json.enabled) return { status: 403, json: { error: 'verification_failed' } };
+      }
+      return { status: 200, json: {
+        schemaVersion: 1, exportedAt: new Date().toISOString(),
+        account: user, scope: 'Account profile, private study records and arena records; public discussions are not included.',
+        records: await exportProfile(user.uid, db, env),
+        arenaRecords: (await Promise.all(arenaPaths(user.uid).map(path => db.getDoc(path, env)))).filter(Boolean)
+          .map(doc => ({ category: doc.path.split('/')[1], data: doc.data })),
+        closedPractice: (await db.getDoc(usagePath(user.uid), env))?.data.closedPractice || null,
+        writtenPractice: (await db.getDoc(usagePath(user.uid), env))?.data.written || null,
+        privatePdfSources: (await db.listDocs(usagePath(user.uid)+'/practice_sources', {pageSize:2}, env)).docs.map(d=>unpackSource(d.data)),
+      } };
+    }
     if (b.confirm !== 'DELETE') return { status: 400, json: { error: 'confirmation_required' } };
     if (!recentLogin(b.idToken, user.uid)) return { status: 403, json: { error: 'recent_login_required' } };
     let job = await db.getDoc(path, env);

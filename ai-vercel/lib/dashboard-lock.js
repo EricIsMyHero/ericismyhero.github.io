@@ -39,7 +39,7 @@ export async function dashboardLock(b,user,origin,{db=firestore,now=Date.now}={}
   }
   const purpose=b.purpose;
   if(b.action==='dashboard-begin'){
-    if(key?!['unlock','disable','timer'].includes(purpose):purpose!=='enable')return stale();
+    if(key?!['unlock','disable','timer','export'].includes(purpose):purpose!=='enable')return stale();
     const minutes=['enable','timer'].includes(purpose)?b.minutes:key.minutes;
     if(![1,5,15].includes(minutes))return denied();
     let options,code;

@@ -19,7 +19,17 @@
   let busy = false;
   async function call(action, user, extra = {}) {
     const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, idToken: await user.getIdToken(), ...extra }) });
-    const data = await res.json(); if (!res.ok) throw new Error(data.error || 'account_service_unavailable'); return data;
+    const data = await res.json();
+    if (action === 'account-export') {
+      if (getCurrentUser()?.uid !== user.uid) throw new Error('account_changed');
+      if (res.status === 403 && data.error === 'passkey_required' && !extra.assertion) {
+        const publicKey = PublicKeyCredential.parseRequestOptionsFromJSON(data.options);
+        const credential = await navigator.credentials.get({ publicKey });
+        if (!credential || getCurrentUser()?.uid !== user.uid) throw new Error('verification_failed');
+        return call(action, user, { assertion: credential.toJSON() });
+      }
+    }
+    if (!res.ok) throw new Error(data.error || 'account_service_unavailable'); return data;
   }
   function refresh() {
     const box = document.getElementById('moreAccountTools'); if (!box) return;
@@ -36,13 +46,23 @@
   async function download(button) {
     const user = getCurrentUser(); if (!user || busy) return; button.disabled = true;
     try {
-      U.toast(text().download); const data = await call('account-export', user); data.deviceData = {};
-      for (const key of localKeys(user.uid)) { try { data.deviceData[key] = JSON.parse(window.UNECStudy.keys.includes(key) ? window.UNECStudy.getItem(key) : localStorage.getItem(key)); } catch (_) {} }
+      U.toast(text().download); const data = await call('account-export', user);
+      if (getCurrentUser()?.uid !== user.uid || data.account?.uid !== user.uid || !window.UNECStudy.owns(user.uid)) {
+        throw new Error('account_changed');
+      }
+      data.deviceData = {};
+      for (const key of localKeys(user.uid)) {
+        if (key === 'unec_selected_specialty' || window.UNECStudy.keys.includes(key)) continue;
+        try { data.deviceData[key] = JSON.parse(localStorage.getItem(key)); } catch (_) {}
+      }
       for (const key of window.UNECStudy.keys) data.deviceData[key] = JSON.parse(window.UNECStudy.getItem(key));
       const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
       const a = document.createElement('a'); a.href = url; a.download = 'unec-account-' + new Date().toISOString().slice(0, 10) + '.json'; a.click();
       setTimeout(() => URL.revokeObjectURL(url), 30000);
-    } catch (_) { U.toast(text().error, 'error'); } finally { button.disabled = false; }
+    } catch (_) {
+      U.toast(lang === 'en' ? 'Download failed. Check your connection and confirm your Dashboard passkey if enabled.' :
+        'Endirmə alınmadı. Bağlantını yoxla və Dashboard kilidi aktivdirsə, giriş açarını təsdiqlə.', 'error');
+    } finally { button.disabled = false; }
   }
   function confirm(opener) {
     const user = getCurrentUser(); if (!user || busy) return;
