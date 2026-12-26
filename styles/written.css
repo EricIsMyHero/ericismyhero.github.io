@@ -137,3 +137,23 @@ local-ai-check details .ai-check-advice {
   color: inherit;
   margin-block: 14px;
 }
+
+.wp qwen-review {
+  display:block;
+  margin-block:14px;
+  border:1px solid var(--border);
+  background:color-mix(in srgb,var(--accent) 5%,var(--color-surface));
+  border-radius:16px;
+  padding-inline:14px;
+  overflow-wrap:anywhere;
+}
+.wp qwen-review summary {font-weight:650;min-height:48px}
+.wp qwen-review small {display:inline-block;background:color-mix(in srgb,var(--accent) 14%,transparent);padding:2px 8px;border-radius:10px}
+.wp qwen-review details[open] {padding-bottom:14px}
+.wp qwen-review p {font-size:var(--fs-sm);line-height:1.55}
+.wp qwen-review textarea {min-height:76px;margin-block:6px 14px}
+.wp qwen-review select {margin-top:6px}
+.wp qwen-review [hidden],.wp qwen-review .qwen-feedback:empty {display:none!important}
+.wp qwen-review .btn {white-space:normal;height:auto;min-height:44px}
+.wp qwen-review [role=status]:not(:empty) {margin-block:12px}
+.wp qwen-review .qwen-feedback {white-space:pre-wrap;padding:12px;border-inline-start:3px solid var(--accent)}

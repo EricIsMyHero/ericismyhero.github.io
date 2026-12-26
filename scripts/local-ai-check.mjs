@@ -157,8 +157,8 @@ if (globalThis.customElements) {
     update(){
       this.querySelector('summary span').textContent=tr('Lokal AI uyğunluğu','Local AI compatibility');
       this.querySelector('p').textContent=tr(
-        'Yazılı cavabların gələcəkdə cihazda yoxlanması üçün imkanları sına. Model endirilmir, məlumat göndərilmir. Hazırda yeni cavabları server qiymətləndirir.',
-        'Check your device for future local grading. This check downloads no model and sends no data. New answers are still graded on the server.');
+        'Elektron-Yazılı bölməsində Qwen ilə ilkin rəy üçün cihazı yoxla. Uyğunluq yoxlaması model endirmir və məlumat göndərmir.',
+        'Check your device for Qwen feedback in Electronic Written practice. This compatibility check downloads no model and sends no data.');
       const button=this.querySelector('button');
       button.disabled=running;
       button.textContent=running?tr('Yoxlanılır…','Checking…'):result?tr('Yenidən yoxla','Check again'):tr('Cihazı yoxla','Check device');
