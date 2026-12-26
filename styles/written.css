@@ -77,3 +77,63 @@
   background: color-mix(in srgb, var(--accent) 14%, transparent);
   font-weight: 600;
 }
+
+local-ai-check {
+  display: block;
+  margin-block: 14px 18px;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+local-ai-check > details {
+  background: color-mix(in srgb, var(--accent) 6%, var(--color-surface));
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding-inline: 14px;
+}
+local-ai-check > details > summary {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-weight: 650;
+  cursor: pointer;
+  min-height: 48px;
+  padding-block: 10px;
+}
+local-ai-check summary::-webkit-details-marker { display: none; }
+local-ai-check summary .ic { color: var(--tone-text, var(--accent)); }
+local-ai-check summary::after {
+  content: "";
+  margin-inline-start: auto;
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+local-ai-check details[open] summary::after { transform: rotate(225deg); }
+local-ai-check details > div { padding-bottom: 14px; }
+local-ai-check details p { margin: 0 0 12px; color: var(--color-text-secondary); }
+local-ai-check button.btn { min-height: 44px; width: 100%; }
+local-ai-check dl, local-ai-check h4 { margin: 14px 0 8px; }
+local-ai-check dl > div, local-ai-check li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-block: 8px;
+  border-bottom: 1px solid var(--border);
+}
+local-ai-check dd { margin: 0; font-weight: 600; }
+local-ai-check details ul { padding: 0; margin: 0 0 10px; list-style: none; }
+local-ai-check small { flex-basis: 100%; color: var(--color-text-secondary); }
+local-ai-check [data-fit="candidate"] { color: var(--tone-text, var(--text)); font-weight: 650; }
+local-ai-check [role="status"] p { margin: 0; font-size: .9em; }
+local-ai-check details .ai-check-advice {
+  padding-inline-start: 10px;
+  border-inline-start: 3px solid var(--accent);
+  color: inherit;
+  margin-block: 14px;
+}

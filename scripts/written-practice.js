@@ -34,7 +34,7 @@
   function errorText(code) { return errors[code] ? text(...errors[code]) : text('Xidmətə qoşulmaq mümkün olmadı. Cavabın bu pəncərədə saxlanılıb. Yenidən cəhd et.', 'The service is unavailable. Your draft is saved in this window. Try again.'); }
   function setBusy(value) {
     busy = value; $('test-written-pane')?.setAttribute('aria-busy',String(value));
-    document.querySelectorAll('#test-written-pane button,#test-written-pane select').forEach(el => { el.disabled = value || el.dataset.unavailable === 'true'; });
+    document.querySelectorAll('#test-written-pane button,#test-written-pane select').forEach(el => { if(!el.closest('local-ai-check')) el.disabled = value || el.dataset.unavailable === 'true'; });
   }
   async function api(action, fields = {}) {
     const owner = uid, generation = epoch, account = user();
@@ -157,6 +157,7 @@
       <div class="practice-options" role="group" aria-labelledby="wp-mode-label">${['midterm','semester'].map(m=>`<button type="button" class="practice-option-btn" data-mode="${m}" aria-pressed="${mode===m}">${m==='midterm'?'Midterm':text('Semestr','Semester')} · ${m==='midterm'?'3':'5'} ${text('sual','questions')}</button>`).join('')}</div>
       <p class="wp-muted">${mode==='midterm'?'3':'5'} ${text('sual','questions')} · ${mode==='midterm'?'30':'50'} ${text('bal','points')} · ${mode==='midterm'?'60':'100'} ${text('dəqiqə','minutes')}</p>
       <p class="wp-muted">${text('Növbəti suala keçdikdə cavab kilidlənir. Səhifəni bağlamaq vaxtı dayandırmır.', 'Moving on locks your answer. Closing the page does not pause the timer.')}</p>
+      <local-ai-check></local-ai-check>
       <div class="test-sources"><details><summary>${text('PDF tələbləri və AI yoxlaması','PDF requirements and AI grading')}</summary><p>${text('PDF-də mətn, nömrələnmiş suallar və izahlı cavablar olmalıdır.', 'The PDF must contain text, numbered questions and reference answers.')}</p><p>${text('Bu, məşq üçündür; bal rəsmi qiymət deyil. Söz təhlili cihazda aparılır. Cavablar serverdə saxlanılır. Yeni qiymətləndirmə üçün cavab və PDF-dən uyğun izah AI xidmətinə göndərilir. Şəxsi məlumat yazma.', 'This is practice; the score is not an official grade. Word analysis runs on your device. Answers are saved on the server. New grading requests send your answer and the relevant PDF reference to the AI service. Do not include personal information.')}</p><p>${text('Pulsuz AI xidmətinin ümumi kvotası dolduqda yoxlamada fasilə ola bilər.', 'Grading may pause when the free AI service reaches its shared quota.')}</p></details></div>
       ${!enabled ? `<p role="status">${text('AI xidməti hazırda aktiv deyil.', 'The AI service is currently unavailable.')}</p>` : ''}<div class="wp-actions">${button('start',text('Sınağa başla','Start practice'),true,!enabled||!source||!usage?.remaining,true)}</div></section>`;
     } else if (exam.status === 'active') {
