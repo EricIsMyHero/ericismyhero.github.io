@@ -173,3 +173,18 @@ test('repeat practice reuses only a verified grade for the same owner, PDF, ques
   await attempt(6,answer);
   assert.equal(f.grades,5);
 });
+
+test('offline practice returns only question prompts and does not book a graded start',async()=>{
+  const f=fixture();
+  delete f.env.GROQ_API_KEY;
+  const fields={sourceId:f.source.id,mode:'semester'};
+  assert.equal((await f.call('offline',fields,'')).status,401);
+  assert.equal((await f.call('offline',{...fields,sourceId:'unknown'})).status,400);
+  const result=await f.call('offline',fields);
+  assert.equal(result.status,200);
+  assert.equal(result.json.questions.length,5);
+  assert.deepEqual(Object.keys(result.json.questions[0]).sort(),['page','title']);
+  assert.equal((await f.call('status')).json.usage.used,0);
+  assert.equal(f.grades,0);
+  assert.equal(f.docs.size,0);
+});

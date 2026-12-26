@@ -4,10 +4,11 @@ import {models,clearModelCache} from './qwen-engine.mjs';
 const tr=(az,en)=>typeof lang!=='undefined' && lang==='en'?en:az;
 class QwenReview extends HTMLElement {
   connectedCallback(){
-    const active=this.hasAttribute('draft');
+    const active=this.hasAttribute('draft'), offline=this.hasAttribute('offline');
     this.innerHTML=`<details>
       <summary>Qwen · ${tr('Cihazda ilkin rəy','On-device feedback')} <small>Beta</small></summary>
-      <p>${active?tr('Rəy bu cihazda hazırlanır. Sınaq cavabın həmişəki kimi serverdə saxlanılır və yekunda orada qiymətləndirilir.',
+      <p>${offline?tr('Yalnız əvvəlcədən yüklənmiş model internetsiz işləyə bilər. Cavabın cihazda qalır.',
+        'Offline feedback requires a previously loaded model. Your answer stays on this device.'):active?tr('Rəy bu cihazda hazırlanır. Sınaq cavabın həmişəki kimi serverdə saxlanılır və yekunda orada qiymətləndirilir.',
         'Feedback runs here. Your exam draft is still saved and graded on the server.'):
         tr('Sual və cavab yalnız bu cihazda işlənir. Sınaq başlamır, gündəlik limit sərf olunmur.',
         'Your question and answer stay on this device. This does not start an exam or use your daily allowance.')}</p>
@@ -33,8 +34,8 @@ class QwenReview extends HTMLElement {
     this.controls=new AbortController();
     const options={signal:this.controls.signal};
     const [question,answer]=this.querySelectorAll('textarea');
-    this.question=active?document.getElementById('wp-question'):question;
-    this.answer=active?document.getElementById('wp-answer'):answer;
+    this.question=active?document.getElementById(offline?'ow-question':'wp-question'):question;
+    this.answer=active?document.getElementById(offline?'ow-answer':'wp-answer'):answer;
     this.statusNode=this.querySelector('[role=status]');
     this.feedback=this.querySelector('.qwen-feedback');
     this.select=this.querySelector('select');

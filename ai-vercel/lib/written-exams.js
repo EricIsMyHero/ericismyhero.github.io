@@ -129,6 +129,16 @@ export async function writtenAction(b,uid,env=process.env,services={}){
       else for(const day of recentDays(now())){const active=state.days[day]?.exams.find(e=>['active','ready','grading'].includes(settleExam(e,now()).status));if(active){exam=examView(active,day,now());break;}}
       return {status:200,json:await persist({enabled:!!env.GROQ_API_KEY,usage:usage(state,now(),limit),exam})};
     }
+    if(b.action==='written-offline'){
+      if(typeof b.mode!=='string'||!Object.hasOwn(EXAM_MODES,b.mode))throw err('invalid_start');
+      const source=await resolve(b.sourceId);
+      if(!source)throw err('invalid_source');
+      const pool=await poolFor(source), count=EXAM_MODES[b.mode].questions;
+      if(pool.questions.length<count)throw err('source_not_ready',422,{available:pool.questions.length,required:count});
+      // No reference answers, grade identifiers, exam reservations or Dashboard writes.
+      const questions=sampleQuestions(pool.questions,count,services.random).map(({title,page})=>({title,page}));
+      return {status:200,json:{name:source.name,questions}};
+    }
     if(b.action==='written-start'){
       if(!env.GROQ_API_KEY)throw err('grading_unavailable',503);
       if(typeof b.mode!=='string'||!Object.hasOwn(EXAM_MODES,b.mode)||typeof b.requestId!=='string'||!validId.test(b.requestId))throw err('invalid_start');

@@ -115,6 +115,7 @@ assets.add('/scripts/simulation.wasm');
 assets.add('/scripts/study.wasm');
 assets.add('/scripts/qwen-engine.mjs');
 assets.add('/scripts/qwen-worker.mjs');
+assets.add('/vendor/web-llm-0.2.89/webllm.mjs');
 const sorted = [...assets].sort(), hash = crypto.createHash('sha256');
 for (const url of sorted) {
   const pathname = url.slice(1).split('?')[0];

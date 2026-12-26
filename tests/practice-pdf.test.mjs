@@ -198,3 +198,15 @@ test('a centered checkmark starts its wrapped option, leaving the preceding choi
  const items=[item('•',31,34),item('One',46,34),item('√',31,14),item('Two',46,19),item('continued',46,9),item('1',298,6)];
  assert.deepEqual(writtenPageLines(privatePageItems(items,1,595),1).map(l=>l.text),['• One','√ Two','continued']);
 });
+
+test('offline preparation respects private PDF ownership and omits reference answers',async()=>{
+ const f=fixture(),source=(await f.call('upload',f.body)).json.source;
+ const request={sourceId:source.id,mode:'midterm'};
+ assert.equal((await f.written('offline',request,'bob')).status,404);
+ const response=await f.written('offline',request);
+ assert.equal(response.status,200);
+ assert.equal(response.json.questions.length,3);
+ assert.ok(!JSON.stringify(response.json).includes('The reference'));
+ f.advance(2*86400000);
+ assert.equal((await f.written('offline',request)).status,410);
+});

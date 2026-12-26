@@ -58,17 +58,17 @@
 .reading-label { color:var(--accent2); font-weight:600; }
 .reading-label:empty { display:none; }
 
-.wp #wp-local {
+.wp :is(#wp-local,#ow-local) {
   margin-block: 14px;
   padding-inline: 14px;
   border-radius: 14px;
   border: 1px solid var(--border);
   background: color-mix(in srgb, var(--accent) 6%, transparent);
 }
-.wp #wp-local summary { font-weight: 650; min-height: 44px; }
-.wp #wp-local p { margin: 0 0 12px; font-size: var(--fs-sm); line-height: 1.55; }
-.wp #wp-local p:last-child { color: var(--color-text-secondary); }
-.wp #wp-local span {
+.wp :is(#wp-local,#ow-local) summary { font-weight: 650; min-height: 44px; }
+.wp :is(#wp-local,#ow-local) p { margin: 0 0 12px; font-size: var(--fs-sm); line-height: 1.55; }
+.wp :is(#wp-local,#ow-local) p:last-child { color: var(--color-text-secondary); }
+.wp :is(#wp-local,#ow-local) span {
   display: inline-block;
   max-width: 100%;
   margin: 4px 0 0 6px;
@@ -157,3 +157,12 @@ local-ai-check details .ai-check-advice {
 .wp qwen-review .btn {white-space:normal;height:auto;min-height:44px}
 .wp qwen-review [role=status]:not(:empty) {margin-block:12px}
 .wp qwen-review .qwen-feedback {white-space:pre-wrap;padding:12px;border-inline-start:3px solid var(--accent)}
+
+#offline-written[hidden] { display:none!important; }
+#offline-written summary { font-weight:650; cursor:pointer; }
+#offline-written input { display:block; width:100%; font:inherit; margin-block:8px; border-radius:12px;
+  color:var(--text); padding:12px; border:1px solid var(--border); background:var(--color-surface); }
+#ow-status { color:var(--color-text-secondary); font-size:var(--fs-sm); }
+#offline-written { scroll-margin-top: 92px; }
+#offline-written[data-open] ~ #test-auth-gate,
+#offline-written[data-open] ~ #test-authenticated-content:not(:has(#wp-clock)) { display:none!important; }
