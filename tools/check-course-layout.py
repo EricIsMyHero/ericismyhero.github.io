@@ -19,7 +19,7 @@ def serve(route):
 def check_home(page, width):
     page.goto('http://localhost/?splash=off#/home')
     expect(page.locator('#homeAssistant')).to_be_visible()
-    expect(page.locator('#homeSearchForm, #homeSummary, .home-library, .home-focus')).to_have_count(0)
+    expect(page.locator('#studyDay, .home-day, #homeSearchForm, #homeSummary, .home-library, .home-focus')).to_have_count(0)
     expect(page.locator('#homeNews a').first).to_be_visible()
     for selector, expr in [('#stat-subjects', 'Object.keys(UNEC.getSubjectCatalog()).length'),
                            ('#stat-pdfs', 'UNEC.getIndex().length')]:
@@ -51,6 +51,13 @@ def check_home(page, width):
         assert shortcuts.inner_text().strip() == ''
     else:
         expect(shortcuts.locator('a span').first).to_be_visible()
+    links = shortcuts.locator('a')
+    first = links.first.get_attribute('href')
+    links.first.press('Alt+ArrowRight')
+    expect(links.nth(1)).to_have_attribute('href', first)
+    expect(links.nth(1)).to_be_focused()
+    links.nth(1).press('Alt+ArrowLeft')
+    expect(links.first).to_have_attribute('href', first)
     edit = page.locator('#editShortcuts')
     edit.click()
     choice = page.locator('#shortcutOptions [data-choice=games]')
