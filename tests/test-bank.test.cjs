@@ -165,3 +165,19 @@ test('alternate PDF memory cache evicts the least recently used file without per
   assert.equal(c.calls[urls[1]], 2);
   assert.equal(c.QUESTION_BANK.ICT.length, 2);
 });
+
+test('parenthesized options, separate checks and a preceding written answer keep their own stems', () => {
+  const data = B.parse('1. Mövzunu izah edin\nCavab: Yazılı izah\n2. Hansı cavab?\n(A) Bir\n(B) ✓ İki\n3. Son sual?\n(A) Bəli\n(B) Xeyr\nCavab: A');
+  assert.deepEqual(data.questions.map(q => [q.number,q.question,q.options[q.answer]]),
+    [[2,'Hansı cavab?','İki'],[3,'Son sual?','Bəli']]);
+  assert.equal(B.hasChoices(['(A) Bir','(B) İki']),true);
+  assert.equal(B.parse('1. Hansı?\n(A) Bir\n(B) İki').questions.length,0);
+});
+
+test('numbering diagnostics bound examples and retain separately numbered questions', () => {
+  const result = B.parse([7,9,9,1000].map((n,i)=>n+'. Question '+i+'?\n✓ Yes\n• No').join('\n'));
+  assert.equal(result.questions.length,4);
+  assert.deepEqual(result.stats.numbering, {
+    gapCount:991,gaps:[8,10,11,12,13,14,15,16,17,18],repeatCount:1,repeats:[9]
+  });
+});

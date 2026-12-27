@@ -5,7 +5,7 @@ import crypto from 'node:crypto';
 import { setImmediate as yieldToEventLoop } from 'node:timers/promises';
 export const REFERENCE_MAX = 6500;
 const normalize = s => String(s || '').normalize('NFC').replace(/\u00ad/g, '').replace(/\s+/g, ' ').trim();
-const numbered = s => /^\s*\*?(?:Sual\s*)?(\d{1,3})[.)]\s*(.+)$/iu.exec(s);
+const numbered = s => /^\s*\*?(?:Sual\s*)?(\d{1,4})[.)](?!\d)\s*(.+)$/iu.exec(s);
 const directive = /(?:izah edin|əsaslandırın|açıqlayın|fərqləndirin|sadalayın|hesablayın|nədir|hansıdır|\?|\(\d+\s*bal\))/iu;
 const answer = /^(?:cavab|answer)\s*:/iu;
 const leader = /(?:\.\s*){4,}/;
@@ -120,7 +120,7 @@ function writtenLayout() {
   return layoutModule;
 }
 
-function writtenOrder(items, wasm) {
+function writtenOrder(items, wasm, width = 0) {
   const ptr = wasm.prepare(items.length);
   if (!ptr) return null;
   const input = new Float64Array(wasm.memory.buffer, ptr, items.length * 5);
@@ -134,6 +134,7 @@ function writtenOrder(items, wasm) {
     input[i++] = Math.abs(t[3]) || item.height || 10;
     input[i++] = item.str.length;
   }
+  if (width) return wasm.quiz_gutter(width);
   const offset = wasm.layout_written();
   return new Uint32Array(wasm.memory.buffer, offset, items.length);
 }
@@ -201,6 +202,39 @@ export function privatePageItems(items,page,width){
   });
 }
 
+function jsGutter(items, width) {
+  let edge = width * .38, best = width * .02, split = 0;
+  for (const item of items.slice().sort((a,b)=>a.transform[4]-b.transform[4])) {
+    const x = item.transform[4], right = Math.min(x, width * .62);
+    if (right - edge > best) {
+      best = right - edge;
+      split = (right + edge) / 2;
+    }
+    edge = Math.max(edge, x + Math.max(0, item.width));
+    if (edge >= width * .62) break;
+  }
+  return split;
+}
+
+export function privatePageLines(items, page, width, wasm = writtenLayout()) {
+  const single = () => writtenPageLines(items, page, wasm);
+  if (!(width > 0) || items.length < 6 ||
+      !items.some(i => i.transform[4] >= width * .38)) return single();
+  let split;
+  if (wasm?.quiz_gutter) {
+    try { split = writtenOrder(items, wasm, width); } catch { /* JS fallback below */ }
+  }
+  split ??= jsGutter(items, width);
+  if (!split) return single();
+  const sides = [[], []];
+  for (const item of items) sides[Number(item.transform[4] >= split)].push(item);
+  const columns = sides.map(side => writtenPageLines(side, page, wasm));
+  // A wide gap alone can be a table or an indented written answer.
+  if (!columns.every(lines => lines.some(l => numbered(l.text)) &&
+      bank.hasChoices(lines.map(l => l.text)))) return single();
+  return columns.flat();
+}
+
 export async function parseWrittenPdf(bytes, {includeText=false}={}) {
   const {getDocumentProxy,getResolvedPDFJS}=await import('unpdf');
   const ops=includeText?(await getResolvedPDFJS()).OPS:null;
@@ -212,7 +246,7 @@ export async function parseWrittenPdf(bytes, {includeText=false}={}) {
       if(Date.now()>deadline)throw new Error('source_timeout');
       const page=await pdf.getPage(n), viewport=page.getViewport({scale:1}), content=await page.getTextContent();
       const items=includeText?privatePageItems(content.items,n,viewport.width):content.items.filter(i=>i.str?.trim()&&i.transform[5]>40&&i.transform[5]<viewport.height-18);
-      const pageLines = writtenPageLines(items,n);
+      const pageLines = includeText ? privatePageLines(items,n,viewport.width) : writtenPageLines(items,n);
       const toc=pageLines.some(l=>/^(?:mündəricat|sual xəritəsi|contents|table of contents)/iu.test(l.text)) || pageLines.filter(l=>/(?:\.\s*){6,}/.test(l.text)).length>=3;
       for (const line of pageLines) { line.toc = toc; lines.push(line); }
       if(includeText){

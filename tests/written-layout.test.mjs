@@ -90,3 +90,18 @@ test('the reference threshold counts Unicode letters, including supplementary ch
   assert.equal(parse(79).skipped, 1);
   assert.equal(parse(80).questions.length, 1);
 });
+
+test('quiz gutters require choice evidence on both sides and agree with the JS fallback', () => {
+  const wasm = new WebAssembly.Instance(new WebAssembly.Module(fs.readFileSync('ai-vercel/lib/pdf-layout.wasm'))).exports;
+  assert.equal(typeof wasm.quiz_gutter,'function');
+  const side=(n,x)=>[n+'. Question?', '(A) One','(B) Two','Answer: B'].map((s,i)=>item(s,x,700-20*i));
+  const items=[...side(1,30),...side(2,330)];
+  for(const engine of [wasm,null]){
+    const lines=written.privatePageLines(items,5,600,engine);
+    assert.deepEqual(lines.map(l=>l.text),items.map(i=>i.str));
+    const table=[...side(1,30),item('Revenue',330,700),item('Expenses',330,680)];
+    assert.deepEqual(written.privatePageLines(table,5,600,engine),written.writtenPageLines(table,5,null));
+    const spanning=[...items,{...item('Wide text',20,750),width:490}];
+    assert.deepEqual(written.privatePageLines(spanning,5,600,engine),written.writtenPageLines(spanning,5,null));
+  }
+});

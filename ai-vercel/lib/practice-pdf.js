@@ -20,7 +20,7 @@ export async function getPrivatePdf(uid,id,env=process.env,db=defaults,now=Date.
   return unpackSource(doc.data);
 }
 function view(data){return {id:'private:'+data.day+(data.slot?':'+data.slot:''),private:true,day:data.day,file:data.file,name:data.file,subject:data.file,url:'',addedAt:data.createdAt,
-  skippedChoices:data.skippedChoices||0,written:data.written.questions.length,mcq:data.mcq.count??data.mcq.length};}
+  numbering:data.numbering||null,skippedChoices:data.skippedChoices||0,written:data.written.questions.length,mcq:data.mcq.count??data.mcq.length};}
 export async function privateSource(uid,id,env,db,now){return view(await getPrivatePdf(uid,id,env,db,now));}
 export async function privatePool(uid,source,env,db,now){const data=await getPrivatePdf(uid,source.id,env,db,now);return {sha:data.sha,questions:data.written.questions};}
 async function update(uid,change,env,db){
@@ -86,7 +86,7 @@ export async function practicePdfAction(b,uid,env=process.env,services={}){
       if(written.length<3&&!questions.length)throw error('pdf_no_questions',422);
       const active=(await db.get(usagePath(uid),env))?.data.practiceUpload;
       if(active?.token!==token||active.until<=clock())throw error('pdf_busy',409);
-      data={day:today,slot:claim.slot,requestId:b.requestId,file:b.file,sha,skippedChoices:stats.skippedChoices,written:{questions:written},mcq,createdAt:new Date(clock()).toISOString()};
+      data={day:today,slot:claim.slot,requestId:b.requestId,file:b.file,sha,numbering:stats.numbering,skippedChoices:stats.skippedChoices,written:{questions:written},mcq,createdAt:new Date(clock()).toISOString()};
       const previous=await db.get(path,env);
       // A new import must never overwrite a source used by an existing exam.
       if(previous?.data.day===today)throw error('pdf_busy',409);

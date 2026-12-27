@@ -2,7 +2,7 @@
 // Pure catalogue, question parsing and merge rules, shared by the browser and tests.
 (function (root) {
   'use strict';
-  const VERSION = '20261220-1';
+  const VERSION = '20261220-2';
   const IMAGE = '[UNEC_PDF_IMAGE]';
   const clean = s => String(s || '').normalize('NFC').replace(/\u00ad/g, '').replace(/\s+/g, ' ').trim();
   const CHECK = /^[✓✔√☑]/u;
@@ -29,11 +29,15 @@
     let correct = CHECK.test(line) || /^\uf0fc/u.test(line), text = line;
     const bullet = BULLET.exec(text);
     if (bullet) text = text.slice(bullet[0].length);
-    const label = /^([A-Ha-h])[).:]\s*/.exec(text);
+    const label = /^(?:\(([A-Ha-h])\)|([A-Ha-h])[).:])\s*/.exec(text);
     if (label) text = text.slice(label[0].length);
     if (!bullet && !label) return null;
+    if (label && /^[✓✔☑\uf0fc]/u.test(text)) {
+      correct = true;
+      text = text.slice(1);
+    }
     if (/[✓✔☑]\s*$/u.test(text)) { correct = true; text = text.replace(/[✓✔☑]\s*$/u, ''); }
-    return { text: clean(text), correct, label: label ? label[1].toUpperCase() : null };
+    return { text: clean(text), correct, label: label ? (label[1] || label[2]).toUpperCase() : null };
   }
 
   // Unmarked A/B alternatives are still choices, never a written reference.
@@ -76,7 +80,10 @@
       const line = clean(raw);
       if (!line || HEADER.test(line)) continue;
       const number = /^(?:Sual\s*)?(\d{1,4})[.)](?!\d)\s*(.*)$/iu.exec(line);
-      if (number && (!current || (current.options.length > 0 && current.options.at(-1).text))) {
+      // A written reference immediately before an MCQ must not become its stem.
+      const afterReference = number && current && !current.options.length &&
+        current.text.some(t => /^(?:cavab|answer)\s*[:：]/iu.test(t));
+      if (number && (!current || afterReference || (current.options.length > 0 && current.options.at(-1).text))) {
         flush(); current = { number: Number(number[1]), page, text: number[2] ? [number[2]] : [], options: [], explicit: null }; continue;
       }
       if (!current) continue;
@@ -93,6 +100,24 @@
       else current.text.push(line);
     }
     flush();
+    // Report numbering only. Mixed papers and restarted sections can have
+    // legitimate gaps or repeats, so never discard or renumber these items.
+    const seen = new Set(), repeated = new Set();
+    let first = Infinity, last = 0;
+    for (const {number} of questions) {
+      if (seen.has(number)) repeated.add(number);
+      seen.add(number);
+      first = Math.min(first, number);
+      last = Math.max(last, number);
+    }
+    const gaps = [];
+    for (let n = first + 1; n < last && gaps.length < 10; n++) {
+      if (!seen.has(n)) gaps.push(n);
+    }
+    stats.numbering = {
+      gapCount: seen.size ? last - first + 1 - seen.size : 0, gaps,
+      repeatCount: repeated.size, repeats: Array.from(repeated).slice(0, 10)
+    };
     return { questions, stats };
   }
 

@@ -48,6 +48,37 @@ extern "C" fn layout_written() -> *const u32 {
     arrange(f64::INFINITY, 0.4, 0.0, true)
 }
 
+// Look for a clear vertical gutter near the middle of a private quiz.
+// The caller also checks for question headings and choices on both sides.
+#[cfg(feature = "server")]
+#[unsafe(no_mangle)]
+extern "C" fn quiz_gutter(width: f64) -> f64 {
+    PAGE.with_borrow_mut(|page| {
+        let Page { fragments, order } = page;
+        order.clear();
+        order.extend(0..fragments.len() as u32);
+        order.sort_unstable_by(|&a, &b| {
+            fragments[a as usize].x.total_cmp(&fragments[b as usize].x)
+        });
+        let mut edge = width * 0.38;
+        let mut best = width * 0.02;
+        let mut split = 0.0;
+        for &i in order.iter() {
+            let item = fragments[i as usize];
+            let right = item.x.min(width * 0.62);
+            if right - edge > best {
+                best = right - edge;
+                split = (right + edge) / 2.0;
+            }
+            edge = edge.max(item.x + item.width.max(0.0));
+            if edge >= width * 0.62 {
+                break;
+            }
+        }
+        split
+    })
+}
+
 // A connected run of occupied bins cannot contain a column break:
 // neighboring bins span at most 0.8 * gap. Leave sparse pages, unusual
 // coordinates and ambiguous layouts to the exact stable sort.

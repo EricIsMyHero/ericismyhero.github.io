@@ -141,19 +141,27 @@ test('an expired parser lease cannot overwrite a newer import in the same slot',
  assert.equal((await f.call('status')).json.usage.used,1);
 });
 
-function largeQuizPdf(){
+function largeQuizPdf(columns=1){
+ const pages=columns===2?100:140;
  const objects=['<< /Type /Catalog /Pages 2 0 R >>',
-  '<< /Type /Pages /Kids ['+Array.from({length:140},(_,p)=>(4+p*2)+' 0 R').join(' ')+'] /Count 140 >>',
+  '<< /Type /Pages /Kids ['+Array.from({length:pages},(_,p)=>(4+p*2)+' 0 R').join(' ')+'] /Count '+pages+' >>',
   '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
- for(let p=0;p<140;p++){
+ for(let p=0;p<pages;p++){
+  let stream='';
+  for(let col=0;col<columns;col++){
   const lines=[];
   for(let i=1;i<=5;i++){
-   const n=p*5+i;
+   const n=(p*columns+col)*5+i;
+   if(columns===2){
+    lines.push(n+'. Question '+n+'?', 'A. First', 'B. Second', 'C. Third', 'D. Fourth', 'Answer: '+'ABCD'[n%4]);
+    continue;
+   }
    lines.push(n+'. Which answer is correct for example '+n+'?',
     ...['A','B','C','D'].map(l=>l+'. Long option for example '+n+' with detailed information on economic theory and trade '+l),
     'Cavab: B');
   }
-  const stream=lines.map((s,i)=>'BT /F1 '+(i%6?10:14)+' Tf 50 '+(832-i*28)+' Td ('+s+') Tj ET\n').join('');
+  stream+=lines.map((s,i)=>'BT /F1 '+(i%6?10:14)+' Tf '+(40+col*290)+' '+(832-i*28)+' Td ('+s+') Tj ET\n').join('');
+  }
   objects.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 3 0 R >> >> /Contents '+(5+p*2)+' 0 R >>',
    '<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream');
  }
@@ -209,4 +217,27 @@ test('offline preparation respects private PDF ownership and omits reference ans
  assert.ok(!JSON.stringify(response.json).includes('The reference'));
  f.advance(2*86400000);
  assert.equal((await f.written('offline',request)).status,410);
+});
+
+test('1000 questions in two aligned columns preserve numbers, page breaks and rotating keys',async()=>{
+ const f=fixture();delete f.services.parse;
+ const r=await f.call('upload',{...f.body,pdf:largeQuizPdf(2)});
+ assert.equal(r.status,200);
+ assert.deepEqual([r.json.source.mcq,r.json.source.written],[1000,0]);
+ const {questions}=(await f.call('get',{sourceId:r.json.source.id})).json;
+ for(const [i,q] of questions.entries()){
+  assert.equal(q.number,i+1);
+  assert.equal(q.page,1+Math.floor(i/10));
+  assert.equal(q.answer,(i+1)%4);
+  assert.deepEqual(q.options,['First','Second','Third','Fourth']);
+ }
+});
+
+test('numbering notices survive upload and status refresh without losing repeated numbers',async()=>{
+ const f=fixture();
+ f.services.parse=async()=>({questions:[],text:[1,3,3].map((n,i)=>n+'. Question '+i+'?\n(A) One\n(B) Two\nAnswer: A').join('\n')});
+ const {json:{source}}=await f.call('upload',f.body);
+ assert.equal(source.mcq,3);
+ assert.deepEqual(source.numbering,{gapCount:1,gaps:[2],repeatCount:1,repeats:[3]});
+ assert.deepEqual((await f.call('status')).json.source.numbering,source.numbering);
 });
