@@ -7,12 +7,14 @@
   const tx=(az,en)=>lang==='en'?en:az;
   const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Baku'}).format(new Date());
   const user=()=>window.getCurrentUser?.();
-  const active=()=>['missions','dashboard'].includes(U.route?.tab);
+  const active=()=>['missions','dashboard','home'].includes(U.route?.tab);
   const empty={values:[0,0,0,0],complete:0,earned:0,stars:0};
   let tab='daily', data, failed=false, generation=0, running=false, queued=false, lastDay=today();
+  let updatedAt=0;
   const visited=new Set();
 
   function render(){
+    window.dispatchEvent(new Event('unec:missionprogress'));
     preview.textContent=data?data.daily.complete+' / 4':'';
     if(U.route?.tab!=='missions')return;
     const name=tr('navMissions');
@@ -80,7 +82,7 @@
       if(!response.ok)throw Error('unavailable');
       const result=await response.json();
       if(epoch!==generation)return;
-      data=result;failed=false;
+      data=result;failed=false;updatedAt=Date.now();
       const progress=window.getProfile?.()?.progress;
       if(progress){
         const changed=progress.xp<result.xp||result.badges.some(id=>!progress.badges?.includes(id));
@@ -133,7 +135,10 @@
   });
   function route(){
     if(!active())root.replaceChildren();
-    else {render();sync();}
+    else {
+      render();
+      if(U.route.tab!=='home'||(!running&&(!data||failed||Date.now()-updatedAt>60000)))sync();
+    }
     visit(U.route);
   }
   window.addEventListener('unec:routechange',route);
@@ -153,6 +158,6 @@
   }
   document.addEventListener('visibilitychange',rollover);
   setInterval(rollover,30000);
-  window.UNECMissions={sync};
+  window.UNECMissions={sync,summary:()=>({complete:data?.daily.complete,failed})};
   if(U.route)route();
 })();

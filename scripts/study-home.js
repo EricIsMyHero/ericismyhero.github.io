@@ -16,6 +16,8 @@
     return prefix + date.getDate() + ' ' + months[date.getMonth()] + ' ' + date.getFullYear();
   }
 
+  // Calendar dates have no UTC offset. Keep their day in the device's local zone.
+  U.formatCivilDate = iso => dateText(new Date(iso + 'T12:00:00'), false);
   U.newsDate = ms => dateText(new Date(ms), false);
 
   let folded = LS.get('unec_sidebar') === 'compact';
@@ -87,7 +89,7 @@
         return `<button class="shortcut vacant" type="button" data-add="${i}" aria-label="${add}" aria-haspopup="dialog" aria-controls="sheet-shortcuts">${ic('plus')}</button>`;
       }
       const item = entries.get(slot.id);
-      return `<a class="shortcut" href="#${esc(item.route)}" draggable="false" data-slot="${i}" aria-label="${esc(t(item.key))}" data-function-id="${item.id}"${tone(item, slot.color)}>${ic(item.icon)}<span>${esc(t(item.key))}</span></a>`;
+      return `<a class="shortcut" href="#${esc(item.route)}" draggable="false" data-slot="${i}" aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight" title="${esc(t(item.key))}" aria-label="${esc(t(item.key))}" data-function-id="${item.id}"${tone(item, slot.color)}>${ic(item.icon)}<span>${esc(t(item.key))}</span></a>`;
     }).join('');
   }
 
@@ -259,6 +261,17 @@
     }, true);
     return cancel;
   }
+  shortcuts.addEventListener('keydown', event => {
+    const link = event.target.closest('a[data-slot]');
+    if (!link || !event.altKey || !['ArrowLeft','ArrowRight'].includes(event.key)) return;
+    event.preventDefault();
+    const from = Number(link.dataset.slot);
+    const to = from + (event.key === 'ArrowLeft' ? -1 : 1);
+    const row = readShortcuts();
+    if (to < 0 || to >= row.length) return;
+    move(row, from, to);
+    shortcuts.children[to].focus();
+  });
   const cancelHome = bindGestures(shortcuts);
   const cancelEditor = bindGestures(slots);
   window.addEventListener('unec:studychange', event => {
@@ -279,10 +292,15 @@
     edit.focus({ preventScroll: true });
   });
 
+  window.addEventListener('unec:ownerchange', () => {
+    $('#hero-title').textContent = t('homeWelcome');
+  });
   U.renderStudyHome = () => {
     const user = getCurrentUser();
     const name = user && accountDisplayName(user, getProfile()).split(/\s+/)[0];
-    $('#hero-title').textContent = name ? tr('homePersonal', { name }) : t('homeWelcome');
+    const hour = Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Baku',hour:'2-digit',hourCycle:'h23'}).format(new Date()));
+    const greeting = hour >= 5 && hour < 12 ? 'homeMorning' : hour >= 18 ? 'homeEvening' : 'homePersonal';
+    $('#hero-title').textContent = name ? tr(greeting, { name }) : t('homeWelcome');
     if (draft && editingKey !== storageKey()) U.closeSheet();
     renderShortcuts();
   };

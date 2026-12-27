@@ -338,7 +338,7 @@
     return ['exam-badge-ok', txt];
   }
 
-  function renderSidebarExam(next, dateFormat) {
+  function renderSidebarExam(next) {
     for (const { exam } of sidebars) {
       exam.hidden = !next;
       if (!next) {
@@ -354,7 +354,7 @@
       exam.querySelector('[data-study-exam-left]').textContent = examBadge(next.days)[1];
       const date = exam.querySelector('[data-study-exam-date]');
       date.dateTime = next.date;
-      date.textContent = dateFormat.format(Date.parse(next.date));
+      date.textContent = UNEC.formatCivilDate(next.date);
     }
     syncSidebarVisibility();
   }
@@ -367,10 +367,7 @@
       .map(exam => ({ ...exam, days: (Date.parse(exam.date) - todayMs) / DAY_MS }))
       .filter(exam => Number.isFinite(exam.days))
       .sort((a, b) => a.days - b.days);
-    const dateFormat = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'az-AZ', {
-      timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric'
-    });
-    renderSidebarExam(list.find(exam => exam.days >= 0), dateFormat);
+    renderSidebarExam(list.find(exam => exam.days >= 0));
 
     const container = document.getElementById('exam-list');
     if (!container) return;
@@ -384,7 +381,7 @@
       const cls = examClass(days);
       const [bdgCls, bdgTxt] = examBadge(days);
       const daysDisplay = Math.abs(days);
-      const dateFormatted = dateFormat.format(Date.parse(exam.date));
+      const dateFormatted = UNEC.formatCivilDate(exam.date);
 
       return `
         <div class="exam-card ${cls}">
