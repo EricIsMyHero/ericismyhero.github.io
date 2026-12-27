@@ -236,6 +236,7 @@ function _loadPdfLibrary() {
 
 // Shared with the AI material context. Keep page boundaries for question provenance.
 async function extractPdfText(input, { markImages = false } = {}) {
+  if (markImages) void _loadPdfLayout(); // Compile while PDF.js and the document load.
   const library = await _loadPdfLibrary();
   const source = typeof input === 'string' ? {url:input} :
     (ArrayBuffer.isView(input) || input instanceof ArrayBuffer) ? {data:input} : input;
@@ -371,6 +372,14 @@ class PDFParser {
   'use strict';
   const MAX_AGE = 7 * 86400000;
   const memory = new Map(), pending = new Map(), subjects = new Map();
+  // Keep recent alternate PDFs hot without retaining every bank opened
+  // this session. IndexedDB and active subject pools remain independent.
+  const MAX_RECENT_FILES = 4;
+  function remember(key, entry) {
+    memory.delete(key);
+    memory.set(key, entry);
+    if (memory.size > MAX_RECENT_FILES) memory.delete(memory.keys().next().value);
+  }
   const queue = [];
   let active = 0;
   function limited(work) {
@@ -416,12 +425,12 @@ class PDFParser {
     const promise = (async () => {
       if (!refresh) {
         const hit = memory.get(key) || await stored(key);
-        if (hit && Date.now() - hit.time < MAX_AGE && Array.isArray(hit.questions) && hit.questions.every(q => q.question && Array.isArray(q.options) && Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length)) { memory.set(key, hit); return { ...hit, source, cached: true }; }
+        if (hit && Date.now() - hit.time < MAX_AGE && Array.isArray(hit.questions) && hit.questions.every(q => q.question && Array.isArray(q.options) && Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length)) { remember(key, hit); return { ...hit, source, cached: true }; }
       }
       return limited(async () => { try {
         const result = UNECTestBank.parse(await extractPdfText(source.url, { markImages: true }));
         const entry = { ...result, time: Date.now() };
-        memory.set(key, entry); await stored(key, entry);
+        remember(key, entry); await stored(key, entry);
         return { ...entry, source, cached: false };
       } catch (error) {
         console.warn('[tests] PDF could not be read:', source.file, error.message);

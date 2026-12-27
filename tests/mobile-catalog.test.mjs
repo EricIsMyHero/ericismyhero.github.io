@@ -23,3 +23,13 @@ test('mobile catalog matches the published materials, plans and Compass sources'
   assert.deepEqual(catalog.curriculum, JSON.parse(JSON.stringify(source.plans)));
   assert.deepEqual(catalog.compass, loadCompass(new URL('..', import.meta.url).pathname));
 });
+
+test('startup uses only prebuilt plans and preserves the complete mobile curriculum', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  assert.match(html, /src="scripts\/curriculum-ready\.js/);
+  assert.doesNotMatch(html, /src="(?:data\/curriculum-pdf|scripts\/curriculum(?:-source)?)\.js/);
+  const source = fs.readFileSync('scripts/curriculum-ready.js', 'utf8');
+  const result = vm.runInNewContext(source + '\nJSON.stringify({CURRICULUM_DATA,CURRICULUM_CODES})',
+    {window:{addEventListener(){}}});
+  assert.deepEqual(JSON.parse(result), JSON.parse(fs.readFileSync('data/mobile-catalog.json')).curriculum);
+});

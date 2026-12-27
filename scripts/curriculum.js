@@ -3091,6 +3091,7 @@ try {
   console.warn('Curriculum PDF import could not be applied:', error.message);
 }
 
+// @curriculum-runtime
 /* ── localStorage ──────────────────────────────────────────── */
 const CURR_LS_KEY = 'unec_selected_specialty';
 function getSavedSpecialty()  { try { return localStorage.getItem(CURR_LS_KEY) || null; } catch { return null; } }

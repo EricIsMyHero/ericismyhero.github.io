@@ -153,3 +153,14 @@ test('text extraction disables PDF evaluation, yields between batches and dispos
   assert.equal(yields, 1);
   assert.equal(destroys, 1);
 });
+
+test('dense, sparse and near-threshold PDF pages keep the reference reading order', async () => {
+  const c = loader(), wasm = await c._loadPdfLayout();
+  for (const gap of [20, 149.99, 150, 150.01, 300, 2200]) {
+    const items = Array.from({length:800}, (_, i) => {
+      const col = i % 16;
+      return item(String(i), -40 + col * 20 + (col >= 8 ? gap - 20 : 0), 800 - Math.floor(i / 16) * 14);
+    });
+    assert.deepEqual(Array.from(c._wasmPageLines(items,600,wasm)), Array.from(c._rebuildPageLines(items,600)));
+  }
+});

@@ -48,6 +48,32 @@ extern "C" fn layout_written() -> *const u32 {
     arrange(f64::INFINITY, 0.4, 0.0, true)
 }
 
+// A connected run of occupied bins cannot contain a column break:
+// neighboring bins span at most 0.8 * gap. Leave sparse pages, unusual
+// coordinates and ambiguous layouts to the exact stable sort.
+fn connected_x(fragments: &[Fragment], min_x: f64, max_x: f64, gap: f64) -> bool {
+    if gap < 1.0 || max_x - min_x > 12.0 * gap {
+        return false;
+    }
+    let scale = 2.5 / gap;
+    let last = ((max_x - min_x) * scale) as u32;
+    if last >= 32 {
+        return false;
+    }
+    // A subset connecting both endpoints is sufficient. Extra fragments
+    // inside the span can only shorten gaps. Bound work on sparse pages.
+    let mut occupied = 1u32 | (1 << last);
+    for fragment in fragments.iter().take(64) {
+        let bin = ((fragment.x - min_x) * scale) as u32;
+        if bin >= 32 {
+            return false;
+        }
+        occupied |= 1 << bin;
+    }
+    // The minimum always occupies bit zero.
+    occupied & occupied.wrapping_add(1) == 0
+}
+
 fn arrange(column_gap: f64, y_ratio: f64, word_ratio: f64, written: bool) -> *const u32 {
     PAGE.with_borrow_mut(|page| {
         let Page { fragments, order } = page;
@@ -64,7 +90,10 @@ fn arrange(column_gap: f64, y_ratio: f64, word_ratio: f64, written: bool) -> *co
             max_x = max_x.max(fragment.x);
         }
         let mut split = order.len();
-        if order.len() >= 6 && max_x - min_x > column_gap {
+        if order.len() >= 6
+            && max_x - min_x > column_gap
+            && !connected_x(fragments, min_x, max_x, column_gap)
+        {
             order.sort_by(by_x);
             let mut widest = column_gap;
             for i in 1..order.len() {

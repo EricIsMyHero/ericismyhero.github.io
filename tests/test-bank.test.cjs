@@ -155,3 +155,13 @@ test('PDF extraction excludes a question with an embedded formula image while ke
   const result=B.parse(text);
   assert.equal(result.questions.length,1);assert.equal(result.questions[0].question,'Visible question?');assert.equal(cleanups,1);
 });
+
+test('alternate PDF memory cache evicts the least recently used file without persistent storage', async () => {
+  const c = selectionFixture();
+  const urls = Array.from({length:5}, (_,i) => 'https://example.invalid/pdf/' + i + '.pdf');
+  c.TEST_CATALOG.ICT = urls.map(url => ({url, file:url.split('/').pop()}));
+  for (const i of [0,1,2,3,0,4,0,1]) await c.UNECTests.load('ICT', {sourceUrl:urls[i]});
+  assert.equal(c.calls[urls[0]], 1);
+  assert.equal(c.calls[urls[1]], 2);
+  assert.equal(c.QUESTION_BANK.ICT.length, 2);
+});
