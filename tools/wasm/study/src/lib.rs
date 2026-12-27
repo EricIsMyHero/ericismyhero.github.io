@@ -132,3 +132,34 @@ mod tests {
         BUFFER.with_borrow(|b| assert_eq!(&b[..4], &[0., 1., 2., 0.]));
     }
 }
+
+// Input per question: consecutive successes (-1 unseen, 0 missed), days
+// since the last answer. Output: readiness points and review priority.
+#[unsafe(no_mangle)]
+pub extern "C" fn practice(count: usize) -> bool {
+    if count > CAPACITY / 2 {
+        return false;
+    }
+    BUFFER.with_borrow_mut(|buf| {
+        for row in buf[..count * 2].chunks_exact_mut(2) {
+            let (stage, age) = (row[0], row[1]);
+            if stage < 0. {
+                row.copy_from_slice(&[0., 0.]);
+            } else if stage == 0. {
+                row.copy_from_slice(&[0., 300. + age.min(99.)]);
+            } else {
+                let index = (stage as usize).clamp(1, 4) - 1;
+                let interval = [1., 3., 7., 14.][index];
+                let late = age - interval;
+                let points = [70., 85., 95., 100.][index];
+                row[0] = points * (1. - late.max(0.) / (2. * interval)).max(0.);
+                row[1] = if late >= 0. {
+                    200. + (late / interval).min(99.)
+                } else {
+                    100. + late
+                };
+            }
+        }
+    });
+    true
+}

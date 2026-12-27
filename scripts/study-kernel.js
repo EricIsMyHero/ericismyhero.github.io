@@ -17,7 +17,7 @@
     } catch { return; }
   }
   window.addEventListener('unec:routechange', ({detail:r}) => {
-    if (['gpa','aquarium','forest','atlas'].includes(r.tab) ||
+    if (['tests','gpa','aquarium','forest','atlas'].includes(r.tab) ||
         (r.tab === 'games' && ['ring-escape','tower-descent'].includes(r.view))) {
       window.loadStudyKernel();
     }

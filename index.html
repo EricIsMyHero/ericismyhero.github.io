@@ -144,7 +144,7 @@
   <link rel="stylesheet" href="styles/study-desk.css?v=1">
   <link rel="stylesheet" href="styles/planner.css?v=1">
   <link rel="stylesheet" href="styles/tools.css?v=dashboard-2">
-  <link rel="stylesheet" href="styles/written.css?v=offline-1">
+  <link rel="stylesheet" href="styles/written.css?v=smart-1">
   <link rel="stylesheet" href="styles/support.css?v=20261122-contrast">
   <link rel="stylesheet" href="styles/legacy.css?v=20261106-3">
   <link rel="stylesheet" href="styles/compass.css?v=compact-timer-1">
@@ -861,6 +861,7 @@
           <div id="test-mcq-pane" class="wp">
           <!-- Fənn seçimi -->
           <div id="test-landing">
+            <details id="smart-subjects" class="smart-panel" hidden></details>
             <details id="mistake-book" class="wp-card"></details>
             <section class="wp-card" aria-labelledby="test-hero-title">
               <h2 id="test-hero-title"><span data-i18n="testIntroTitle">Elektron-Test tipli Sınaq</span> <span class="badge badge--orange">beta</span></h2>
@@ -886,6 +887,14 @@
                   <span id="testLoadSub"></span> <span id="testLoadCount"></span>
                   <div class="progress-bar"><i id="testLoadFill" style="width:0%"></i></div>
                 </div>
+                <section class="smart-panel" id="smart-config" hidden>
+                  <label class="closed-range-toggle">
+                    <input type="checkbox" id="smart-toggle" aria-describedby="smart-hint">
+                    <span id="smart-label">Ağıllı sınaq</span>
+                  </label>
+                  <small class="wp-muted" id="smart-hint"></small>
+                  <div id="smart-info"></div>
+                </section>
                 <label class="closed-range-toggle">
                   <input id="testRangeMode" type="checkbox" aria-controls="testRangeConfig testCountConfig" onchange="_renderTestConfig()" disabled>
                   <span data-i18n="testRangeMode">Sual aralığını seç</span>
@@ -972,6 +981,7 @@
               </div>
             </section>
 
+            <section class="smart-panel" id="smart-result"></section>
             <section class="test-review-section" id="testReviewSection" aria-labelledby="testReviewTitle">
               <div class="section-head">
                 <h2 id="testReviewTitle" data-i18n="testReviewTitle">Cavabların Baxışı</h2>
@@ -2523,10 +2533,10 @@
 <script src="scripts/data-utils.js?v=campus-1"></script>
 <script src="scripts/study-data.js?v=desk-1"></script>
 <script src="scripts/ui.js?v=regions-1"></script>
-<script src="scripts/features.js?v=atlas-1"></script>
+<script src="scripts/features.js?v=smart-1"></script>
 <script src="scripts/test-bank.js?v=quiz-2"></script>
 <script src="scripts/pdf-loader.js?v=layout-2"></script>
-<script src="scripts/study-kernel.js?v=1"></script>
+<script src="scripts/study-kernel.js?v=smart-1"></script>
 <script src="scripts/gpa.js?v=study-1"></script>
 <script src="scripts/wardrobe-collection.js?v=20261127-shop"></script>
 <script src="scripts/student-wardrobe.js?v=20261127-character"></script>
@@ -2575,10 +2585,11 @@
 <script type="module" src="scripts/offline-written.mjs?v=1"></script>
 <script src="scripts/written-practice.js?v=privacy-1"></script>
 <script src="scripts/test-access.js?v=quiz-2"></script>
-<script src="scripts/mistakes.js?v=desk-1"></script>
+<script src="scripts/mistakes.js?v=smart-1"></script>
+<script src="scripts/smart-practice.js?v=1"></script>
 <script src="scripts/planner-core.js?v=1"></script>
 <script src="scripts/planner.js?v=desk-1"></script>
-<script src="scripts/account.js?v=privacy-1"></script>
+<script src="scripts/account.js?v=smart-1"></script>
 <script src="scripts/offline-library.js?v=1"></script>
 <script src="scripts/campus.js?v=1"></script>
 <script src="scripts/mission-rules.js?v=1"></script>

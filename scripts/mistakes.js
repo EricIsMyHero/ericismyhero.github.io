@@ -191,7 +191,7 @@
       }
     };
   }
-  root.UNECMistakes = { record, open(name) {
+  root.UNECMistakes = { questionCode, record, open(name) {
     subject = name;
     kind = '';
     box.open = true;

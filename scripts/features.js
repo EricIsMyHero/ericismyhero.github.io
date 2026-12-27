@@ -634,6 +634,7 @@ function _renderTestConfig() {
   const total = QUESTION_BANK[subject].length;
   const range = document.getElementById('testRangeMode');
   const busy = testState.subjectLoading || !!testState.starting;
+  window.SmartPractice?.render(testState, QUESTION_BANK[subject], range.checked);
   range.disabled = busy || !testState.rangeBounds;
   document.getElementById('testCountConfig').hidden = range.checked;
   document.getElementById('testRangeConfig').hidden = !range.checked;
@@ -820,7 +821,7 @@ async function startTest() {
   const range = document.getElementById('testRangeMode').checked;
   const selected = range
     ? _testRangeSelection(pool).questions
-    : sampleQuestions(pool, testState.selectedCount);
+    : window.SmartPractice?.select(testState, pool, testState.selectedCount) ?? sampleQuestions(pool, testState.selectedCount);
   const count = selected?.length || 0;
   if (!count || count > TEST_MAX_QUESTIONS) return;
   const file=testState.selectedFile,request=testState.startRequest=(testState.startRequest||0)+1;testState.starting=true;_renderTestConfig();_renderTestPdfPicker();
@@ -1000,6 +1001,7 @@ function finishTest() {
   const skipped = testState.userAnswers.filter(a => a === null).length;
   const wrong   = total - correct - skipped;
   testState.result = { correct, wrong, skipped, total, pct };
+  window.SmartPractice?.record(testState, QUESTION_BANK[testState.selectedSubject]);
   window.UNECMistakes?.record(testState);
 
   document.getElementById('test-quiz').style.display   = 'none';
@@ -1130,6 +1132,7 @@ function resetTest() {
   testState.userAnswers  = [];
   testState.currentIndex = 0;
   testState.result       = null;
+  if (testState.selectedSubject) _renderTestConfig();
 
   document.getElementById('test-quiz').style.display    = 'none';
   document.getElementById('test-result').style.display  = 'none';
