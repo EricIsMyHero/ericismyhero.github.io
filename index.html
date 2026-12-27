@@ -132,6 +132,7 @@
   <link rel="stylesheet" href="styles/features.css?v=compact-timer-1">
   <link rel="stylesheet" href="styles/curriculum.css?v=course-layout-1">
   <link rel="stylesheet" href="styles/gpa.css?v=20261122-contrast">
+  <link rel="stylesheet" href="styles/wrapped.css?v=1">
   <link rel="stylesheet" href="styles/dashboard.css?v=lock-1">
   <link rel="stylesheet" href="styles/arena-identity.css?v=20261127-arena">
   <link rel="stylesheet" href="styles/semester-dashboard.css?v=dashboard-2">
@@ -1217,6 +1218,12 @@
 
             <div class="dash-col dash-col--main">
               <a id="missionPreview" href="#/missions"><svg class="ic"><use href="#i-target"/></svg><strong data-i18n="navMissions">Dərs missiyaları</strong><span></span><svg class="ic"><use href="#i-chevron-right"/></svg></a>
+              <button type="button" id="wrapped-open" aria-haspopup="dialog">
+                <svg class="ic" aria-hidden="true"><use href="#i-sparkles"/></svg>
+                <span>UNEC Wrapped<small data-i18n="wrappedCaption">İllik sınaq xülasən</small></span>
+                <svg class="ic" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+              </button>
+              <dialog id="wrapped" aria-labelledby="wrapped-title"></dialog>
               <section id="semester-wallet" class="semester-wallet" aria-labelledby="semester-wallet-title"></section>
               <!-- Statistika -->
               <section aria-labelledby="dash-stats-title">
@@ -2550,7 +2557,7 @@
 <script src="scripts/chat.js?v=web-reader-3"></script>
 <script src="scripts/ratings.js?v=web-reader-3"></script>
 <script src="scripts/requests.js?v=20261106-3"></script>
-<script src="scripts/dashboard-lock.js?v=1"></script>
+<script src="scripts/dashboard-lock.js?v=wrapped-1"></script>
 <script src="scripts/dashboard.js?v=lock-1"></script>
 <script src="scripts/semester-dashboard.js?v=dashboard-2"></script>
 <script src="scripts/payments.js?v=web-reader-3"></script>
@@ -2603,6 +2610,7 @@
 <script src="scripts/forest.js?v=study-1"></script>
 <script src="scripts/aquarium.js?v=aquarium-1"></script>
 <script src="scripts/study-desk.js?v=cards-1"></script>
+<script src="scripts/wrapped.js?v=1"></script>
 <script src="scripts/study-day.js?v=day-1"></script>
 <section class="sheet" id="sheet-account-delete" role="dialog" aria-modal="true" aria-labelledby="accountDeleteTitle" inert>
   <div class="sheet-head"><h2 id="accountDeleteTitle">Hesabımı sil</h2><button class="icon-btn" type="button" data-sheet-close aria-label="Bağla" data-i18n-aria="btnClose">✕</button></div>

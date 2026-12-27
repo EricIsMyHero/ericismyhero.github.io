@@ -29,6 +29,7 @@
     settings.replaceChildren();
     gate.hidden=true;
     gate.replaceChildren();
+    window.UNECWrapped?.close();
     $('dash-badge-detail')?.close();
     $('dash-profile-edit')?.classList.add('hidden');
     $('dash-profile-facts')?.classList.remove('hidden');

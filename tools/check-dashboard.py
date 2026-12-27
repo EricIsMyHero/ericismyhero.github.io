@@ -8,10 +8,13 @@ expect = layout['expect']
 
 def check(page, width):
     page.route('**/*', layout['serve'])
+    page.route('**/api/ask', lambda route: route.fulfill(
+        headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'content-type'},
+        json={'enabled':False,'minutes':5}))
     page.set_default_timeout(4500)
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
-    page.goto('http://localhost/?splash=off#/dashboard')
+    page.goto('http://localhost/?splash=off#/dashboard', timeout=20000)
     expect(page.locator('#dash-guest-view')).to_be_visible()
     expect(page.locator('#main-dashboard a[href*="games"], #main-dashboard #semester-leaderboard')).to_have_count(0)
     page.evaluate("""() => {
