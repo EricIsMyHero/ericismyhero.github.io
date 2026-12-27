@@ -11,13 +11,68 @@
   function occurrences(classes, from, to) {
     const list = [];
     for (const lesson of classes) {
+      if (lesson.until<from || lesson.date>to || (!lesson.repeat && lesson.date<from)) continue;
       const step = Number(lesson.repeat) || 1;
-      for (let d = lesson.date; d <= lesson.until && d <= to; d = add(d, step)) {
+      const offset = Math.max(0,Math.ceil((Date.parse(from)-Date.parse(lesson.date))/(step*day)));
+      for (let d = add(lesson.date,offset*step); d <= lesson.until && d <= to; d = add(d, step)) {
         if (d >= from && !lesson.skip.includes(d)) list.push({...lesson, date:d});
         if (!Number(lesson.repeat)) break;
       }
     }
     return list.sort((a,b) => (a.date+a.start).localeCompare(b.date+b.start));
+  }
+  // The first actual class date anchors the alternating cycle, independent
+  // of ISO week numbers, the device time zone and year boundaries.
+  function phase(lesson, d) {
+    if (lesson.repeat!==14 || !['upper','lower'].includes(lesson.weekType)) return '';
+    const offset = (Date.parse(monday(d))-Date.parse(monday(lesson.date)))/(7*day);
+    return offset%2===0 ? lesson.weekType : lesson.weekType==='upper' ? 'lower' : 'upper';
+  }
+  function cycleConflict(classes, lesson) {
+    if (!phase(lesson,lesson.date)) return false;
+    return classes.some(c=>phase(c,lesson.date) && monday(c.until)>=monday(lesson.date) &&
+      monday(c.date)<=monday(lesson.until) && phase(c,lesson.date)!==lesson.weekType);
+  }
+  function agenda(classes, exams, plans, from, to) {
+    const rows=occurrences(classes,from,to);
+    for (const exam of exams) {
+      if (exam.date<from || exam.date>to) continue;
+      const plan=plans[exam.id];
+      const start=plan?.time || '';
+      const overlaps=!!start && rows.some(c=>!c.exam && c.date===exam.date &&
+        instant(c.date,c.start)<instant(exam.date,start)+(plan.duration||60)*60000 &&
+        instant(c.date,c.end)>instant(exam.date,start));
+      rows.push({...exam,exam:true,start,overlaps});
+    }
+    return rows.sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
+  }
+  function upcoming(classes, now) {
+    const from=date(now+4*3600000);
+    let next=null;
+    for (const c of classes) {
+      if (c.until<from || (!c.repeat && c.date<from)) continue;
+      const step=c.repeat||1;
+      const offset=Math.max(0, Math.ceil((Date.parse(from)-Date.parse(c.date))/(step*day)));
+      for(let d=add(c.date,offset*step);d<=c.until;d=add(d,step)){
+        const at=instant(d,c.start);
+        if(at>now && !c.skip.includes(d)){
+          if (!next || at<next.at) next={...c,date:d,at};
+          break;
+        }
+        if(!c.repeat) break;
+      }
+    }
+    return next;
+  }
+  function classAlerts(classes, minutes, now) {
+    if (![5,10,15,30,60].includes(minutes)) return [];
+    const target=now+minutes*60000;
+    const rows=occurrences(classes,date(now+4*3600000),date(target+4*3600000));
+    return rows.flatMap(lesson=>{
+      const start=instant(lesson.date,lesson.start);
+      if (start<=now || start>target || target-start>=120000) return [];
+      return [{lesson,key:'class-'+lesson.id+'-'+start}];
+    });
   }
   function conflict(classes, lesson) {
     const events = occurrences(classes, lesson.date, lesson.until);
@@ -88,13 +143,14 @@
     for (const e of events) {
       lines.push('BEGIN:VEVENT','UID:'+e.id+'@unecstudentshub.com','DTSTAMP:'+stamp(now),
         'SEQUENCE:'+e.sequence,'DTSTART:'+stamp(e.start),'DTEND:'+stamp(e.end),'SUMMARY:'+escape(e.name));
+      if ([5,10,15,30,60].includes(e.alertMinutes)) lines.push('BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-PT'+e.alertMinutes+'M','DESCRIPTION:'+escape(e.name),'END:VALARM');
       if (e.location) lines.push('LOCATION:'+escape(e.location));
       for (const h of e.alarms || []) lines.push('BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-PT'+h+'H','DESCRIPTION:'+escape(e.name),'END:VALARM');
       lines.push('END:VEVENT');
     }
     return [...lines,'END:VCALENDAR',''].map(fold).join('\r\n');
   }
-  const api = {today,add,monday,instant,occurrences,conflict,remove,allocate,due,calendar};
+  const api = {today,add,monday,instant,occurrences,phase,cycleConflict,agenda,upcoming,classAlerts,conflict,remove,allocate,due,calendar};
   if (typeof module !== 'undefined') module.exports = api;
   else root.StudyPlanner = api;
 })(typeof window === 'undefined' ? globalThis : window);

@@ -25,3 +25,42 @@
 #lesson-form {margin-block:18px;padding:15px;background:var(--color-surface-elevated);border-radius:16px}
 .exam-link {background:none;border:none;cursor:pointer;padding:5px 10px 5px 0;font:inherit;font-size:.85rem;text-decoration:underline}
 @media(max-width:520px){#planner .pl-day{display:block}#planner .pl-day h3{margin-bottom:8px}#planner .btn{padding:8px 10px}}
+
+#home-agenda {
+  margin-top: 16px;
+  padding: clamp(14px, 2vw, 22px);
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+#home-agenda[hidden] { display:none; }
+#home-agenda .home-heading { flex-wrap:wrap; gap: 8px; margin-bottom: 4px; }
+#home-agenda a, #planner .pl-date {
+  display: inline-flex; align-items: center; gap: 5px; font-weight: 650;
+  color: var(--accent2); font-size: .9rem;
+}
+#home-agenda a .ic { width: 16px; height: 16px; }
+#home-agenda small, .pl-next span, .pl-next small { display:block; color:var(--color-text-secondary); font-size:.86rem; }
+#home-agenda p { margin:10px 0 0; }
+.pl-next, .pl-home-event, .pl-cycle {
+  display:flex; align-items:center; gap: 12px; margin-top: 12px;
+}
+.pl-next, .pl-cycle { justify-content:space-between; flex-wrap:wrap; }
+.pl-next {
+  border-radius:14px; padding:14px; border:1px solid var(--border);
+  background:var(--color-surface-elevated);
+  border-inline-start:4px solid var(--accent);
+  line-height:1.5;
+}
+.pl-next strong { display:block; margin:2px 0; }
+.pl-next b,.pl-home-event b { font-variant-numeric:tabular-nums; color:var(--accent2); }
+.pl-home-event { border-top:1px solid var(--border); padding-top:12px; }
+.pl-home-event small { margin-top:4px; }
+.pl-live strong { color:var(--accent2); }
+#planner .pl-cycle { border-block:1px solid var(--border); padding-block:12px; }
+#planner .pl-cycle label { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+#planner .pl-date { border:0; background:none; padding:6px 0; cursor:pointer; text-align:start; }
+#planner .pl-date:hover { text-decoration:underline; }
+#planner .pl-day .pl-exam { padding:12px; border-radius:12px; background:var(--color-surface-elevated); border-inline-start:3px solid var(--accent); }
+#planner .pl-exam .exam-link { margin-top:6px; }

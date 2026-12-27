@@ -62,3 +62,33 @@ test('reminders are invalidated by changes, deletion, disabled settings and expi
   plans[1].notify=false;
   assert.deepEqual(P.due([exam],plans,now),[]);
 });
+
+test('upper and lower weeks follow the first actual class across New Year and skipped days',()=>{
+  const a={...lesson,repeat:14,weekType:'upper',skip:['2027-01-04']};
+  assert.equal(P.phase(a,'2026-12-27'),'upper');
+  assert.equal(P.phase(a,'2026-12-28'),'lower');
+  assert.equal(P.phase(a,'2027-01-04'),'upper');
+  assert.equal(P.cycleConflict([a],{...a,date:'2026-12-29'}),true);
+  assert.equal(P.cycleConflict([a],{...a,date:'2026-12-29',weekType:'lower'}),false);
+  assert.equal(P.cycleConflict([a],{...a,date:'2027-02-02',until:'2027-04-02'}),false);
+  assert.equal(P.phase(lesson,lesson.date),'');
+  assert.equal(P.upcoming([a],P.instant(a.date,a.start)),null);
+});
+test('next class and alerts honor Baku midnight, opt-out and skipped occurrences',()=>{
+  const midnight={...lesson,start:'00:05',end:'01:15',skip:['2026-12-28']};
+  const now=P.instant('2026-12-20','23:55');
+  assert.equal(P.upcoming([lesson,midnight],now).start,'00:05');
+  assert.equal(P.upcoming([midnight],now+600000).date,'2027-01-04');
+  assert.equal(P.classAlerts([midnight],10,now)[0].lesson.date,lesson.date);
+  for(const ms of [-1,120000,7*86400000]) assert.deepEqual(P.classAlerts([midnight],10,now+ms),[]);
+  assert.deepEqual(P.classAlerts([midnight],0,now),[]);
+  const output=P.calendar([{id:'c',name:'UNEC',start:now,end:now+60000,alertMinutes:15}]);
+  assert.match(output,/TRIGGER:-PT15M/);
+});
+test('agenda merges exam times and flags overlaps without guessing missing times',()=>{
+  const exams=[1,2,3].map(id=>({id,date:lesson.date,name:'Exam '+id}));
+  const rows=P.agenda([lesson],exams,{1:{time:'09:30',duration:30},2:{time:'10:20'}},lesson.date,lesson.date);
+  assert.deepEqual(rows.map(r=>r.id),[3,'a',1,2]);
+  assert.deepEqual(rows.filter(r=>r.overlaps).map(r=>r.id),[1]);
+  assert.equal(rows[0].start,'');
+});

@@ -300,3 +300,14 @@ test('five distinct synced reviews award a separate daily bonus only once, even 
   assert.equal((await save(next,[next[0],next[0]])).status,400);
   assert.equal((await save(next,[{...next[0],reviewed:next[0].due}])).status,400);
 });
+
+test('alternating week labels sync with lessons and reject invalid combinations', async()=>{
+  const db=memoryDb();
+  const lesson={id:'a',name:'Statistika',date:'2026-12-21',until:'2027-02-01',repeat:14,weekType:'upper',room:'302',campus:'main',start:'09:00',end:'10:20',skip:[]};
+  const save=value=>studyAction('study-save',{idToken:'alice',changes:[{key:'lessons',base:[],value:[value]}]},{},services(db));
+  assert.deepEqual((await save(lesson)).json.values.lessons,[lesson]);
+  const read=await studyAction('study-load',{idToken:'alice'},{},services(db));
+  assert.deepEqual(read.json.values.lessons,[lesson]);
+  assert.equal((await save({...lesson,repeat:7})).status,400);
+  assert.equal((await save({...lesson,weekType:'other'})).status,400);
+});

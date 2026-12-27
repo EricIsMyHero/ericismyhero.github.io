@@ -42,7 +42,12 @@ export function validateStudyValue(key, value) {
             !time(row.start) || !time(row.end) || row.start >= row.end || !day(row.date) || !day(row.until) ||
             row.until < row.date || Date.parse(row.until)-Date.parse(row.date)>366*86400000 ||
             ![0,7,14].includes(row.repeat) || !Array.isArray(row.skip) || row.skip.length>54 || !row.skip.every(day)) return invalid();
-        return pick('name room campus date until start end repeat skip');
+        const lesson = pick('name room campus date until start end repeat skip');
+        if (row.weekType !== undefined) {
+          if (!['','upper','lower'].includes(row.weekType) || (row.weekType && row.repeat !== 14)) return invalid();
+          lesson.weekType = row.weekType;
+        }
+        return lesson;
       }
       if (key === 'cards') {
         if (!text(row.front,1500) || !row.front.trim() || !text(row.back,1500) || !row.back.trim() ||

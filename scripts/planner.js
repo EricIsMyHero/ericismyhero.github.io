@@ -27,6 +27,44 @@
     .filter(e => Number.isSafeInteger(e?.id) && Number.isFinite(Date.parse(e.date)))
     .sort((a,b) => a.date.localeCompare(b.date));
   let uid, state, cursor, editing, selected, view = 'week', draft;
+  const home = document.getElementById('home-agenda');
+  const weekName = key => key==='upper' ? tr('Üst həftə','Upper week') : key==='lower' ? tr('Alt həftə','Lower week') : '';
+  const locationOf = c => [campusName(c.campus), c.room && tr('Aud. ','Room ')+c.room].filter(Boolean).join(' · ');
+  const classWeek = day => {
+    const c = state.classes.find(c=>P.phase(c,day) && P.monday(c.date)<=P.monday(day) && P.monday(c.until)>=P.monday(day));
+    return c ? weekName(P.phase(c,day)) : '';
+  };
+  function countdown(next,now) {
+    const mins=Math.ceil((next.at-now)/60000);
+    const days=Math.floor(mins/1440), hours=Math.floor(mins%1440/60);
+    return [days && days+tr(' gün','d'), hours && hours+tr(' saat','h'), (mins%60||!hours&&!days) && mins%60+tr(' dəq','m')].filter(Boolean).join(' ');
+  }
+  let lastDay, lastMinute;
+  function refreshAgenda() {
+    if (uid!==L.owner()) return;
+    const day=P.today(), now=Date.now();
+    lastDay=day; lastMinute=Math.floor(now/60000);
+    const next=P.upcoming(state.classes,now);
+    const events=P.agenda(state.classes,exams(),state.plans,day,day);
+    const phase=classWeek(day);
+    const upcoming=next ? `<div class="pl-next"><div><small>${tr('Növbəti dərs','Next class')} · ${esc(format(next.date))} · ${next.start}</small>
+      <strong>${esc(next.name)}</strong><span>${esc(locationOf(next))}</span></div>
+      <b data-countdown>${countdown(next,now)}</b></div>` : '';
+    const panel=root.querySelector('#planner-next');
+    if (panel) panel.innerHTML=upcoming;
+    home.hidden=!next && !events.length;
+    if (home.hidden) { home.replaceChildren(); return; }
+    home.innerHTML=`<div class="home-heading"><h2 id="home-agenda-title">${tr('Bugünkü cədvəl','Today’s schedule')}</h2>
+      <a href="#/timer?section=planner">${tr('Cədvəli aç','Timetable')} ${UNEC.ic('chevron-right')}</a></div>
+      <small>${esc([format(day),phase,tr('Bakı vaxtı','Baku time')].filter(Boolean).join(' · '))}</small>
+      ${next?.date===day?'':upcoming}
+      ${events.length ? events.map(c=>{
+        if (!c.exam && next?.date===day && c.id===next.id) return upcoming;
+        const live=!c.exam && P.instant(day,c.start)<=now && now<P.instant(day,c.end);
+        return `<div class="pl-home-event ${live?'pl-live':''}"><b>${c.start||'—'}</b><div><strong>${esc(c.name)}</strong>
+          <small>${c.exam?tr('İmtahan','Exam'):esc([live?tr('Hazırda','In progress'):'',locationOf(c),c.end].filter(Boolean).join(' · '))}</small></div></div>`;
+      }).join('') : `<p>${tr('Bu gün dərs yoxdur.','No classes today.')}</p>`}`;
+  }
   function reset() {
     uid = L.owner();
     const saved = L.read('planner', uid)[0];
@@ -62,16 +100,18 @@
       ${field(tr('Bitmə','End'),input('end','time',c.end,required))}
       ${field(tr('Korpus','Campus'),`<select name="campus">${options([['','—'],...campuses.map(v=>[v.id,v.name[lang]])],c.campus)}</select>`)}
       ${field(tr('Auditoriya','Room'),input('room','text',c.room,'maxlength="50"'))}
-      ${field(tr('Təkrar','Repeat'),`<select name="repeat" ${c.single?'disabled':''}>${options([[0,tr('Bir dəfə','Once')],[7,tr('Hər həftə','Weekly')],[14,tr('İki həftədən bir','Fortnightly')]],c.repeat)}</select>`)}
+      ${field(tr('Təkrar','Repeat'),`<select name="repeat" ${c.single?'disabled':''}>${options([[0,tr('Bir dəfə','Once')],[7,tr('Hər həftə','Weekly')],[14,tr('İki həftədən bir','Fortnightly')],['upper',weekName('upper')],['lower',weekName('lower')]],c.repeat===14 && c.weekType || c.repeat)}</select>`)}
       ${field(tr('Son tarix','Until'),input('until','date',c.until,c.repeat?'required':'disabled'))}
       </div>
+      <p>${tr('Alt və üst həftə üçün ilk dərsin faktiki tarixini seç. Dərs həmin tarixdən iki həftədən bir təkrarlanır.','For upper or lower weeks, choose the first actual class date. Classes repeat every two weeks from that date.')}</p>
       <div class="pl-actions"><button class="btn btn--primary">${tr('Yadda saxla','Save')}</button>
       ${button('cancel',tr('Ləğv et','Cancel'))}</div></form>`;
   }
   function schedule() {
     const start = view === 'week' ? P.monday(cursor) : cursor;
     const length = view === 'week' ? 7 : 1;
-    const events = P.occurrences(state.classes,start,P.add(start,length-1));
+    const events = P.agenda(state.classes,exams(),state.plans,start,P.add(start,length-1));
+    const phase=classWeek(start);
     return `<div class="pl-fields">
       ${field(tr('İxtisas','Major'),`<select name="major">${options([['all',tr('Bütün fənlər','All subjects')],...Object.entries(CURRICULUM_DATA).map(([k,m])=>[k,m.name])],state.major)}</select>`)}
       ${field(tr('Semestr','Semester'),`<select name="term">${options(Array.from({length:8},(_,i)=>[i+1,i+1]),state.term)}</select>`)}
@@ -80,18 +120,27 @@
       ${input('cursor','date',cursor,'aria-label="'+tr('Tarix','Date')+'"')}
       ${button('next',tr('Növbəti','Next'))}${button('today',tr('Bu gün','Today'))}
       ${button('new',tr('+ Dərs əlavə et','+ Add class'),true)}</div>
+      <div class="pl-cycle"><b>${esc(phase||tr('Bakı vaxtı','Baku time'))}</b>
+        ${field(tr('Dərsdən əvvəl xatırlat','Class reminder'),`<select name="classAlert" ${editing?'disabled':''}>${options([[0,tr('Söndürülüb','Off')],...[5,10,15,30,60].map(n=>[n,n+tr(' dəq əvvəl',' min before')])],state.classAlert||0)}</select>`)}
+      </div>
+      ${state.classAlert?`<p>${'Notification' in window && Notification.permission==='granted' ?
+        tr('Sayt açıq olanda bildiriş gələcək. Sayt bağlı olanda xatırlatma üçün cədvəli təqvimə əlavə et.','Notifications work while the site is open. Export to your calendar for reminders when closed.') :
+        tr('Brauzer bildirişi aktiv deyil. Xatırlatma üçün cədvəli təqvimə əlavə et.','Browser notifications are off. Export to your calendar to receive reminders.')}</p>`:''}
       ${editing ? classForm() : ''}
       <div class="pl-days">${Array.from({length},(_,i)=>{
         const day = P.add(start,i);
         const list = events.filter(c=>c.date===day);
-        return `<section class="pl-day ${day===P.today()?'is-today':''}"><h3>${esc(format(day))}</h3>
+        return `<section class="pl-day ${day===P.today()?'is-today':''}"><h3><button class="pl-date" type="button" data-do="date" data-day="${day}">${esc(format(day))}</button></h3>
           <div>${list.map((c,j)=>{
-            const prev = list[j-1]?.campus;
+            if (c.exam) return `<article class="pl-exam"><b>${tr('İmtahan','Exam')} · ${c.start||tr('Saat seçilməyib','Time unset')}</b>
+              <strong>${esc(c.name)}</strong>${c.overlaps?`<span>${tr('Dərslə üst-üstə düşür','Overlaps a class')}</span>`:''}
+              <button type="button" class="exam-link" data-do="prepare" data-exam="${c.id}">${tr('Hazırlıq planı','Study plan')}</button></article>`;
+            const prev = list.slice(0,j).reverse().find(row=>!row.exam)?.campus;
             const route = prev && c.campus && prev !== c.campus;
-            return `${route?`<a href="#/compass/${guide.id}?from=${prev}&to=${c.campus}">${esc(campusName(prev))} → ${esc(campusName(c.campus))}</a>`:''}
+            return `${route?`<a href="#/compass/${guide.id}?from=${encodeURIComponent(prev)}&to=${encodeURIComponent(c.campus)}">${esc(campusName(prev))} → ${esc(campusName(c.campus))}</a>`:''}
               <article data-lesson="${esc(c.id)}" data-day="${day}">
               <b>${c.start} – ${c.end}</b> <strong>${esc(c.name)}</strong>
-              <span>${esc([campusName(c.campus),c.room].filter(Boolean).join(' · '))}</span>
+              <span>${esc([locationOf(c),weekName(c.weekType)].filter(Boolean).join(' · '))}</span>
               <div class="pl-actions">${button('edit',tr('Düzəlt','Edit'))}${button('delete',tr('Sil','Delete'))}
               ${c.repeat?button('series',tr('Bütün seriyanı düzəlt','Edit series'))+button('drop',tr('Seriyanı sil','Delete series')):''}</div>
               </article>`;
@@ -101,14 +150,24 @@
   function saveLesson(form) {
     const data = Object.fromEntries(new FormData(form));
     const single = editing.single;
-    const repeat = Number(data.repeat || 0);
-    const lesson = {...data, name:data.name.trim(), repeat, until:repeat?data.until:data.date,
+    const weekType=['upper','lower'].includes(data.repeat)?data.repeat:'';
+    const repeat = weekType ? 14 : Number(data.repeat || 0);
+    const lesson = {...data, name:data.name.trim(), repeat, weekType, until:repeat?data.until:data.date,
       id:single ? id() : editing.id, skip:single ? [] : editing.skip};
     if (!lesson.name || lesson.start >= lesson.end || lesson.until < lesson.date || lesson.until > P.add(lesson.date,366)) {
       alert(tr('Fənni, saatları və tarixləri yoxla. Müddət ən çox bir ildir.', 'Check subject, times and dates. Maximum span is one year.'));
       return;
     }
     const rest = P.remove(state.classes,editing.id,single);
+    if (rest.length>=500) {
+      alert(tr('500 dərs limitinə çatmısan. Əvvəlcə köhnə dərsləri sil.', 'The 500 class limit is reached. Remove old classes first.'));
+      return;
+    }
+    if (P.cycleConflict(rest,lesson)) {
+      alert(tr('Bu tarix digər dərslərin həftəsinə uyğun gəlmir. Tarixi 7 gün dəyiş və ya digər həftəni seç.',
+        'This date conflicts with the existing week cycle. Shift it by seven days or select the other week.'));
+      return;
+    }
     const overlap = P.conflict(rest,lesson);
     if (overlap && !confirm(format(overlap.date)+tr(' tarixində dərslər üst-üstə düşür. Saxlanılsın?', ' has overlapping classes. Save anyway?'))) return;
     if (save({classes:[...rest,lesson]})) {
@@ -177,7 +236,7 @@
       for (const lesson of P.occurrences([c],c.date,c.until)) {
         events.push({id:prefix+c.id+'-'+lesson.date, name:c.name, sequence:seq,
           start:P.instant(lesson.date,c.start), end:P.instant(lesson.date,c.end),
-          location:[campusName(c.campus),c.room].filter(Boolean).join(' · ')});
+          alertMinutes:state.classAlert, location:[campusName(c.campus),c.room].filter(Boolean).join(' · ')});
       }
     }
     for (const e of exams()) {
@@ -207,7 +266,9 @@
       ${button('export',tr('Təqvimə əlavə et (.ics)','Export calendar (.ics)'))}</header>
       <p>${tr('Bakı vaxtı · Hesaba daxil olduqda cədvəl sinxronlaşdırılır. Hazırlıq seçimləri cihazda qalır.','Baku time · Classes sync when signed in. Study preferences stay on this device.')}</p>
       <div class="pl-actions">${modes.map(([k,text])=>button(k,text,k===view)).join('')}</div>
+      <div id="planner-next"></div>
       ${view==='plan'?preparation():schedule()}`;
+    refreshAgenda();
   }
   root.onsubmit = e => {
     e.preventDefault();
@@ -221,6 +282,15 @@
   };
   root.onchange = async e => {
     const el = e.target, {name,value} = el;
+    if (name==='classAlert') {
+      const owner=uid, minutes=Number(value);
+      if (minutes && 'Notification' in window && Notification.permission==='default') {
+        try { await Notification.requestPermission(); } catch { /* Calendar reminders still work. */ }
+      }
+      if (owner!==L.owner() || !el.isConnected) return;
+      if (save({classAlert:minutes})) { render(); reminders(); }
+      return;
+    }
     if (name==='repeat') {
       const until = el.form.elements.until;
       until.disabled = value==='0';
@@ -264,6 +334,8 @@
     const day = row?.dataset.day;
     const lesson = state.classes.find(c=>c.id===row?.dataset.lesson);
     switch (action) {
+      case 'date': cursor=day; view='day'; editing=null; break;
+      case 'prepare': selected=Number(e.target.closest('[data-exam]').dataset.exam); draft=editing=null; view='plan'; break;
       case 'week': case 'day': case 'plan': view = action; editing = null; break;
       case 'next': case 'prev': cursor = P.add(cursor,(view==='week'?7:1)*(action==='next'?1:-1)); break;
       case 'today': cursor = P.today(); break;
@@ -337,20 +409,50 @@
   });
   window.addEventListener('storage',e=>{ if (e.key===L.key('planner',uid)) reset(); });
   window.addEventListener('unec:langchange',render);
+  window.addEventListener('unec:ownerchange',()=>{
+    home.hidden=true;
+    home.replaceChildren();
+    root.replaceChildren();
+  });
+  function tick() {
+    if (uid!==L.owner() || document.hidden) return;
+    const now=Date.now();
+    if (lastDay!==P.today() && !editing && view!=='plan') {
+      if (cursor===lastDay) cursor=P.today();
+      render();
+    } else if (lastMinute!==Math.floor(now/60000)) refreshAgenda();
+  }
+  window.addEventListener('unec:routechange',({detail:r})=>{
+    if (r.tab==='timer' && r.query?.section==='planner') {
+      if (!editing) { view='week'; cursor=P.today(); render(); }
+    } else if (r.tab==='home') refreshAgenda();
+  });
+  function dueAlerts(data) {
+    const classes=data.classAlert && uid && UNECStudy.owns(uid) ? L.read('lessons',uid) : data.classes;
+    const now=Date.now();
+    return [...P.classAlerts(classes,data.classAlert,now),...P.due(exams(),data.plans,now)];
+  }
   function reminders() {
+    if (!state.classAlert && !Object.values(state.plans).some(plan=>plan.notify)) return;
     if (!('Notification' in window) || Notification.permission !== 'granted' || uid !== L.owner()) return;
     const run = async () => {
       const owner = uid;
       const data = L.read('planner', owner)[0];
       if (!data || owner !== L.owner()) return;
       const sent = L.read('alerts',owner);
-      for (const {key, exam, hours} of P.due(exams(),data.plans,Date.now())) {
+      for (const {key} of dueAlerts(data)) {
         if (sent.some(row=>row.key===key)) continue;
-        const options = {tag:'exam-'+key,body:exam.name+' · '+hours+tr(' saat qalıb',' h left')};
         try {
           const registration = await navigator.serviceWorker?.getRegistration();
           const live = L.read('planner',owner)[0];
-          if (owner !== L.owner() || !live || !P.due(exams(),live.plans,Date.now()).some(x=>x.key===key)) return;
+          if (owner !== L.owner() || !live) return;
+          const alert=dueAlerts(live).find(x=>x.key===key);
+          if (!alert) continue;
+          const {lesson,exam,hours}=alert;
+          const options = lesson ? {
+            tag:key, body:[lesson.name,lesson.start,locationOf(lesson)].filter(Boolean).join(' · '),
+            data:{url:'/#/timer?section=planner'}
+          } : {tag:'exam-'+key,body:exam.name+' · '+hours+tr(' saat qalıb',' h left'),data:{url:'/#/timer?section=exams'}};
           if (registration?.active) await registration.showNotification('UNEC Students Hub',options);
           else new Notification('UNEC Students Hub',options);
           sent.push({key});
@@ -361,7 +463,8 @@
     if (navigator.locks) navigator.locks.request('unec-exam-alerts',run);
     else void run();
   }
-  setInterval(reminders,30000);
-  document.addEventListener('visibilitychange',()=>{ if (!document.hidden) reminders(); });
+  setInterval(()=>{ tick(); reminders(); },30000);
+  document.addEventListener('visibilitychange',()=>{ if (!document.hidden) { tick(); reminders(); } });
   reset();
+  reminders();
 })(StudyPlanner, UNECLearning);

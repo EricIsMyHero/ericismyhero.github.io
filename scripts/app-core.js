@@ -305,7 +305,9 @@
   }
 
   function scrollToRoute(r) {
-    if (r?.tab === 'timer' && r.query.section === 'exams') {
+    if (r?.tab === 'timer' && r.query.section === 'planner') {
+      $('#planner').scrollIntoView({ behavior: 'instant', block: 'start' });
+    } else if (r?.tab === 'timer' && r.query.section === 'exams') {
       $('#timer-exam-title').scrollIntoView({ behavior: 'instant', block: 'start' });
     } else {
       window.scrollTo({ top: 0 });
