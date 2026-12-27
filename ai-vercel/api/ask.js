@@ -1,3 +1,4 @@
+import { observe } from '../lib/monitor.js';
 import { stopDuringMigration } from '../lib/maintenance.js';
 import { verifyIdToken, body } from '../lib/payments.js';
 import { getDoc } from '../lib/firestore.js';
@@ -34,34 +35,40 @@ export default async function handler(req, res) {
   }
   const user = await verifyIdToken(b.idToken);
   if (!user) return res.status(401).json({ error: 'login_required' });
+  let service = b.action === 'practice-pdf-upload' ? 'pdf' : 'study';
+  async function send(status, payload, reason = payload.error) {
+    await observe(service, status, reason);
+    return res.status(status).json(payload);
+  }
   if (typeof b.action === 'string' && b.action.startsWith('dashboard-')) {
     try {
       const {dashboardLock} = await import('../lib/dashboard-lock.js');
       const result = await dashboardLock(b, user, origin);
-      return res.status(result.status).json(result.json);
-    } catch { return res.status(503).json({error:'lock_unavailable'}); }
+      return send(result.status, result.json);
+    } catch { return send(503, {error:'lock_unavailable'}); }
   }
   if(typeof b.action==='string'&&b.action.startsWith('closed-')){
-    try{const {closedAction}=await import('../lib/closed-practice.js');const result=await closedAction(b,user.uid);return res.status(result.status).json(result.json);}
-    catch{return res.status(503).json({error:'closed_unavailable'});}
+    try{const {closedAction}=await import('../lib/closed-practice.js');const result=await closedAction(b,user.uid);return send(result.status, result.json);}
+    catch{return send(503, {error:'closed_unavailable'});}
   }
   if (typeof b.action === 'string' && b.action.startsWith('practice-pdf-')) {
-    try { const {practicePdfAction}=await import('../lib/practice-pdf.js');const result=await practicePdfAction(b,user.uid);return res.status(result.status).json(result.json); }
-    catch { return res.status(503).json({error:'pdf_unavailable'}); }
+    try { const {practicePdfAction}=await import('../lib/practice-pdf.js');const result=await practicePdfAction(b,user.uid);return send(result.status, result.json); }
+    catch { return send(503, {error:'pdf_unavailable'}); }
   }
   if (typeof b.action === 'string' && b.action.startsWith('written-')) {
     try {
       const { writtenAction } = await import('../lib/written-exams.js');
       const result = await writtenAction(b, user.uid);
-      return res.status(result.status).json(result.json);
-    } catch (_) { return res.status(503).json({ error: 'written_unavailable' }); }
+      return send(result.status, result.json);
+    } catch (_) { return send(503, { error: 'written_unavailable' }); }
   }
+  if (b.action !== 'usage') service = 'ai';
   let policy;
   try { policy = await getAiPolicy(user.uid); }
-  catch (_) { return res.status(503).json({ error: 'usage_unavailable' }); }
+  catch (_) { return send(503, { error: 'usage_unavailable' }); }
   if (b.action === 'usage') {
     try { const d = await getDoc(usagePath(user.uid)); return res.status(200).json(usageView(d?.data, policy)); }
-    catch (_) { return res.status(503).json({ error: 'usage_unavailable' }); }
+    catch (_) { return send(503, { error: 'usage_unavailable' }); }
   }
   const explain = b.action === 'reader-explain';
   const reader = explain ? await import('../lib/reader-explain.js') : null;
@@ -83,8 +90,9 @@ export default async function handler(req, res) {
   }
   let reservation;
   try { reservation = await reserveAiUsage(user.uid, policy); }
-  catch (_) { return res.status(503).json({ error: 'usage_unavailable' }); }
-  if (reservation.error) return res.status(reservation.status).json(reservation);
+  catch (_) { return send(503, { error: 'usage_unavailable' }); }
+  if (reservation.error) return send(reservation.status, reservation);
+  let providerLimited = false;
   const replyLang = lang === 'en' ? 'en' : 'az';
 
   try {
@@ -134,14 +142,15 @@ ${context}`;
       }
     );
 
+    providerLimited = groqRes.status === 429;
     const groqData = await groqRes.json();
     const reply = groqData?.choices?.[0]?.message?.content;
     if (!groqRes.ok || typeof reply !== 'string' || !reply.trim()) throw new Error('provider_unavailable');
     const result = explain ? reader.explanationResult(reply, b) : { reply };
-    return res.status(200).json({ ...result, usage: reservation.usage });
+    return send(200, { ...result, usage: reservation.usage });
 
   } catch (err) {
     await refundAiUsage(user.uid, reservation.day).catch(() => {});
-    return res.status(502).json({ error: 'provider_unavailable' });
+    return send(502, { error: 'provider_unavailable' }, providerLimited ? 'provider_limit' : 'provider_unavailable');
   }
 }

@@ -1526,3 +1526,48 @@ td small {
   display: block;
   overflow-wrap: anywhere;
 }
+
+.monitor {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.monitor-heading,
+.monitor dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.monitor-heading {
+  flex-wrap: wrap;
+  align-items: baseline;
+  margin-bottom: 16px;
+}
+.monitor .section-title,
+.monitor h3,
+.monitor strong,
+.monitor dd,
+.monitor b {
+  color: var(--text);
+  margin: 0;
+}
+.monitor-services {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 14px;
+  margin-bottom: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.monitor article {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+.monitor strong { font-size: 26px; }
+.monitor-state { margin-bottom: 10px; }
+.monitor-state[data-state="ok"] { color: var(--green); }
+.monitor-state[data-state="error"] { color: var(--red); }
+.monitor dl div { padding: 5px 0; border-top: 1px solid var(--border); }
+.monitor dd { font-weight: 700; }
+.monitor small { display: block; margin-top: 6px; font-size: 12px; }

@@ -1,3 +1,4 @@
+import { monitoring } from "./monitor.js";
 // Admin-only data service. Reuses the server-side Firestore token and schema.
 import crypto from "node:crypto";
 import * as firestore from "./firestore.js";
@@ -224,31 +225,25 @@ export async function adminData(body, db = firestore, now = new Date()) {
         .sort(newest),
     };
   if (section === "all") {
-    const [u, p, r] = await Promise.all([
+    const [u, p, r, monitor] = await Promise.all([
       users(db, meta),
       pdfs(db, meta),
       list(db, "material_requests", meta),
+      monitoring(db, now),
     ]);
     const requests = r.map(requestRow).sort(newest);
-    const baku = (date) =>
-      new Intl.DateTimeFormat("en-CA", {
-        timeZone: "Asia/Baku",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-      }).format(date);
+    // Firebase's _todayStr stores login dates as UTC calendar days.
+    const today = now.toISOString().slice(0, 10);
+    const start = new Date(+now - 6 * 86400000).toISOString().slice(0, 10);
+    const days = u.map(x => Date.parse(x.lastLogin))
+      .filter(t => Number.isFinite(t) && t <= +now)
+      .map(t => new Date(t).toISOString().slice(0, 10));
     data = {
+      monitor,
       summary: {
         totalUsers: u.length,
-        activeToday: u.filter(
-          (x) =>
-            x.lastLogin &&
-            ((String(x.lastLogin).slice(0, 10) ===
-              now.toISOString().slice(0, 10) &&
-              String(x.lastLogin).length === 10) ||
-              (Number.isFinite(Date.parse(x.lastLogin)) &&
-                baku(new Date(x.lastLogin)) === baku(now))),
-        ).length,
+        activeToday: days.filter(day => day === today).length,
+        activeWeek: days.filter(day => day >= start).length,
         totalRequests: requests.length,
         openRequests: requests.filter((x) => x.status === "open").length,
       },

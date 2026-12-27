@@ -237,6 +237,49 @@ function renderTab(tab, data) {
 }
 
 // ── OVERVIEW ───────────────────────────────────────────────────
+function renderMonitoring(m) {
+  const title = '<h2 class="section-title">Xidmətlərin monitorinqi</h2>';
+  if (!m || m.unavailable || !m.observed) {
+    const message = m?.observed === false
+      ? "Bu gün hələ sorğu qeydə alınmayıb."
+      : "Monitorinq məlumatları alınmadı. Yenidən yoxlamaq üçün səhifəni yenilə.";
+    return `<section class="section monitor">${title}<p>${message}</p></section>`;
+  }
+  const time = t => new Date(t).toLocaleTimeString("az-AZ", {
+    timeZone: "Asia/Baku", hour: "2-digit", minute: "2-digit"
+  });
+  function service(label, row, labels) {
+    const {counts, lastSuccess, lastError} = row;
+    const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
+    const failed = lastError && lastError >= (lastSuccess || 0);
+    const status = failed ? "Son cavabda xəta" : lastSuccess ? "Son cavab uğurlu" : "Nəticə yoxdur";
+    const last = Math.max(lastSuccess, lastError);
+    const entries = Object.entries(labels).map(([key, text]) =>
+      `<div><dt>${text}</dt><dd>${esc(counts[key] ?? 0)}</dd></div>`).join("");
+    return `<article>
+      <h3>${label}</h3>
+      <strong>${esc(total)}</strong> sorğu
+      <p class="monitor-state" data-state="${failed ? "error" : lastSuccess ? "ok" : "idle"}">${status}${last ? " · " + time(last) : ""}</p>
+      <dl>${entries}</dl>
+    </article>`;
+  }
+  const ai = service("AI köməkçi", m.ai, {
+    ok:"Uğurlu cavab", quota:"Gündəlik limit", fast:"Çox tez təkrar sorğu",
+    upstreamLimit:"Groq sorğu limiti", provider:"AI provayderində xəta", failed:"Server xətası"
+  });
+  const pdf = service("Şəxsi PDF", m.pdf, {
+    ok:"Uğurlu yükləmə", empty:"Uyğun sual tapılmadı", invalid:"Yanlış fayl",
+    large:"Həcm limiti", quota:"Gündəlik limit", busy:"Emal davam edir", failed:"Server xətası"
+  });
+  const other = m.study.counts.failed;
+  return `<section class="section monitor">
+    <div class="monitor-heading">${title}<span>${esc(m.day)} · Bakı vaxtı</span></div>
+    <div class="monitor-services">${ai}${pdf}</div>
+    <p>Digər sınaq, limit yoxlaması və Dashboard sorğularında server xətaları · <b>${esc(other)}</b>${m.study.lastError ? " · Son xəta " + time(m.study.lastError) : ""}</p>
+    <small>Son vəziyyət uğurlu cavaba və ya xidmət xətasına əsaslanır. İstifadəçi limitləri və fayl xəbərdarlıqları ayrıca sayılır.</small>
+  </section>`;
+}
+
 function renderOverview(data) {
   const s = data.summary || {};
   const html = `
@@ -247,7 +290,8 @@ function renderOverview(data) {
       </div>
       <div class="summary-card">
         <div class="summary-val green">${s.activeToday || 0}</div>
-        <div class="summary-lbl">Bu gün giriş edən</div>
+        <div class="summary-lbl">Bu gün giriş edən (UTC)</div>
+        <div class="summary-lbl">Son 7 gün · <b>${esc(s.activeWeek ?? "—")}</b></div>
       </div>
       <div class="summary-card">
         <div class="summary-val yellow">${s.totalRequests || 0}</div>
@@ -259,6 +303,7 @@ function renderOverview(data) {
       </div>
     </div>
 
+    ${renderMonitoring(data.monitor)}
     <div class="section">
       <div class="section-title">Ən çox açılan PDF-lər (son 500 açılış)</div>
       ${renderBarChart(data.pdfOpens || [], 8)}

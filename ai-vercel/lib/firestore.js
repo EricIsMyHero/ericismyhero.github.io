@@ -233,3 +233,21 @@ export async function countScoredTests(uid, env = process.env) {
   if (!Number.isSafeInteger(count) || count < 0) throw new Error('invalid_quiz_count');
   return count;
 }
+
+// A single atomic write per observation. The update mask preserves counters
+// from concurrent requests and allows the first event to create the day.
+export async function incrementMetric(path, field, signal, env = process.env) {
+  const name = 'projects/' + serviceAccount(env).project_id + '/databases/(default)/documents/' + path;
+  const write = {
+    update: { name, fields: toFields({ version: 1 }) },
+    updateMask: { fieldPaths: ['version'] },
+    updateTransforms: [
+      { fieldPath: field, increment: { integerValue: '1' } },
+      { fieldPath: field + 'At', setToServerValue: 'REQUEST_TIME' }
+    ]
+  };
+  const res = await fetch(base(env) + ':commit', await authed(env, {
+    method: 'POST', signal, body: JSON.stringify({ writes: [write] })
+  }));
+  if (!res.ok) throw new Error('metric_write_failed');
+}

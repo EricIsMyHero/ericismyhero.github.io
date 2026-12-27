@@ -60,19 +60,25 @@ test('a failed AI provider call refunds the server quota and reports an error in
   process.env.FIREBASE_API_KEY = 'test-only';
   process.env.FIREBASE_SERVICE_ACCOUNT = JSON.stringify({ project_id: 'test-only', client_email: 'test@example.invalid', private_key: privateKey });
   _resetTokenCache();
+  const metrics = [];
   const document = () => ({ name: 'projects/test-only/databases/(default)/documents/ai_usage/test', fields: toFields(stored), updateTime: new Date().toISOString() });
   const json = (data, status = 200) => new Response(JSON.stringify(data), { status });
   globalThis.fetch = async (url, opts = {}) => {
     if (url.includes('accounts:lookup')) return json({ users: [{ localId: 'me' }] });
     if (url.includes('oauth2.googleapis.com')) return json({ access_token: 'test-only-token', expires_in: 3600 });
     if (url.includes(':runQuery')) return json([]);
+    if (url.endsWith(':commit')) {
+      const [write] = JSON.parse(opts.body).writes;
+      metrics.push(write);
+      return json({});
+    }
     if (url.includes('api.groq.com')) {
       providerCalls++;
       if(providerCalls===2){
         draftPayload=JSON.parse(opts.body);
         return json({choices:[{message:{content:'Explain why demand changes.'}}]});
       }
-      return json({ error: 'upstream down' }, 503);
+      return json({ error: 'upstream down' }, providerCalls === 3 ? 429 : 503);
     }
     if (url.includes('firestore.googleapis.com')) {
       if (opts.method === 'POST') { stored = fromFields(JSON.parse(opts.body).fields); return json(document()); }
@@ -115,6 +121,14 @@ test('a failed AI provider call refunds the server quota and reports an error in
     stored.count=5;
     assert.equal((await draft('Over quota')).code,429);
     assert.equal(providerCalls,3);
+    assert.deepEqual(metrics.map(w=>w.updateTransforms[0].fieldPath),
+      ['ai_provider','ai_ok','ai_upstreamLimit','ai_quota']);
+    for(const write of metrics){
+      assert.match(write.update.name,/\/service_metrics\/\d{4}-\d{2}-\d{2}$/);
+      assert.deepEqual(Object.keys(write.update.fields),['version']);
+      assert.equal(write.updateTransforms[0].increment.integerValue,'1');
+      assert.equal(write.updateTransforms[1].setToServerValue,'REQUEST_TIME');
+    }
   } finally {
     globalThis.fetch = previousFetch; _resetTokenCache();
     for (const [key, value] of Object.entries(saved)) { if (value === undefined) delete process.env[key]; else process.env[key] = value; }
