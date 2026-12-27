@@ -195,7 +195,7 @@ function _reqStart(attempt) {
     .limit(100)
     .onSnapshot(snap => {
       _reqDocs = [];
-      snap.forEach(doc => _reqDocs.push({ id: doc.id, ...doc.data() }));
+      snap.forEach(doc => _reqDocs.push({ ...doc.data(), id: doc.id }));
       _renderRequestsList();
     }, err => {
       console.warn('[requests] dinləyici xətası:', err);
@@ -294,9 +294,9 @@ function _reqCardHtml(d, thread) {
   return `
       <article class="req-item ${isFulfilled ? 'req-item-fulfilled' : ''}" data-req-id="${_reqEscape(d.id)}">
         <div class="req-item-top">
-          <span class="req-avatar" aria-hidden="true">${_reqEscape(initial)}</span>
+          ${StudentProfile.author(d,'request',d.id,null,'req-avatar',initial,true)}
           <div class="req-meta">
-            <span class="req-name">${_reqEscape(d.name || t('dashStudent'))}</span>
+            ${StudentProfile.author(d,'request',d.id,null,'req-name',d.name || t('dashStudent'))}
             <span class="req-time">${_reqEscape(time)}</span>
           </div>
           <span class="req-status ${isFulfilled ? 'req-status-fulfilled' : 'req-status-open'}">
@@ -443,7 +443,7 @@ function _thrListen(attempt) {
   const ref = db.collection('material_requests').doc(id);
   _thrUnsubReq = ref.onSnapshot(snap => {
     if (_thrId !== id) return;
-    _thrReq = snap.exists ? { id: snap.id, ...snap.data() } : false;
+    _thrReq = snap.exists ? { ...snap.data(), id: snap.id } : false;
     _thrRenderHead();
   }, err => { console.warn('[requests] istək dinləyicisi:', err); if (_thrId === id) { _thrReq = false; _thrRenderHead(); } });
 
@@ -452,7 +452,7 @@ function _thrListen(attempt) {
     const first = _thrMsgs === null;
     const prev = _thrMsgs ? _thrMsgs.length : 0;
     _thrMsgs = [];
-    snap.forEach(doc => _thrMsgs.push({ id: doc.id, ...doc.data() }));
+    snap.forEach(doc => _thrMsgs.push({ ...doc.data(), id: doc.id }));
     const me = _reqMe();
     const last = _thrMsgs[_thrMsgs.length - 1];
     _thrRenderMsgs(first || (last && me && last.uid === me.uid) || _thrNearBottom() ? (_thrMsgs.length > prev) : false);
@@ -490,10 +490,10 @@ function _thrMsgHtml(m, me) {
   }).join('');
   return `
       <article class="req-msg ${mine ? 'req-msg--mine' : ''} ${owner ? 'req-msg--owner' : ''}" data-msg-id="${_reqEscape(m.id)}">
-        <span class="req-avatar" aria-hidden="true">${_reqEscape((m.name || '?').charAt(0).toUpperCase())}</span>
+        ${StudentProfile.author(m,'reply',_thrId,m.id,'req-avatar',(m.name || '?').charAt(0).toUpperCase(),true)}
         <div class="req-msg-body">
           <div class="req-msg-head">
-            <span class="req-name">${_reqEscape(mine ? t('rqYou') : (m.name || t('dashStudent')))}</span>
+            ${StudentProfile.author(m,'reply',_thrId,m.id,'req-name',mine ? t('rqYou') : (m.name || t('dashStudent')))}
             ${owner ? `<span class="req-owner-badge">${_reqEscape(t('rqOwnerBadge'))}</span>` : ''}
             <span class="req-time">${_reqEscape(_reqWhen(m.createdAt))}</span>
             ${mine ? `<button type="button" class="req-msg-del" onclick="deleteThreadMessage('${_reqEscape(m.id)}')" aria-label="${_reqEscape(t('rqDeleteMsg'))}" title="${_reqEscape(t('rqDeleteMsg'))}">${_reqIc('trash')}</button>` : ''}

@@ -30,6 +30,7 @@
     gate.hidden=true;
     gate.replaceChildren();
     window.UNECWrapped?.close();
+    window.StudentProfile?.closeEditor();
     $('dash-badge-detail')?.close();
     $('dash-profile-edit')?.classList.add('hidden');
     $('dash-profile-facts')?.classList.remove('hidden');

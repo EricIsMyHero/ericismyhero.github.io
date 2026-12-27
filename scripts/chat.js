@@ -146,7 +146,7 @@ function _attachChatListener(docId) {
   _chatUnsub = ref.onSnapshot(snap => {
     if (_chatCurrentDocId !== docId) return; // istifadəçi başqa fənnə keçib
     const msgs = [];
-    snap.forEach(doc => msgs.push({ id: doc.id, ...doc.data() }));
+    snap.forEach(doc => msgs.push({ ...doc.data(), id: doc.id }));
     _renderChatMessages(msgs);
   }, err => {
     console.warn('[chat] dinləyici xətası:', err);
@@ -175,10 +175,10 @@ function _renderChatMessages(msgs) {
 
     return `
       <div class="chat-msg ${isMine ? 'chat-msg-mine' : ''}">
-        <span class="chat-avatar">${_chatEscape(initial)}</span>
+        ${StudentProfile.author(m,'subject',_chatCurrentDocId,m.id,'chat-avatar',initial,true)}
         <div class="chat-msg-body">
           <div class="chat-msg-top">
-            <span class="chat-msg-name">${_chatEscape(m.name || 'Tələbə')}</span>
+            ${StudentProfile.author(m,'subject',_chatCurrentDocId,m.id,'chat-msg-name',m.name || t('dashStudent'))}
             <span class="chat-msg-time">${time}</span>
           </div>
           ${tagBadge}

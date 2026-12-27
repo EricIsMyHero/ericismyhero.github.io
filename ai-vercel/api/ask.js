@@ -40,6 +40,14 @@ export default async function handler(req, res) {
     await observe(service, status, reason);
     return res.status(status).json(payload);
   }
+  if (typeof b.action === 'string' && b.action.startsWith('student-profile-')) {
+    res.setHeader('Cache-Control','private, no-store');
+    try {
+      const {studentProfile} = await import('../lib/student-profile.js');
+      const result = await studentProfile(b,user);
+      return send(result.status,result.json);
+    } catch { return send(503,{error:'profile_unavailable'}); }
+  }
   if (typeof b.action === 'string' && b.action.startsWith('dashboard-')) {
     try {
       const {dashboardLock} = await import('../lib/dashboard-lock.js');

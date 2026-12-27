@@ -136,6 +136,7 @@
   <link rel="stylesheet" href="styles/dashboard.css?v=lock-1">
   <link rel="stylesheet" href="styles/arena-identity.css?v=20261127-arena">
   <link rel="stylesheet" href="styles/semester-dashboard.css?v=dashboard-2">
+  <link rel="stylesheet" href="styles/student-profile.css?v=1">
   <link rel="stylesheet" href="styles/chat.css?v=20261122-contrast">
   <link rel="stylesheet" href="styles/ratings.css?v=20261122-contrast">
   <link rel="stylesheet" href="styles/tokens.css?v=atlas-1">
@@ -1160,6 +1161,10 @@
                   <button class="btn btn--secondary" type="button" id="open-semester-wardrobe"><svg class="ic" aria-hidden="true"><use href="#i-sparkles"/></svg><span>Tələbə qarderobu</span></button>
                 </div>
 
+                <button id="student-settings" type="button" class="btn btn--secondary" aria-haspopup="dialog">
+                  <svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>
+                  <span data-i18n="studentProfile">Tələbə profili</span>
+                </button>
                 <a id="aqPreview" href="#/aquarium" hidden></a>
                 <!-- Baxış rejimi -->
                 <dl class="dash-profile-facts" id="dash-profile-facts">
@@ -2537,7 +2542,7 @@
 <script src="data/material-identities.js?v=20261114-catalog"></script>
 <script src="pdfs.js?v=20261114-majors"></script>
 <script src="scripts/i18n.js?v=compact-actions-1"></script>
-<script src="scripts/i18n-app.js?v=day-1"></script>
+<script src="scripts/i18n-app.js?v=student-1"></script>
 <script src="scripts/data-utils.js?v=campus-1"></script>
 <script src="scripts/study-data.js?v=cards-1"></script>
 <script src="scripts/ui.js?v=regions-1"></script>
@@ -2551,10 +2556,12 @@
 <script src="scripts/semester-profile.js?v=study-review-1"></script>
 <script src="scripts/arena-records.js?v=study-review-1"></script>
 <script src="scripts/firebase.js?v=aquarium-1"></script>
-<script src="scripts/chat.js?v=web-reader-3"></script>
+<dialog id="student-profile" aria-labelledby="student-title"></dialog>
+<script src="scripts/student-profile.js?v=1"></script>
+<script src="scripts/chat.js?v=student-1"></script>
 <script src="scripts/ratings.js?v=web-reader-3"></script>
-<script src="scripts/requests.js?v=20261106-3"></script>
-<script src="scripts/dashboard-lock.js?v=wrapped-1"></script>
+<script src="scripts/requests.js?v=student-1"></script>
+<script src="scripts/dashboard-lock.js?v=student-1"></script>
 <script src="scripts/dashboard.js?v=lock-1"></script>
 <script src="scripts/semester-dashboard.js?v=dashboard-2"></script>
 <script src="scripts/payments.js?v=web-reader-3"></script>
@@ -2587,7 +2594,7 @@
 <script src="scripts/push.js?v=compact-actions-1"></script>
 <script src="scripts/auth-dialog.js?v=20261112"></script>
 <script src="scripts/site-enhancements.js?v=20261120-policies"></script>
-<script src="scripts/policies.js?v=desk-1"></script>
+<script src="scripts/policies.js?v=student-1"></script>
 <script type="module" src="scripts/local-ai-check.mjs?v=2"></script>
 <script type="module" src="scripts/qwen-review.mjs?v=hybrid-1"></script>
 <script type="module" src="scripts/offline-written.mjs?v=1"></script>

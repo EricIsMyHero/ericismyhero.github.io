@@ -1,0 +1,45 @@
+button[data-student] { border:0; padding:0; cursor:pointer; font-family:inherit; }
+button[data-student]:is(.req-name,.chat-msg-name) {
+  align-self:flex-start; max-width:100%; background:transparent; text-align:start;
+  color:var(--text); overflow-wrap:anywhere; min-height:26px;
+}
+button[data-student]:is(.req-name,.chat-msg-name):hover { text-decoration:underline; color:var(--accent2); }
+button[data-student]:focus-visible { outline:2px solid var(--accent2); outline-offset:3px; }
+#student-settings { width:100%; margin-top:12px; }
+#student-profile {
+  width:min(92vw,430px); max-height:90dvh; margin:auto; padding:0; overflow:auto;
+  overscroll-behavior:contain; border-radius:22px; color:var(--text);
+  background:var(--bg); border:1px solid var(--border); overflow-wrap:anywhere;
+}
+#student-profile::backdrop { background:rgba(1,9,26,.76); }
+.sp-head { display:flex; align-items:center; justify-content:space-between; padding:12px 14px 8px 20px; }
+.sp-head h2 { font-size:1.08rem; }
+.sp-body { padding:0 18px 18px; }
+.sp-cover {
+  background:repeating-radial-gradient(circle at 98% 156%,transparent 0 13px,#82dfff22 14px 15px),linear-gradient(125deg,#093d71,#031836);
+  color:white; display:grid; gap:10px; justify-items:center; text-align:center;
+  border-radius:16px; padding:20px 12px;
+}
+.sp-cover span {
+  display:grid; place-items:center; background:#09315a; border:2px solid #64deff; color:#b3f2ff;
+  width:68px; height:68px; font-size:2rem; font-weight:750; border-radius:50%;
+}
+.sp-cover h3 { font-size:1.25rem; }
+.sp-body p, .sp-body small { display:block; font-size:.9rem; line-height:1.5; color:var(--color-text-secondary); margin:10px 0; }
+.sp-body .sp-bio { white-space:pre-wrap; color:var(--text); text-align:center; }
+.sp-body dl { margin:10px 0; }
+.sp-body dl div, .sp-body fieldset label {
+  display:flex; align-items:center; justify-content:space-between; padding:12px 0; gap:10px;
+  border-bottom:1px solid var(--border); font-size:.91rem;
+}
+.sp-body dt { display:flex; align-items:center; gap:8px; color:var(--color-text-secondary); flex-shrink:0; }
+.sp-body dd { text-align:end; margin:0; font-weight:650; }
+.sp-body :is(dt,label) .ic { color:var(--accent2); width:19px; height:19px; }
+.sp-body fieldset { margin:16px 0; border:0; padding:0; min-width:0; }
+.sp-body legend, .sp-body form>label { font-weight:700; }
+.sp-body textarea {
+  display:block; width:100%; padding:12px; border-radius:12px; border:1px solid var(--border);
+  color:var(--text); background:var(--surface); font:inherit; font-weight:400; margin-top:6px; resize:vertical;
+}
+.sp-body input[type=checkbox] { margin-inline-start:auto; width:21px; height:21px; accent-color:var(--accent2); }
+.sp-body .btn { width:100%; }
