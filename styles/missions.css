@@ -73,3 +73,5 @@
   .ms-row strong,.ms-bonus strong { font-size:14px; }
   .ms-row b,.ms-bonus b { font-size:13px; }
 }
+.ms-cards { width:100%; margin-top:12px; text-align:start; color:inherit; cursor:pointer; }
+.ms-cards .ms-track { display:grid; grid-template-columns:1fr auto; align-items:center; gap:8px; }

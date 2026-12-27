@@ -30,3 +30,37 @@ html:has(.study-desk[open]) { overflow:hidden; }
 .pdf-reader .reader-mark { width:100%; height:36px; color:var(--accent2); font-size:.8rem; }
 
 #studyDesk[hidden], #studyDesk button[hidden] { display:none; }
+
+.study-desk .deck-goal {
+  margin: 8px 0 16px;
+  padding: 16px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+.deck-goal > div { display:flex; justify-content:space-between; gap:10px; }
+.deck-goal strong { color:var(--accent2); font-variant-numeric:tabular-nums; }
+.deck-goal progress { width:100%; height:12px; margin:8px 0; accent-color:var(--accent); }
+.study-desk .deck-filter { display:block; margin-bottom:14px; }
+.study-desk :is(select,input) {
+  width:100%; min-height:44px; margin-top:6px; padding:10px;
+  color:inherit; font:inherit; background:var(--surface); border:1px solid var(--border);
+  border-radius:10px;
+}
+.study-desk .desk-review {
+  min-height:220px; align-content:space-between;
+  border-top:3px solid var(--accent); text-align:center; padding:20px 16px;
+}
+.desk-review section div { justify-content:center; margin-top:18px; }
+.study-desk .desk-review.turned { border-top-color:var(--accent2); }
+.study-desk .desk-review.turned strong { font-size:.9rem; color:var(--color-text-secondary); }
+.study-desk .desk-review.turned p { font-weight:650; color:var(--color-text-primary); }
+@media (prefers-reduced-motion:no-preference) {
+  .desk-review.turned { animation:desk-flip .32s ease-out; }
+  @keyframes desk-flip {
+    from { transform:perspective(800px) rotateY(-85deg); opacity:.35; }
+    to { transform:perspective(800px) rotateY(0deg); opacity:1; }
+  }
+}
+.desk-review.turned > strong { display:none; }
+.desk-review.turned [data-desk=front] { margin-top:12px; }

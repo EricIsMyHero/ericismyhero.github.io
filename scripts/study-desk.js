@@ -52,12 +52,14 @@
       return true;
     };
     const marks = type === 'bookmarks';
+    let subject=context.subject ?? null;
     const cancel = () => button(tr('Geri','Back'),'list');
     const edit = row => {
       const a = marks ? 'title' : 'front', b = marks ? 'note' : 'back';
       const first = marks ? tr('Başlıq','Title') : tr('Sual','Question');
       const second = marks ? tr('Qeyd','Note') : tr('Cavab','Answer');
       body.innerHTML = `<form>
+        ${marks?'':`<label>${tr('Fənn','Subject')}<input name="subject" maxlength="256" placeholder="${tr('Ümumi','General')}"></label>`}
         <label>${first}<textarea name="a" required maxlength="${marks?120:1500}" rows="${marks?1:3}"></textarea></label>
         <label>${second}<textarea name="b" ${marks?'':'required'} maxlength="1500" rows="4"></textarea></label>
         <div>${cancel()}<button type="submit" class="btn btn--primary btn--sm">${tr('Saxla','Save')}</button></div>
@@ -65,6 +67,7 @@
       const form = body.querySelector('form');
       form.elements.a.value = row[a] || '';
       form.elements.b.value = row[b] || '';
+      if (!marks) form.elements.subject.value=row.subject ?? subject ?? '';
       form.elements.a.focus();
       form.onsubmit = e => {
         e.preventDefault();
@@ -74,19 +77,51 @@
           return;
         }
         const item = {...row,id:row.id || crypto.randomUUID(),[a]:left,[b]:right};
-        if (!marks) Object.assign(item,{due:today(),stage:0});
+        if (!marks) {
+          item.subject=form.elements.subject.value.trim();
+          subject=item.subject;
+          if (!row.id || row.front!==left || row.back!==right) {
+            item.stage=0;
+            item.due=row.reviewed===today() ? row.due : today();
+          }
+        }
         if (save(item.id,item)) list();
       };
     };
     const material = row => U.getIndex().find(m => L.version(m) === row.version);
-    let visible, queue, current;
+    let visible, queue, current, groups;
     function list() {
       visible = rows();
       if (marks && context.material) visible = visible.filter(row => row.version === L.version(context.material));
+      let dashboard='';
+      if (!marks) {
+        const {target,reward}=window.UNECMissionRules.cards;
+        const done=visible.filter(r=>r.reviewed===today()).length;
+        groups=[...new Set(visible.map(r=>r.subject||''))].sort((a,b)=>a.localeCompare(b,'az'));
+        if (!groups.includes(subject)) subject=null;
+        dashboard=`<div class="deck-goal"><div><b>${tr('Günün hədəfi','Daily goal')}</b><strong>${Math.min(done,target)} / ${target}</strong></div>
+          <progress aria-label="${tr('Günün hədəfi','Daily goal')}" value="${done}" max="${target}"></progress>
+          <small>${uid?tr('Hər kart gündə bir dəfə sayılır. Sinxronlaşdıqdan sonra','Each card counts once per day. After sync')+' · +'+reward+' XP':
+            tr('XP qazanmaq üçün hesabına daxil ol.','Sign in to earn XP.')}</small></div>
+          <label class="deck-filter">${tr('Fənn','Subject')}<select>
+          <option value="">${tr('Bütün fənlər','All subjects')} · ${visible.length}</option>
+          ${groups.map((name,i)=>`<option value="${i+1}">${esc(name||tr('Ümumi','General'))} · ${visible.filter(r=>(r.subject||'')===name).length}</option>`).join('')}
+          </select></label>`;
+        if (subject!==null) visible=visible.filter(r=>(r.subject||'')===subject);
+      }
       const due = visible.filter(row => row.due <= today());
       const add = marks ? (context.material ? button(tr('Bu səhifəni saxla','Bookmark this page')+' · '+context.page,'add',true) : '') :
         button(tr('Yeni kart','New card'),'add',true) + (due.length ? button(tr('Təkrar et','Review')+' · '+due.length,'practice') : '');
-      body.innerHTML = `<div class="desk-tools">${add}</div>`;
+      body.innerHTML = dashboard+`<div class="desk-tools">${add}</div>`;
+      if (!marks) {
+        const select=body.querySelector('select');
+        select.selectedIndex=groups.indexOf(subject)+1;
+        select.onchange=()=>{
+          subject=groups[select.selectedIndex-1]??null;
+          list();
+          body.querySelector('select').focus();
+        };
+      }
       if (!visible.length) {
         const hint = document.createElement('p');
         hint.textContent = marks ? tr('PDF oxuyucusunda səhifəyə əlfəcin əlavə et.','Bookmark a page in the PDF reader.') :
@@ -98,7 +133,7 @@
         article.dataset.index = i;
         const m = marks && material(r);
         const detail = marks ? (m?.name || tr('Versiya dəyişib','Version changed'))+' · '+tr('Səh. ','p. ')+r.page :
-          tr('Təkrar','Review')+' · '+r.due;
+          (r.subject||tr('Ümumi','General'))+' · '+tr('Təkrar','Review')+' · '+r.due;
         article.innerHTML = `<small>${esc(detail)}</small><strong>${esc(marks?r.title:r.front)}</strong>
           ${marks && r.note ? '<p>'+esc(r.note)+'</p>':''}
           <div>${marks ? (m ? button(tr('Aç','Open'),'go') : '') : button(tr('Məşq','Practice'),'one')}
@@ -113,8 +148,11 @@
       if (!current) { list(); return; }
       body.innerHTML = `<article class="desk-review"><small>${tr('Qalıb','Remaining')} · ${queue.length+1}</small>
         <strong>${esc(current.front)}</strong>${button(tr('Cavabı göstər','Show answer'),'flip',true)}
-        <section hidden><p>${esc(current.back)}</p><div>${button(tr('Yenidən','Again'),'again')}
+        <section hidden><p>${esc(current.back)}</p>
+          ${button(tr('Sualı göstər','Show question'),'front')}
+          <div>${button(tr('Yenidən','Again'),'again')}
         ${button(tr('Bilirəm','Got it'),'known',true)}</div></section></article>${cancel()}`;
+      dialog.scrollTop=0;
       body.querySelector('button').focus();
     }
     body.onclick = e => {
@@ -135,21 +173,28 @@
           break;
         case 'card':
           close();
-          open('cards',{draft:{front:row.title,back:row.note}});
+          open('cards',{draft:{subject:material(row)?.subject,front:row.title,back:row.note}});
           break;
         case 'practice': case 'one':
           queue = row ? [row] : visible.filter(r=>r.due<=today()).sort((a,b)=>a.due.localeCompare(b.due));
           next();
           break;
         case 'flip':
+          body.querySelector('.desk-review').classList.add('turned');
           body.querySelector('section').hidden = false;
           e.target.closest('button').hidden = true;
-          body.querySelector('section button').focus();
+          body.querySelector('[data-desk=again]').focus({preventScroll:true});
+          break;
+        case 'front':
+          body.querySelector('.desk-review').classList.remove('turned');
+          body.querySelector('section').hidden=true;
+          body.querySelector('[data-desk=flip]').hidden=false;
+          body.querySelector('[data-desk=flip]').focus({preventScroll:true});
           break;
         case 'again': case 'known': {
-          const stage = action === 'again' ? 0 : Math.min(3,current.stage+1);
-          const due = new Date(Date.parse(today()) + [1,1,3,7][stage]*86400000).toISOString().slice(0,10);
-          if (save(current.id,{...current,stage,due})) next();
+          const latest=rows().find(r=>r.id===current.id);
+          if (!latest || latest.front!==current.front || latest.back!==current.back) { list(); break; }
+          if (save(current.id,window.UNECFlashcards.review(latest,action==='known',today()))) next();
           break;
         }
       }

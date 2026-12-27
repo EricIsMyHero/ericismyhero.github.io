@@ -1,4 +1,6 @@
 // Private study records. UID always comes from the verified Firebase token.
+import { rules } from './mission-rules.js';
+import { dayKey } from './ai.js';
 import { verifyIdToken } from './payments.js';
 import * as firestore from './firestore.js';
 
@@ -45,7 +47,12 @@ export function validateStudyValue(key, value) {
       if (key === 'cards') {
         if (!text(row.front,1500) || !row.front.trim() || !text(row.back,1500) || !row.back.trim() ||
             !day(row.due) || !id(row.stage) || row.stage>3) return invalid();
-        return pick('front back due stage');
+        if (row.subject !== undefined && !text(row.subject,256)) return invalid();
+        if (row.reviewed !== undefined && (!day(row.reviewed) || row.reviewed >= row.due)) return invalid();
+        const card = pick('front back due stage');
+        if (row.subject !== undefined) card.subject = row.subject;
+        if (row.reviewed !== undefined) card.reviewed = row.reviewed;
+        return card;
       }
       if (!text(row.version,1024) || !id(row.page) || !row.page) return invalid();
       if (key === 'bookmarks') {
@@ -131,6 +138,18 @@ export async function studyAction(action, body, env = process.env, services = {}
       if (Buffer.byteLength(JSON.stringify(values)) > 800000) return invalid();
     } catch { return { status:400, json:{error:'invalid_study_data'} }; }
     const record = { values, updatedAt: new Date().toISOString() };
+    // Cache counts on the same conditional write as the cards. Missions
+    // read just this projection, never questions, answers or client XP.
+    if (changes.some(change=>change.key==='cards')) {
+      const now = services.now?.() ?? Date.now();
+      const today = dayKey(new Date(now)), yesterday = dayKey(new Date(now-86400000));
+      record.cardProgress = {};
+      for (const day of [yesterday,today]) {
+        const reviews = values.cards.filter(card=>card.reviewed===day).length;
+        const old = doc?.data?.cardProgress?.[day] || 0;
+        record.cardProgress[day] = Math.min(rules.cards.target, Math.max(old,reviews));
+      }
+    }
     try {
       if (doc) await db.patchDoc(path, record, { ifUpdateTime: doc.updateTime }, env);
       else await db.createDoc(`users/${user.uid}/study_data`, 'main', record, env);

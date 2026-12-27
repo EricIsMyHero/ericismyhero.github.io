@@ -80,6 +80,22 @@
     notice.textContent = save(next)
       ? tr('Səhv dəftərinə əlavə edildi', 'Added to mistake notebook') + ': ' + count
       : failure();
+    if (window.UNECFlashcards) {
+      const result = window.UNECFlashcards.collect(L.read('cards',uid), state, source, questionCode, today());
+      if (result.added) {
+        const saved = L.write('cards',uid,result.cards);
+        notice.textContent += saved ? ' · '+tr('Yeni kartlar','New cards')+' '+result.added : ' · '+failure();
+      }
+      if (result.skipped) notice.textContent += ' · '+tr('Kart limiti və ya uzun mətnə görə buraxılıb','Skipped due to size or card limit')+' '+result.skipped;
+      if (result.added || result.skipped) {
+        const open=document.createElement('button');
+        open.type='button';
+        open.className='btn btn--secondary btn--sm';
+        open.textContent=tr('Kartları aç','Open cards');
+        open.onclick=()=>UNEC.desk.open('cards',{subject:source.subject});
+        notice.append(' ',open);
+      }
+    }
     render();
   }
   const button = (action, label) => `<button type="button" class="btn btn--secondary btn--sm" data-action="${action}">${label}</button>`;
@@ -169,7 +185,7 @@
     area.onclick = event => {
       if (event.target.dataset.action === 'card') {
         event.stopPropagation();
-        if (token === generation && uid === L.owner()) UNEC.desk.open('cards',{draft:{front:q.question, back:q.options[q.answer]}});
+        if (token === generation && uid === L.owner()) UNEC.desk.open('cards',{draft:{subject:row.subject,front:q.question, back:q.options[q.answer]}});
         return;
       }
       if (event.target.dataset.answer === undefined || token !== generation) return;

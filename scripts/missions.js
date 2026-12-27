@@ -30,6 +30,8 @@
       ['book-open','materials',tx('%d fərqli fənnə bax','Visit %d different subjects')],
       ['target','tests',daily?tx('Testdən ən azı 90% al','Score at least 90%'):tx('%d testdən ən azı 90% al','Score 90% or more on %d tests')]
     ];
+    const cards=data?.cards || {...rules.cards,value:0};
+    const cardTask=tx('fərqli kartı təkrar et','different flashcards to review');
     const award=daily?'mission_day':'mission_week';
     const unlocked=data?.badges.includes(award);
     const badge=daily?tx('Məqsədli gün','Focused day'):tx('Həftənin ustası','Weekly champion');
@@ -58,6 +60,11 @@
         <div><strong>${tx('Dörd missiyanı tamamla','Complete all four missions')}</strong>
         <small>${badge} · ${unlocked?tx('Nişan qazanılıb','Badge earned'):tx('Xüsusi nişan','Special badge')}</small></div>
         <b>${summary.complete===4?'✓ ':''}+${bonus} XP</b></div>
+      ${daily?`<button type="button" class="ms-row ms-cards" data-cards>
+        <span class="ms-icon">${ic(cards.value>=cards.target?'circle-check':'layers')}</span>
+        <span><strong>${tx('Əlavə missiya','Bonus mission')} · ${cards.target} ${cardTask}</strong>
+        <span class="ms-track"><progress max="${cards.target}" value="${cards.value}" aria-label="${tx('Kartlar','Cards')}"></progress><small>${cards.value}/${cards.target}</small></span></span>
+        <b>+${cards.reward} XP</b>${ic('chevron-right')}</button>`:''}
       <p class="ms-note">${daily?tx('Hər gün Bakı vaxtı ilə 00:00-da yenilənir.','Resets at midnight Baku time.'):tx('Bazar ertəsi Bakı vaxtı ilə 00:00-da yenilənir.','Resets on Monday at midnight Baku time.')}
       ${tx('XP avtomatik əlavə olunur. 1, 2 və 4 missiya üçün müvafiq olaraq 1, 2 və 3 ulduz qazanırsan.','XP is added automatically. Finish 1, 2 or 4 missions to earn 1, 2 or 3 stars.')}</p>`;
   }
@@ -115,6 +122,7 @@
   root.addEventListener('click',e=>{
     const button=e.target.closest('button');
     if(!button)return;
+    if(button.hasAttribute('data-cards'))return U.desk.open('cards');
     if(button.hasAttribute('data-login'))return openAuthModal('login');
     if(button.hasAttribute('data-retry'))return sync();
     if(button.dataset.period){
@@ -135,6 +143,7 @@
   });
   window.addEventListener('unec:authchange',route);
   window.addEventListener('unec:langchange',render);
+  window.addEventListener('unec:cards-synced',sync);
   window.addEventListener('unec:pondreward',sync);
   window.addEventListener('online',()=>{if(user())route();});
   function rollover(){

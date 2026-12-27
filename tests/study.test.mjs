@@ -275,3 +275,28 @@ test('study API validates class recurrence, dates, lengths and sends only public
   const saved = await write('mistakes',{...mistake,question:'not part of the record',answers:['secret']});
   assert.deepEqual(saved.json.values.mistakes,[mistake]);
 });
+
+test('five distinct synced reviews award a separate daily bonus only once, even after midnight', async()=>{
+  const {missionAction}=await import('../ai-vercel/lib/missions.js');
+  const db=memoryDb(), now=Date.parse('2026-12-21T20:05Z');
+  db.runQuery=async()=>[];
+  const svc={...services(db),now:()=>now};
+  const save=(base,value)=>studyAction('study-save',{idToken:'alice',changes:[{key:'cards',base,value}]},{},svc);
+  const claim=()=>missionAction({idToken:'alice',cardProgress:{'2026-12-22':999},xp:999},{...svc,now});
+  await db.createDoc('users/alice/progress','main',{xp:23});
+  const cards=Array.from({length:5},(_,i)=>({id:'c'+i,subject:'Statistika',front:'Q'+i,back:'A',stage:1,reviewed:'2026-12-21',due:'2026-12-22'}));
+  assert.equal((await save([],cards)).status,200);
+  const a=await claim();
+  assert.equal(a.json.gain,10);
+  assert.equal(a.json.daily.complete,0);
+  assert.equal(a.json.cards.value,0);
+  assert.equal((await claim()).json.gain,0);
+  const next=cards.map(r=>({...r,reviewed:'2026-12-22',due:'2026-12-25',stage:2}));
+  assert.deepEqual((await save(cards,next)).json.values.cards,next);
+  const calls=await Promise.all([claim(),claim()]);
+  assert.equal(calls[0].json.cards.value,5);
+  assert.equal(calls[0].json.gain+calls[1].json.gain,10);
+  assert.equal((await claim()).json.xp,43);
+  assert.equal((await save(next,[next[0],next[0]])).status,400);
+  assert.equal((await save(next,[{...next[0],reviewed:next[0].due}])).status,400);
+});

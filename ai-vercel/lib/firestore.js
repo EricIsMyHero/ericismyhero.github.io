@@ -86,8 +86,11 @@ function docResult(json) {
 }
 
 /** Sənədi oxu → { id, data, updateTime } | null */
-export async function getDoc(path, env = process.env) {
-  const res = await fetch(`${base(env)}/${path}`, await authed(env));
+export async function getDoc(path, env = process.env, mask = []) {
+  const query = new URLSearchParams();
+  for (const field of mask) query.append('mask.fieldPaths', field);
+  const url = `${base(env)}/${path}` + (mask.length ? '?' + query : '');
+  const res = await fetch(url, await authed(env));
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`Firestore oxuma xətası: ${res.status}`);
   return docResult(await res.json());

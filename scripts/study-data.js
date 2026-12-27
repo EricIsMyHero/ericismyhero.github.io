@@ -113,6 +113,9 @@
       persist(); retry = 1000;
       setStatus(state.dirty.length ? 'pending' : 'saved');
       changed(updated, 'remote');
+      if (sending.includes('cards') && sent.cards.some(card=>card.reviewed)) {
+        window.dispatchEvent(new CustomEvent('unec:cards-synced'));
+      }
       if (state.dirty.length) schedule();
     } catch (error) {
       if (version !== generation || paused) return;
@@ -166,6 +169,13 @@
       if (!KEYS.includes(key)) throw new Error('Unknown study key');
       const value = JSON.parse(raw); if (!Array.isArray(value)) throw new Error('Invalid study value');
       if (same(value, state.values[key])) return;
+      // Leave room for review dates and other study edits beneath the API's
+      // 800 KB combined limit. Always allow reducing an oversized collection.
+      if (key === 'cards' && typeof TextEncoder !== 'undefined') {
+        const encoder = new TextEncoder();
+        if (encoder.encode(JSON.stringify({...state.values, cards:value})).length > 760000 &&
+            encoder.encode(raw).length > encoder.encode(JSON.stringify(state.values.cards)).length) return false;
+      }
       state.values[key] = value;
       if (!state.dirty.includes(key)) state.dirty.push(key);
       const saved = persist(); setStatus(user ? 'pending' : 'guest'); schedule();
