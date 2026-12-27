@@ -124,7 +124,9 @@
     }
     get('dash-pname').innerHTML = semester.nameplate(name, look);
     get('dash-semester-title').innerHTML = badge(semester.title(look, locale));
-    get('open-semester-wardrobe').querySelector('span').textContent = l.wardrobe;
+    const wardrobeButton = get('open-semester-wardrobe');
+    wardrobeButton.title = l.wardrobe;
+    wardrobeButton.setAttribute('aria-label', l.wardrobe);
     renderWallet(data, locale);
   }
 

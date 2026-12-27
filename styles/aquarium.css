@@ -1,5 +1,5 @@
 #aqRoot { color:var(--text); padding-bottom:36px; }
-#aqRoot :is(header,.aq-head,.aq-row,aside a,button,.aq-controls a),#aqPreview strong {
+#aqRoot :is(header,.aq-head,.aq-row,aside a,button,.aq-controls a) {
   display:flex; align-items:center; gap:10px;
 }
 #aqRoot header,.aq-head { justify-content:space-between; }
@@ -17,7 +17,7 @@
 #aqRoot :is(button,a):focus-visible { outline:3px solid var(--accent2); outline-offset:2px; }
 #aqRoot .ic { width:20px; height:20px; flex:none; }
 .aq-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(310px,32%); gap:20px; }
-.aq-stage,#aqPreview { isolation:isolate; position:relative; background:#075662; overflow:hidden; border-radius:24px; }
+.aq-stage { isolation:isolate; position:relative; background:#075662; overflow:hidden; border-radius:24px; }
 .aq-stage { min-height:clamp(435px,64vh,780px); }
 .aq-stage:only-child { grid-column:1/-1; }
 #aqRoot .aq-full { position:fixed; inset:0; z-index:10000; border-radius:0; min-height:0; }
@@ -45,8 +45,6 @@
 .aq-icon.kohaku { color:#ff9276; }
 .aq-icon.showa { color:#ffbca5; background:#241d2c; }
 .aq-icon.platinum { color:#dcfaff; }
-#aqPreview:not([hidden]) { display:block; height:135px; margin:15px 0; border-radius:16px; }
-#aqPreview strong { position:absolute; inset:auto 0 0; padding:26px 14px 12px; background:linear-gradient(transparent,#001828ec); color:white; justify-content:space-between; }
 @media(max-width:900px) {
   .aq-grid { grid-template-columns:1fr; gap:14px; }
   .aq-stage { min-height:clamp(330px,52svh,550px); }

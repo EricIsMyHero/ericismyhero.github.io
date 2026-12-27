@@ -399,13 +399,20 @@
 
 /* Keep the Dashboard private even when its grid/flex rules load later. */
 #dash-user-view[hidden], #dash-gate[hidden], #dash-guest-view[hidden] { display:none !important; }
-#dash-security { padding:0; border:1px solid var(--border); border-radius:var(--r-xl); background:var(--color-surface); }
-#dash-security summary { display:flex; align-items:center; gap:10px; padding:16px; cursor:pointer; font-weight:650; }
-#dash-security summary .ic { color:var(--tone-text); }
-#dash-security summary small { margin-inline-start:auto; color:var(--color-text-secondary); }
-#dash-security summary::after { content:""; width:7px; height:7px; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg); }
-#dash-security[open] summary::after { transform:rotate(225deg); }
+#dash-security summary {
+  position:absolute; inset-inline-end:0; top:0; list-style:none; cursor:pointer;
+  display:grid; place-items:center; width:44px; height:44px; border-radius:14px;
+  color:color-mix(in srgb,#f33351 75%,var(--text));
+  background:color-mix(in srgb,currentColor 10%,var(--bg));
+  border:1px solid color-mix(in srgb,currentColor 32%,var(--border));
+}
+#dash-security summary::-webkit-details-marker { display:none; }
+#dash-security summary[data-unlocked=true] { color:color-mix(in srgb,#0cc070 78%,var(--text)); }
+#dash-security[open] summary, #dash-security summary:hover { border-color:currentColor; }
+#dash-security summary .ic { width:22px; height:22px; }
+#dash-gate .dash-login-prompt-icon { color:color-mix(in srgb,#f33351 75%,var(--text)); background:color-mix(in srgb,currentColor 12%,var(--bg)); }
 #dash-security-options, #dash-gate details[open] { display:grid; gap:12px; padding:0 16px 16px; text-align:start; }
+#dash-security-options { margin-top:16px; padding:16px 0 0; border-top:1px solid var(--border); }
 #dash-security-options p { margin:0; font-size:var(--fs-sm); color:var(--color-text-secondary); }
 #dash-security-options code { display:block; padding:12px; border-radius:12px; background:var(--color-background-alt); overflow-wrap:anywhere; user-select:all; }
 #dash-gate details { max-width:100%; margin-top:6px; }

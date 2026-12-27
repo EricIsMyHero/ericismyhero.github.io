@@ -15,11 +15,24 @@
     linear-gradient(115deg, color-mix(in srgb, var(--accent) 18%, transparent), transparent 72%),
     var(--color-background-alt);
 }
-.semester-hub-banner .dash-hello { margin: 0; }
-.semester-hub-banner .dash-greeting { color: var(--color-text-primary); margin: 0; }
-.semester-hub-banner .dash-date { margin: 5px 0 0; }
-.dash-semester-actions { display: flex; margin-top: 12px; }
-.dash-semester-actions .btn { width: 100%; justify-content: center; }
+.semester-hub-banner .dash-hello { margin:0; width:100%; min-width:0; position:relative; min-height:44px; }
+.semester-hub-banner .dash-greeting { padding-inline-end:54px; overflow-wrap:anywhere; color: var(--color-text-primary); margin: 0; }
+.semester-hub-banner .dash-date { padding-inline-end:54px; margin: 5px 0 0; }
+.dash-semester-actions {
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin:14px 0;
+}
+.dash-semester-actions > * {
+  display:grid; place-items:center; min-height:46px; cursor:pointer; padding:0;
+  background:color-mix(in srgb,var(--action-color) 10%,var(--bg));
+  border:1px solid color-mix(in srgb,var(--action-color) 24%,var(--border));
+  border-radius:14px; color:color-mix(in srgb,var(--action-color) 75%,var(--text));
+}
+.dash-semester-actions > :first-child { --action-color:#b580fa; }
+.dash-semester-actions > :nth-child(2) { --action-color:#559cff; }
+.dash-semester-actions > :nth-child(3) { --action-color:#05bed4; }
+.dash-semester-actions > :last-child { --action-color:#22b675; }
+.dash-semester-actions .ic { width:23px; height:23px; }
+.dash-semester-actions > :is(:hover,:focus-visible) { border-color:currentColor; }
 #dash-pname { overflow-wrap: anywhere; }
 #dash-avatar[data-semester-avatar] {
   background: transparent;

@@ -70,7 +70,7 @@ function renderDashboard() {
 
   // Salamlama
   const firstName = profile?.name?.split(' ')[0] || user?.displayName?.split(' ')[0] || t('dashStudent');
-  const hour = new Date().getHours();
+  const hour = Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Baku',hour:'2-digit',hourCycle:'h23'}).format(new Date()));
   const greeting = t(hour < 12 ? 'dashGreetMorning' : hour < 18 ? 'dashGreetDay' : 'dashGreetEvening');
 
   document.getElementById('dash-greeting').textContent  = `${greeting}, ${firstName}`;
@@ -322,9 +322,7 @@ function handleResetSubmit() {
 
 // ── Köməkçi ──────────────────────────────────────────────────
 function _formatDate() {
-  return new Date().toLocaleDateString(lang === 'en' ? 'en-GB' : 'az-AZ', {
-    weekday: 'long', day: 'numeric', month: 'long'
-  });
+  return UNEC.formatCivilDate(StudyPlanner.today());
 }
 
 function _dashEsc(str) {

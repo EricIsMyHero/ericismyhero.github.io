@@ -2,7 +2,6 @@
   const U = window.UNEC;
   const {ic,esc,tr,toast} = U;
   const root = document.getElementById('aqRoot');
-  const preview = document.getElementById('aqPreview');
   const endpoint = (typeof BACKEND_URL !== 'undefined' && BACKEND_URL || 'https://ericismyhero-github-io.vercel.app') + '/api/push';
   const species = {kohaku:'Kohaku',showa:'Showa',ogon:'Golden Ogon',platinum:'Platinum'};
   const demo = {fish:['kohaku','showa','ogon'].map(id=>({id})),food:5};
@@ -11,12 +10,11 @@
   async function mount() {
     cleanup?.();
     const route = U.route;
-    const mini = route?.tab === 'dashboard';
     const guest = !window.getCurrentUser?.();
-    if (mini ? guest : route?.tab !== 'aquarium') return;
+    if (route?.tab !== 'aquarium') return;
     const user = window.getCurrentUser?.();
-    const shared = !mini && route.query.pond !== undefined;
-    const host = mini ? preview : root;
+    const shared = route.query.pond !== undefined;
+    const host = root;
     const tx = (az,en)=>lang==='en'?en:az;
     const title = tr('navAquarium');
     const errorText = tx('Akvarium açılmadı. Yenidən yoxla.','Could not open the aquarium. Try again.');
@@ -27,7 +25,6 @@
       abort.abort();
       scene?.dispose();
       host.replaceChildren();
-      preview.hidden=true;
     };
     const find = selector=>host.querySelector(selector);
     async function call(op,extra={}) {
@@ -65,10 +62,8 @@
     function applyState(next) {
       state=next;
       scene?.update(state);
-      if (!mini) {
-        refresh();
-        find('.aq-night').textContent=state.special?'✓':'';
-      }
+      refresh();
+      find('.aq-night').textContent=state.special?'✓':'';
     }
     async function reward() {
       if (busy) {pending=true;return;}
@@ -77,14 +72,14 @@
         const next=await call('load');
         if (alive) applyState(next);
       } catch {
-        if (alive&&!mini) toast(tx('Balansı yeniləmək alınmadı.','Could not refresh balance.'));
+        if (alive) toast(tx('Balansı yeniləmək alınmadı.','Could not refresh balance.'));
       } finally {finish();}
     }
     function finish() {
       busy=false;
       if (pending&&alive) {pending=false;reward();}
     }
-    if (!mini) host.innerHTML=`<h1>${title}</h1><p role="status">${tx('Yüklənir…','Loading…')}</p>`;
+    host.innerHTML=`<h1>${title}</h1><p role="status">${tx('Yüklənir…','Loading…')}</p>`;
     try {
       const {encode,decode}=await import('./pond-share.mjs');
       if (!alive) return;
@@ -95,10 +90,7 @@
         return;
       }
       const tank='<div class="aq-water" aria-hidden="true"></div>';
-      if (mini) {
-        host.hidden=false;
-        host.innerHTML=`${tank}<strong>${title} ${ic('chevron-right')}</strong>`;
-      } else {
+      {
         const heading=shared?tx('Paylaşılan akvarium','Shared aquarium'):title;
         const help=tx('Suya toxunaraq dalğa yarat.','Touch the water to make ripples.');
         host.innerHTML=`<header><h1>${heading}</h1>
@@ -184,11 +176,10 @@
       }
       if (!guest&&!shared) window.addEventListener('unec:pondreward',reward,{signal:abort.signal});
       const {pond}=await import('./pond.mjs');
-      if (alive) scene=pond(find('.aq-water'),state,mini);
+      if (alive) scene=pond(find('.aq-water'),state,false);
     } catch {
       if (!alive) return;
-      if (mini) host.hidden=true;
-      else host.innerHTML=`<p role="alert">${errorText}</p><button type="button">${ic('rotate')} ${tx('Yenilə','Retry')}</button>`;
+      host.innerHTML=`<p role="alert">${errorText}</p><button type="button">${ic('rotate')} ${tx('Yenilə','Retry')}</button>`;
       find('button')?.addEventListener('click',mount,{once:true});
     }
   }

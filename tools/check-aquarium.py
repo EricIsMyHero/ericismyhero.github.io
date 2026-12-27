@@ -83,7 +83,9 @@ def check(page, fallback):
     expect(page.locator('#aqRoot')).not_to_contain_text('İnci')
     assert calls == ['load','load','feed','buy','rename']
     page.evaluate('location.hash="/dashboard"')
-    expect(page.locator('#aqPreview canvas')).to_have_count(3 if fallback else 4)
+    expect(page.locator('#main-dashboard')).to_be_visible()
+    expect(page.locator('#aqPreview, #aqRoot canvas')).to_have_count(0)
+    assert calls == ['load','load','feed','buy','rename']
     page.evaluate("window.getCurrentUser=()=>null; dispatchEvent(new Event('unec:ownerchange'))")
     expect(water).to_have_count(0)
 

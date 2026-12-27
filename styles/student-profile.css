@@ -5,7 +5,6 @@ button[data-student]:is(.req-name,.chat-msg-name) {
 }
 button[data-student]:is(.req-name,.chat-msg-name):hover { text-decoration:underline; color:var(--accent2); }
 button[data-student]:focus-visible { outline:2px solid var(--accent2); outline-offset:3px; }
-#student-settings { width:100%; margin-top:12px; }
 #student-profile {
   width:min(92vw,430px); max-height:90dvh; margin:auto; padding:0; overflow:auto;
   overscroll-behavior:contain; border-radius:22px; color:var(--text);

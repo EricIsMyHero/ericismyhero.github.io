@@ -66,8 +66,12 @@
       <p role="status"></p>${button('logout',tr('Çıxış','Sign out'),'ghost')}`;
   }
   function options(){
-    panel.querySelector('summary span').textContent=title();
-    panel.querySelector('small').textContent=enabled?tr('Aktiv','On'):tr('Sönülü','Off');
+    const toggle=panel.querySelector('summary');
+    const status=enabled?tr('Kilid açılıb','Unlocked'):tr('Kilid aktiv deyil','Lock disabled');
+    toggle.title=title()+' · '+status;
+    toggle.setAttribute('aria-label',toggle.title);
+    toggle.dataset.unlocked=String(enabled && open);
+    toggle.querySelector('use').setAttribute('href',enabled && open?'#i-unlock':'#i-lock');
     const delay=`<label>${tr('Fəaliyyətsiz qaldıqda kilidlə','Lock after inactivity')}
       <select id="dash-delay">${[1,5,15].map(n=>`<option value="${n}" ${minutes===n?'selected':''}>${n} ${tr('dəqiqə','min')}</option>`).join('')}</select></label>`;
     let content;
@@ -86,7 +90,7 @@
       content=`<p>${tr('Bu hesabın Dashboard ekranını bütün cihazlarda barmaq izi, üz tanıma və ya ekran kilidi ilə qoru. Digər bölmələr açıq qalır.','Protect this account’s Dashboard on all devices with fingerprint, face or screen lock. Other sections remain accessible.')}</p>
         ${supported()?delay+button('enable',tr('Kilidi aktivləşdir','Enable lock')):`<p>${unavailable()}</p>`}`;
     }
-    settings.innerHTML=content+'<p role="status"></p>';
+    settings.innerHTML='<strong>'+title()+' · '+(enabled?tr('Aktiv','On'):tr('Sönülü','Off'))+'</strong>'+content+'<p role="status"></p>';
     if(setup){
       const register=settings.querySelector('[data-operation="register"]');
       register.disabled=true;
