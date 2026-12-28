@@ -65,6 +65,15 @@
           <small>${c.exam?tr('İmtahan','Exam'):esc([live?tr('Hazırda','In progress'):'',locationOf(c),c.end].filter(Boolean).join(' · '))}</small></div></div>`;
       }).join('') : `<p>${tr('Bu gün dərs yoxdur.','No classes today.')}</p>`}`;
   }
+  let planningDay;
+  function recompute() {
+    planningDay = P.today();
+    const plans = P.personalize(state.classes,exams(),state.plans,Date.now());
+    if (plans !== state.plans && JSON.stringify(plans)!==JSON.stringify(state.plans)) {
+      save({plans},false);
+      draft = null;
+    }
+  }
   function reset() {
     uid = L.owner();
     const saved = L.read('planner', uid)[0];
@@ -72,10 +81,14 @@
     if (uid && UNECStudy.owns(uid)) state.classes = L.read("lessons",uid);
     cursor = P.today();
     editing = draft = selected = null;
+    recompute();
     render();
   }
-  function save(changes) {
+  function save(changes,adapt=true) {
     const next = {...state, ...changes, sequence:state.sequence+1};
+    if (adapt && (changes.plans || changes.classes)) {
+      next.plans = P.personalize(next.classes,exams(),next.plans,Date.now());
+    }
     const sync = uid && UNECStudy.owns(uid);
     if (!L.write('planner', uid, [sync ? {...next, classes:[]} : next]) ||
         (sync && changes.classes && !L.write('lessons', uid, changes.classes))) {
@@ -83,6 +96,7 @@
       return false;
     }
     state = next;
+    if (changes.classes) draft = null;
     return true;
   }
   function subjects() {
@@ -111,6 +125,15 @@
     const start = view === 'week' ? P.monday(cursor) : cursor;
     const length = view === 'week' ? 7 : 1;
     const events = P.agenda(state.classes,exams(),state.plans,start,P.add(start,length-1));
+    for (const exam of exams()) {
+      const plan = state.plans[exam.id];
+      if (!plan) continue;
+      for (const b of P.allocate(plan,exam.date,plan.start).blocks) {
+        if (b.date<start || b.date>P.add(start,length-1)) continue;
+        events.push({study:true,id:exam.id,name:exam.name,...b,start:plan.slots[b.date].at||'09:00'});
+      }
+    }
+    events.sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
     const phase=classWeek(start);
     return `<div class="pl-fields">
       ${field(tr('İxtisas','Major'),`<select name="major">${options([['all',tr('Bütün fənlər','All subjects')],...Object.entries(CURRICULUM_DATA).map(([k,m])=>[k,m.name])],state.major)}</select>`)}
@@ -132,10 +155,13 @@
         const list = events.filter(c=>c.date===day);
         return `<section class="pl-day ${day===P.today()?'is-today':''}"><h3><button class="pl-date" type="button" data-do="date" data-day="${day}">${esc(format(day))}</button></h3>
           <div>${list.map((c,j)=>{
+            if (c.study) return `<article class="pl-session"><b>${c.done?'✓ ':''}${esc(c.start)} · ${tr('Hazırlıq','Study')}</b>
+              <strong>${esc(c.name)}</strong><span>${describe(c.parts)}</span>
+              <button type="button" class="exam-link" data-do="prepare" data-exam="${c.id}">${tr('Planı aç','Open plan')}</button></article>`;
             if (c.exam) return `<article class="pl-exam"><b>${tr('İmtahan','Exam')} · ${c.start||tr('Saat seçilməyib','Time unset')}</b>
               <strong>${esc(c.name)}</strong>${c.overlaps?`<span>${tr('Dərslə üst-üstə düşür','Overlaps a class')}</span>`:''}
               <button type="button" class="exam-link" data-do="prepare" data-exam="${c.id}">${tr('Hazırlıq planı','Study plan')}</button></article>`;
-            const prev = list.slice(0,j).reverse().find(row=>!row.exam)?.campus;
+            const prev = list.slice(0,j).reverse().find(row=>!row.exam && !row.study)?.campus;
             const route = prev && c.campus && prev !== c.campus;
             return `${route?`<a href="#/compass/${guide.id}?from=${encodeURIComponent(prev)}&to=${encodeURIComponent(c.campus)}">${esc(campusName(prev))} → ${esc(campusName(c.campus))}</a>`:''}
               <article data-lesson="${esc(c.id)}" data-day="${day}">
@@ -178,10 +204,51 @@
   }
   const labels = () => [tr('Oxu','Read'),tr('Sınaq','Quiz'),tr('Səhvlər','Review')];
   const describe = parts => parts.map((n,i)=>n ? labels()[i]+' '+n+' '+tr('dəq','min') : '').filter(Boolean).join(' · ');
+  function personalPanel(p,blocks,remaining) {
+    const pref = p.auto || {from:'18:00',to:'21:00',limit:45,days:[1,2,3,4,5,6,0],skip:[]};
+    const days = tr(['B','B.e.','Ç.a.','Ç','C.a.','C','Ş'],['Sun','Mon','Tue','Wed','Thu','Fri','Sat']);
+    const full = tr(['Bazar','Bazar ertəsi','Çərşənbə axşamı','Çərşənbə','Cümə axşamı','Cümə','Şənbə'],
+      ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']);
+    const sum = values=>values.reduce((a,b)=>a+b,0);
+    const goal = sum(p.targets);
+    const done = blocks.reduce((n,b)=>n+(b.done?sum(b.parts):0),0);
+    const next = blocks.find(b=>!b.done);
+    const caption = tr('Fərdi dərs planı','Personal study plan');
+    return `<section class="pl-personal">
+      <div class="pl-heading">${UNEC.ic('calendar-days')}<h3>${caption}</h3></div>
+      ${p.auto ? `<div class="pl-progress">
+        <b>${done} / ${goal} ${tr('dəq','min')}</b><span>${tr('Qalan vaxt','Remaining')} · ${goal-done} ${tr('dəq','min')}</span>
+        <progress max="${goal||1}" value="${done}" aria-label="${caption}"></progress>
+        ${next?`<strong>${tr('Növbəti məşğələ','Next session')} · ${esc(format(next.date))} · ${esc(p.slots[next.date].at || '09:00')}</strong>
+        <span>${describe(next.parts)}</span>`:''}
+        ${sum(remaining)?`<b>${tr('Boş vaxt tapılmadı','Unscheduled')} · ${sum(remaining)} ${tr('dəq','min')}</b>`:''}
+      </div>`:''}
+      <p>${tr('İmtahana qədər uyğun günləri və saatları seç. Plan dərsləri və digər imtahanları nəzərə alır. Bitirmədiyin işi növbəti gün yenidən bölür.',
+        'Choose when you can study before the exam. The plan avoids classes and other exams, and reschedules unfinished work the next day.')}</p>
+      <form id="personal-form">
+        <fieldset><legend>${tr('Dərs oxuyacağım günlər','Study days')}</legend>
+        <div class="pl-weekdays">${[1,2,3,4,5,6,0].map(n=>`<label title="${full[n]}"><input type="checkbox" name="days" value="${n}" aria-label="${full[n]}" ${pref.days.includes(n)?'checked':''}><span>${days[n]}</span></label>`).join('')}</div></fieldset>
+        <div class="pl-fields">${field(tr('Başlanğıc','From'),input('from','time',pref.from,'required'))}
+          ${field(tr('Son','Until'),input('to','time',pref.to,'required'))}
+          ${field(tr('Bu fənn üçün gündəlik hədd · dəq','Daily limit for this subject · min'),input('limit','number',pref.limit,'required min="5" max="240"'))}
+        </div>
+        <small>${tr('Əl ilə əlavə etdiyin günlər və tamamlanmış məşğələlər saxlanılır. Saatı bilinməyən imtahanın günü boş qalır.',
+          'Manual days and completed sessions stay in place. Days with untimed exams are kept free.')}</small>
+        <div class="pl-actions"><button class="btn btn--primary">${p.auto?tr('Planı yenilə','Update plan'):tr('Planı qur','Build plan')}</button>
+        ${p.auto?button('manual',tr('Əl rejiminə keç','Switch to manual')):''}
+        ${p.auto?.skip.length?button('restore-days',tr('Buraxılan günləri bərpa et','Restore skipped days')):''}</div>
+        <div role="alert"></div>
+      </form>
+    </section>`;
+  }
   function preparation() {
     const list = exams();
-    if (!list.length) return button('exam',tr('İmtahan əlavə et','Add exam'),true);
-    const exam = list.find(e=>e.id===selected) || list.find(e=>e.date>=P.today()) || list[0];
+    if (!list.length) return `<section class="pl-personal">
+      <div class="pl-heading">${UNEC.ic('calendar-days')}<h3>${tr('Fərdi dərs planı','Personal study plan')}</h3></div>
+      <p>${tr('Əvvəlcə imtahanın adını və tarixini əlavə et. Sonra uyğun günləri seç ki, oxu, sınaq və səhvlərin təkrarı üçün vaxt ayıraq.',
+        'Add an exam name and date, then choose your study days to schedule reading, quizzes and review.')}</p>
+      ${button('exam',tr('İmtahan əlavə et','Add exam'),true)}</section>`;
+    const exam = list.find(e=>e.id===selected) || list.find(e=>e.date>P.today()) || list.at(-1);
     selected = exam.id;
     const p = draft ||= structuredClone(state.plans[selected] || {
       slots:{}, targets:[45,45,30], time:'09:00', duration:60, alarms:[], start:P.today(), subject:exam.name
@@ -201,6 +268,8 @@
       ${'Notification' in window ? `<label><input type="checkbox" name="notify" ${p.notify && Notification.permission==='granted'?'checked':''}> ${tr('Sayt açıq olanda da bildir','Also notify while the site is open')}</label>` : ''}
       <h3>${tr('Hazırlıq hədəfi · dəqiqə','Study goal · minutes')}</h3>
       <div class="pl-fields">${labels().map((label,i)=>field(label,input('target'+i,'number',p.targets[i],'min="0" max="10080"'))).join('')}</div>
+      ${exam.date>P.today()?personalPanel(p,blocks,remaining):
+        `<p>${tr('Fərdi plan üçün gələcək tarixli imtahan seç.', 'Choose a future exam to build a personal plan.')}</p>${button('exam',tr('İmtahan əlavə et','Add exam'))}`}
       <h3>${tr('Ayıra biləcəyin vaxt','Available study time')}</h3>
       ${exam.date > P.today()?`<form class="pl-actions" id="slot-form">
         ${field(tr('Gün','Day'),input('day','date',P.today(),'min="'+P.today()+'" max="'+P.add(exam.date,-1)+'" required'))}
@@ -211,10 +280,10 @@
       ${available.map(([day,slot])=>{
         const block = blocks.find(b=>b.date===day);
         const invalid = day>=exam.date;
-        return `<article data-day="${day}"><strong>${esc(format(day))} · ${esc(slot.at || '09:00')} · ${slot.minutes} ${tr('dəq','min')}</strong>
+        return `<article data-day="${day}" class="${slot.auto?'pl-session':''}"><strong>${slot.auto?tr('Fərdi plan · ','Personal plan · '):''}${esc(format(day))} · ${esc(slot.at || '09:00')} · ${slot.minutes} ${tr('dəq','min')}</strong>
           <span>${invalid?tr('İmtahandan əvvəl tarix seç','Choose a date before the exam'):block?describe(block.parts):tr('Ayrılmayıb','Unassigned')}</span>
           <div class="pl-actions">${block?button('done',slot.done?tr('✓ Geri qaytar','✓ Undo'):tr('Bitirdim','Done')):''}
-          ${button('unslot',tr('Sil','Remove'))}</div></article>`;
+          ${slot.auto && !slot.done?button('skip-day',tr('Bu günü burax','Skip day')):button('unslot',tr('Sil','Remove'))}</div></article>`;
       }).join('')}
       ${missed ? button('redistribute',tr('Buraxılmış vaxtı yenidən böl','Redistribute missed time')):''}
       <p role="status">${remaining.some(Boolean) ? tr('Vaxt çatmır. Qalan işlər — ','Time needed — ')+describe(remaining):tr('Bütün hədəflər bölüşdürüldü.','All study goals allocated.')}</p>
@@ -225,7 +294,7 @@
   }
   function persistPlan() {
     if (!save({plans:{...state.plans,[selected]:draft}})) draft = null;
-    else draft = structuredClone(draft);
+    else draft = structuredClone(state.plans[selected]);
     render();
   }
   function download() {
@@ -273,6 +342,22 @@
   root.onsubmit = e => {
     e.preventDefault();
     if (e.target.id === 'lesson-form') return saveLesson(e.target);
+    if (e.target.id === 'personal-form') {
+      const form = new FormData(e.target);
+      const days = form.getAll('days').map(Number);
+      const {from,to,limit} = Object.fromEntries(form);
+      const error = e.target.querySelector('[role=alert]');
+      if (!days.length || from>=to) {
+        error.textContent = tr('Ən azı bir gün seç və son saatı başlanğıcdan sonraya təyin et.', 'Choose at least one day and set the end after the start.');
+        return;
+      }
+      if (!draft.targets.some(Boolean)) {
+        error.textContent = tr('Əvvəlcə hazırlıq hədəfi təyin et.', 'Set a study goal first.');
+        return;
+      }
+      draft.auto = {from,to,limit:Number(limit),days,skip:(draft.auto?.skip||[]).filter(d=>d>=P.today())};
+      return persistPlan();
+    }
     const {day,minutes,at} = Object.fromEntries(new FormData(e.target));
     if (draft.slots[day]?.done) return alert(tr('Əvvəlcə tamamlanmanı geri qaytar.', 'Undo completion first.'));
     const [hour,minute] = at.split(':').map(Number);
@@ -356,6 +441,17 @@
         slot.done = slot.done ? null : P.allocate(draft,exam.date,draft.start).blocks.find(b=>b.date===day).parts;
         return persistPlan();
       }
+      case 'manual':
+        delete draft.auto;
+        for (const slot of Object.values(draft.slots)) delete slot.auto;
+        return persistPlan();
+      case 'skip-day':
+        draft.auto.skip.push(day);
+        delete draft.slots[day];
+        return persistPlan();
+      case 'restore-days':
+        draft.auto.skip = [];
+        return persistPlan();
       case 'unslot': delete draft.slots[day]; return persistPlan();
       case 'redistribute':
         if (!confirm(tr('Qalan işi bu gündən başlayaraq yenidən bölək?', 'Redistribute remaining work from today?'))) return;
@@ -405,7 +501,7 @@
   });
   window.addEventListener('unec:studychange', e=>{
     if (e.detail.source==='account' || e.detail.keys.includes('lessons')) reset();
-    else if (e.detail.keys.includes('exam_countdowns')) { draft = null; render(); }
+    else if (e.detail.keys.includes('exam_countdowns')) { draft = null; recompute(); render(); }
   });
   window.addEventListener('storage',e=>{ if (e.key===L.key('planner',uid)) reset(); });
   window.addEventListener('unec:langchange',render);
@@ -417,6 +513,10 @@
   function tick() {
     if (uid!==L.owner() || document.hidden) return;
     const now=Date.now();
+    if (planningDay!==P.today() && !editing && !root.querySelector('form:focus-within')) {
+      recompute();
+      if (view==='plan') render();
+    }
     if (lastDay!==P.today() && !editing && view!=='plan') {
       if (cursor===lastDay) cursor=P.today();
       render();
@@ -424,7 +524,7 @@
   }
   window.addEventListener('unec:routechange',({detail:r})=>{
     if (r.tab==='timer' && r.query?.section==='planner') {
-      if (!editing) { view='week'; cursor=P.today(); render(); }
+      if (!editing) { view=r.query.view==='plan'?'plan':'week'; cursor=P.today(); render(); }
     } else if (r.tab==='home') refreshAgenda();
   });
   function dueAlerts(data) {

@@ -64,3 +64,37 @@
 #planner .pl-date:hover { text-decoration:underline; }
 #planner .pl-day .pl-exam { padding:12px; border-radius:12px; background:var(--color-surface-elevated); border-inline-start:3px solid var(--accent); }
 #planner .pl-exam .exam-link { margin-top:6px; }
+
+#planner .pl-personal {
+  margin-top:18px; padding:clamp(12px,2vw,20px);
+  border-radius:18px; border:1px solid var(--border);
+  background:linear-gradient(125deg,var(--color-primary-soft),transparent 70%),var(--surface);
+}
+#planner .pl-heading { display:flex; gap:10px; align-items:center; }
+#planner .pl-heading h3 { margin:0; }
+#planner .pl-heading .ic { color:var(--accent2); width:24px; height:24px; }
+#planner .pl-progress { display:grid; gap:6px; margin:16px 0; font-size:.9rem; }
+#planner .pl-progress b { color:var(--accent2); }
+#planner .pl-progress progress { width:100%; height:9px; accent-color:var(--accent2); margin-bottom:6px; }
+#personal-form fieldset { min-width:0; margin:0 0 14px; border:none; padding:0; }
+#personal-form legend { font-size:.9rem; font-weight:650; margin-bottom:8px; }
+#planner .pl-weekdays { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; }
+#planner .pl-weekdays label { display:grid; cursor:pointer; position:relative; padding:0; }
+.pl-weekdays input { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%; margin:0; }
+.pl-weekdays span {
+  display:grid; place-items:center; min-height:44px; background:var(--bg);
+  border:1px solid var(--border); border-radius:12px; font-size:.83rem;
+}
+.pl-weekdays input:checked+span { background:var(--color-primary); color:var(--color-on-primary); border-color:transparent; }
+.pl-weekdays input:focus-visible+span { outline:2px solid var(--accent2); outline-offset:2px; }
+#personal-form small { display:block; margin-top:12px; color:var(--color-text-secondary); line-height:1.5; }
+#personal-form [role=alert]:empty { display:none; }
+#planner .pl-session { border-inline-start:3px solid var(--accent2); padding-inline-start:12px; margin:8px 0; }
+
+#planner #personal-form .pl-fields { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+#personal-form .pl-fields label:last-child { grid-column:1/-1; }
+#planner #personal-form input[type=time] { width:100%; padding-inline:4px; }
+@media(max-width:360px) {
+  #planner .pl-weekdays { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  #planner #personal-form .pl-fields { grid-template-columns:minmax(0,1fr); }
+}

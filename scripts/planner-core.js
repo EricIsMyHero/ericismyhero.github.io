@@ -111,6 +111,93 @@
     return {blocks:blocks.sort((a,b) => a.date.localeCompare(b.date)), remaining};
   }
 
+  const minute = time => Number(time.slice(0,2))*60 + Number(time.slice(3,5));
+  const timeText = minutes => [Math.floor(minutes/60),minutes%60].map(n=>String(n).padStart(2,'0')).join(':');
+
+  // A study day holds one session per exam. Prefer the first full gap,
+  // otherwise use the longest available part of the student's window.
+  function gap(start,end,limit,busy) {
+    let best = null;
+    for (const [a,b] of [...busy,[end,end]].sort((x,y)=>x[0]-y[0])) {
+      const minutes = Math.min(limit,Math.min(a,end)-start);
+      if (minutes>0 && (!best || minutes>best.minutes)) best = {at:timeText(start),minutes};
+      if (minutes===limit) break;
+      start = Math.max(start,b);
+      if (start>=end) break;
+    }
+    return best;
+  }
+
+  function personalize(classes,exams,plans,now) {
+    const ordered = [...exams].sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id);
+    if (!ordered.some(e=>plans[e.id]?.auto)) return plans;
+    const from = date(now+4*3600000);
+    const through = add(from,365);
+    const busy = new Map(), result = {...plans};
+    function reserve(d,start,end) {
+      if (!busy.has(d)) busy.set(d,[]);
+      busy.get(d).push([start,end]);
+    }
+    for (const c of occurrences(classes,from,through)) reserve(c.date,minute(c.start),minute(c.end));
+    for (const exam of ordered) {
+      const plan = plans[exam.id];
+      // Without a confirmed exam time, leave the whole day free.
+      const at = plan?.time ? minute(plan.time) : 0;
+      const end = plan?.time ? at+(plan.duration||60) : 1440;
+      reserve(exam.date,at,end);
+      if (end>1440) reserve(add(exam.date,1),0,end-1440);
+      if (!plan) continue;
+      const slots = {};
+      for (const [d,slot] of Object.entries(plan.slots)) {
+        if (slot.auto && !slot.done) continue;
+        slots[d] = slot;
+        if (d>=from && d<exam.date) {
+          const start = minute(slot.at||'09:00');
+          reserve(d,start,start+slot.minutes);
+        }
+      }
+      if (plan.auto) result[exam.id] = {...plan,slots,start:from};
+    }
+    for (const exam of ordered) {
+      const plan = result[exam.id], pref = plan?.auto;
+      if (!pref || exam.date<=from) continue;
+      const total = allocate(plan,exam.date,from).remaining.reduce((n,v)=>n+v,0);
+      if (!total) continue;
+      const choices = [];
+      let capacity = 0;
+      for (let d=from; d<exam.date && d<=through; d=add(d,1)) {
+        if (plan.slots[d] || pref.skip.includes(d) || !pref.days.includes(new Date(d).getUTCDay())) continue;
+        const taken = busy.get(d)||[];
+        let start = minute(pref.from);
+        if (d===from) {
+          const previous = plans[exam.id].slots[d];
+          // Keep today's started block available for completion until midnight.
+          const begun = previous?.auto && instant(d,previous.at)<=now && minute(previous.at)>=start &&
+            minute(previous.at)+previous.minutes<=minute(pref.to) &&
+            !taken.some(([a,b])=>minute(previous.at)<b && minute(previous.at)+previous.minutes>a);
+          const earliest = Math.ceil((now-instant(d,'00:00'))/300000)*5;
+          start = begun ? minute(previous.at) : Math.max(start,earliest);
+        }
+        const slot = gap(start,minute(pref.to),pref.limit,taken);
+        if (!slot) continue;
+        choices.push({date:d,...slot});
+        capacity += slot.minutes;
+        if (capacity>=total) break;
+      }
+      // Share work across the selected days, keeping enough space for shorter gaps.
+      let left = total;
+      for (const [i,slot] of choices.entries()) {
+        capacity -= slot.minutes;
+        const minutes = Math.min(slot.minutes,Math.max(left-capacity,Math.ceil(left/(choices.length-i))));
+        const at = minute(slot.at);
+        plan.slots[slot.date] = {minutes,at:slot.at,auto:true};
+        reserve(slot.date,at,at+minutes);
+        left -= minutes;
+      }
+    }
+    return result;
+  }
+
   // Re-evaluate the current exam list instead of queueing timers that outlive edits.
   function due(exams, plans, now) {
     return exams.flatMap(exam => {
@@ -150,7 +237,7 @@
     }
     return [...lines,'END:VCALENDAR',''].map(fold).join('\r\n');
   }
-  const api = {today,add,monday,instant,occurrences,phase,cycleConflict,agenda,upcoming,classAlerts,conflict,remove,allocate,due,calendar};
+  const api = {today,add,monday,instant,occurrences,phase,cycleConflict,agenda,upcoming,classAlerts,conflict,remove,allocate,personalize,due,calendar};
   if (typeof module !== 'undefined') module.exports = api;
   else root.StudyPlanner = api;
 })(typeof window === 'undefined' ? globalThis : window);

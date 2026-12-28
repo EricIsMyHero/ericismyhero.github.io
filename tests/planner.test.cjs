@@ -92,3 +92,53 @@ test('agenda merges exam times and flags overlaps without guessing missing times
   assert.deepEqual(rows.filter(r=>r.overlaps).map(r=>r.id),[1]);
   assert.equal(rows[0].start,'');
 });
+
+const personal = (goal=120) => ({
+  targets:[goal,0,0],slots:{},start:'2026-12-21',
+  auto:{days:[1,2,3,4,5],from:'09:00',to:'11:00',limit:45,skip:[]}
+});
+const clock = P.instant('2026-12-21','08:00');
+const exam = {id:1,date:'2026-12-26'};
+test('personal plans avoid classes, respect partial windows and balance the remaining minutes',()=>{
+  const plan=personal();
+  const result=P.personalize([lesson],[exam],{1:plan},clock)[1];
+  assert.deepEqual(Object.keys(result.slots),['2026-12-21','2026-12-22','2026-12-23']);
+  assert.deepEqual(result.slots['2026-12-21'],{at:'10:20',minutes:40,auto:true});
+  assert.equal(result.slots['2026-12-22'].minutes,40);
+  assert.deepEqual(P.allocate(result,exam.date,result.start).remaining,[0,0,0]);
+  assert.deepEqual(plan.slots,{});
+});
+test('earlier exams take priority, untimed exams reserve the day, manual entries and completed work survive',()=>{
+  const urgent={id:2,date:'2026-12-24'};
+  const later=personal(270);
+  later.slots['2026-12-22']={at:'09:15',minutes:45};
+  const plans=P.personalize([], [exam,urgent],{1:later,2:personal(90)},clock);
+  assert.equal(plans[2].slots['2026-12-21'].at,'09:00');
+  assert.equal(plans[1].slots['2026-12-21'].at,'09:45');
+  assert.equal(plans[2].slots['2026-12-22'].at,'10:00');
+  assert.deepEqual(plans[1].slots['2026-12-22'],later.slots['2026-12-22']);
+  assert.equal(plans[1].slots['2026-12-24'],undefined);
+  assert.equal(P.allocate(plans[1],exam.date,plans[1].start).remaining[0],90);
+});
+test('missed work moves forward on the next Baku day without moving completed work or using skipped days',()=>{
+  const first=P.personalize([], [exam],{1:personal()},clock);
+  first[1].slots['2026-12-21'].done=[40,0,0];
+  first[1].auto.skip=['2026-12-24'];
+  const next=P.personalize([],[exam],first,P.instant('2026-12-23','09:12'))[1];
+  assert.deepEqual(Object.keys(next.slots),['2026-12-21','2026-12-23','2026-12-25']);
+  assert.equal(next.slots['2026-12-23'].at,'09:00'); // Already started, still available to mark done.
+  assert.deepEqual(next.slots['2026-12-21'].done,[40,0,0]);
+  assert.deepEqual(P.allocate(next,exam.date,next.start).remaining,[0,0,0]);
+});
+test('a planned exam blocks only its own duration and date changes leave no sessions after the deadline',()=>{
+  const other={id:2,date:'2026-12-21'};
+  const result=P.personalize([], [other,{...exam,date:'2026-12-22'}],{1:personal(),2:{slots:{},time:'09:00',duration:90}},clock);
+  assert.deepEqual(result[1].slots,{'2026-12-21':{at:'10:30',minutes:30,auto:true}});
+  assert.deepEqual(P.allocate(result[1],'2026-12-22',result[1].start).remaining,[90,0,0]);
+});
+test('new sessions round up to the next five-minute mark and are stable across reloads',()=>{
+  const now=P.instant('2026-12-21','09:12');
+  const fresh=P.personalize([], [exam],{1:personal()},now);
+  assert.equal(fresh[1].slots['2026-12-21'].at,'09:15');
+  assert.deepEqual(P.personalize([], [exam],fresh,now),fresh);
+});
