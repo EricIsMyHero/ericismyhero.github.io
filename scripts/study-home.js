@@ -314,7 +314,7 @@
   const next = $('#nextPanorama');
   const toggle = $('#togglePanorama');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const scenes = [
+  const azerbaijan = [
     ['baku', 'Bakı', 'Baku'],
     ['shusha', 'Şuşa', 'Shusha'],
     ['gabala', 'Qəbələ', 'Gabala'],
@@ -325,6 +325,117 @@
     ['sheki', 'Şəki', 'Sheki'],
     ['khinalig', 'Xınalıq', 'Khinalig']
   ];
+  const britain = [
+    ['westminster','Vestminster','Westminster'],
+    ['edinburgh','Edinburq','Edinburgh'],
+    ['brighton','Brayton','Brighton'],
+    ['tower','Tauer körpüsü','Tower Bridge'],
+    ['eryri','Eriri','Eryri'],
+    ['bath','Bat','Bath'],
+    ['skye','Skay adası','Isle of Skye'],
+    ['oxford','Oksford','Oxford'],
+    ['cornwall','Kornuoll','Cornwall']
+  ];
+  const az = $('#azScenes'), gb = $('#gbScenes'), placeSelect = $('#gbPlace');
+  const owner = () => window.getCurrentUser?.()?.uid;
+  const preference = uid => 'unec_panorama_gb_v1:'+uid;
+  let scenes = azerbaijan, images, request, expiry, deadline = 0, version = 0, status = '';
+  function collectionLabels() {
+    az.setAttribute('aria-pressed',String(!images));
+    gb.setAttribute('aria-pressed',String(!!images));
+    gb.disabled = !!request;
+    $('#gbPlaceLabel').hidden = !images;
+    $('#sceneStatus').textContent = status ? t(status) : '';
+    if (images) {
+      if (placeSelect.lang !== lang) {
+        placeSelect.lang = lang;
+        placeSelect.replaceChildren(new Option(t('sceneAuto'), 'auto'),...britain.map(([id,az,en])=>new Option(lang==='en'?en:az,id)));
+      }
+      placeSelect.options[0].disabled = lite;
+      placeSelect.value = playing && !lite ? 'auto' : britain[index][0];
+    }
+  }
+  function switchScene(i) {
+    version++;
+    prepared = null;
+    loading = false;
+    if (pan) { pan.onfinish = null; pan.cancel(); pan = null; }
+    stage.replaceChildren();
+    stage.classList.toggle('britain',!!images);
+    shown = '';
+    index = i;
+    labels();
+    sync();
+  }
+  function resetCollection(reason='') {
+    request?.abort();
+    request = null;
+    clearTimeout(expiry);
+    status = reason;
+    if (!images) return collectionLabels();
+    images = null;
+    scenes = azerbaijan;
+    playing = !motion.matches && LS.get('unec_panorama') !== 'paused';
+    switchScene(0);
+  }
+  function checkExpiry() {
+    clearTimeout(expiry);
+    if (!images || deadline === Infinity) return;
+    const left = deadline-Date.now();
+    if (left > 0) {
+      expiry = setTimeout(checkExpiry,Math.min(left,2147483647));
+    } else {
+      LS.set(preference(owner()),'');
+      resetCollection('gbExpired');
+    }
+  }
+  async function loadBritain(manual=false) {
+    const user = window.getCurrentUser?.();
+    if (!user) {
+      if (manual) { window.UNEC.closeSheet(); openAuthModal('login'); }
+      return;
+    }
+    const saved = LS.get(preference(user.uid),'');
+    if (!manual && !saved) return;
+    if (images || request) return;
+    const task = request = new AbortController();
+    status = 'gbLoading';
+    collectionLabels();
+    try {
+      const idToken = await user.getIdToken();
+      if (task !== request || owner() !== user.uid) return;
+      const start = Date.now();
+      const response = await fetch(BACKEND_URL+'/api/ask',{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        signal:AbortSignal.any([task.signal,AbortSignal.timeout(20000)]),
+        body:JSON.stringify({action:'britain-panorama',idToken,small:lite || matchMedia('(max-width:740px)').matches})
+      });
+      if (task !== request || owner() !== user.uid) return;
+      if (response.status === 403) {
+        LS.set(preference(user.uid),'');
+        return resetCollection('gbDenied');
+      }
+      if (!response.ok) throw Error('unavailable');
+      const data = await response.json();
+      if (task !== request || owner() !== user.uid) return;
+      if (!britain.every(([id])=>typeof data.images?.[id] === 'string' && data.images[id].startsWith('UklGR')) ||
+          !(data.remainingMs === null || Number.isSafeInteger(data.remainingMs))) throw Error('invalid');
+      deadline = data.remainingMs === null ? Infinity : start+data.remainingMs;
+      if (deadline <= Date.now()) return resetCollection('gbExpired');
+      status = '';
+      scenes = britain;
+      images = data.images;
+      const i = Math.max(0,britain.findIndex(([id])=>id===saved));
+      LS.set(preference(user.uid),britain[i][0]);
+      playing = !motion.matches && LS.get(preference(user.uid)+':play') !== 'paused';
+      switchScene(i);
+      checkExpiry();
+    } catch {
+      if (task === request) status = 'gbError';
+    } finally {
+      if (task === request) { request = null; collectionLabels(); }
+    }
+  }
   let mode = LS.get('unec_scene_mode', 'auto');
   let speed = LS.get('unec_speed', 'auto');
   let playing = !motion.matches && LS.get('unec_panorama') !== 'paused';
@@ -342,6 +453,7 @@
   }
 
   function labels() {
+    collectionLabels();
     const place = scenes[index][lang === 'en' ? 2 : 1];
     $('#panoramaName').textContent = place;
     next.title = tr('panoramaNext', { place });
@@ -359,7 +471,7 @@
     const id = key(i);
     if (prepared?.id === id) return prepared;
     const picture = document.createElement('picture');
-    if (!lite) {
+    if (!lite && !images) {
       const source = document.createElement('source');
       source.media = '(max-width: 740px)';
       source.srcset = 'images/' + id + '-small.webp';
@@ -369,7 +481,10 @@
     image.alt = '';
     image.fetchPriority = priority;
     picture.append(image);
-    image.src = 'images/' + id + '.webp';
+    if (images) {
+      image.src = 'data:image/webp;base64,'+images[scenes[i][0]];
+      image.classList.toggle('dusk',light()==='dusk');
+    } else image.src = 'images/' + id + '.webp';
     // A failed speculative request is handled when the view is actually needed.
     const ready = image.decode().then(() => true, () => false);
     return (prepared = { id, picture, image, ready });
@@ -406,13 +521,14 @@
     if (loading) return;
     loading = true;
     clearTimeout(warmup);
-    const requested = key(index);
+    const requested = key(index), epoch = version;
     try {
       for (let attempt = 0; attempt < scenes.length; attempt++) {
         const candidate = (i + attempt) % scenes.length;
         if (shown === key(candidate)) continue;
         const view = prepare(candidate, shown ? 'auto' : 'high');
         const ready = await view.ready;
+        if (epoch !== version) return;
         prepared = null;
         if (requested !== key(index) || (action === 'auto' && !rotating())) return;
         if (!ready) {
@@ -423,6 +539,7 @@
         pan?.pause();
         stage.append(view.picture);
         index = candidate;
+        if (images && action === 'manual' && (!playing || lite)) LS.set(preference(owner()),britain[index][0]);
         shown = view.id;
         pan = lite ? null : view.image.animate(
           [{ transform: 'translateX(9%)' }, { transform: 'translateX(0)' }],
@@ -442,8 +559,10 @@
       labels();
       if (action === 'manual') window.UNEC.toast(t('panoramaMissing'), 'error');
     } finally {
-      loading = false;
-      if (requested !== key(index) && shown !== key(index)) sync();
+      if (epoch === version) {
+        loading = false;
+        if (requested !== key(index) && shown !== key(index)) sync();
+      }
     }
   }
 
@@ -471,7 +590,8 @@
   next.addEventListener('click', () => show((index + 1) % scenes.length, 'manual'));
   toggle.addEventListener('click', () => {
     playing = !playing;
-    LS.set('unec_panorama', playing ? 'playing' : 'paused');
+    if (images && !playing) LS.set(preference(owner()),britain[index][0]);
+    LS.set(images ? preference(owner())+':play' : 'unec_panorama', playing ? 'playing' : 'paused');
     sync();
     labels();
   });
@@ -480,8 +600,39 @@
   });
   navigator.connection?.addEventListener?.('change', settings);
   window.addEventListener('unec:langchange', labels);
-  document.addEventListener('visibilitychange', sync);
+  gb.onclick = () => loadBritain(true);
+  az.onclick = () => {
+    if (owner()) LS.set(preference(owner()),'');
+    resetCollection();
+  };
+  placeSelect.onchange = () => {
+    if (!images || !owner()) return;
+    if (placeSelect.value === 'auto') {
+      playing = true;
+      LS.set(preference(owner())+':play','playing');
+      sync();
+      labels();
+      return;
+    }
+    const i = britain.findIndex(([id])=>id===placeSelect.value);
+    if (i < 0) return;
+    LS.set(preference(owner()),britain[i][0]);
+    LS.set(preference(owner())+':play','paused');
+    playing = false;
+    switchScene(i);
+  };
+  window.addEventListener('unec:ownerchange',()=>resetCollection());
+  window.addEventListener('unec:authchange',()=>loadBritain());
+  window.addEventListener('unec:premiumchange',()=>{
+    const retry = status === 'gbDenied';
+    resetCollection();
+    loadBritain(retry);
+  });
+  window.addEventListener('online',()=>loadBritain());
+  window.addEventListener('pageshow',checkExpiry);
+  document.addEventListener('visibilitychange',()=>{checkExpiry();sync();});
   settings();
+  loadBritain();
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     sync();

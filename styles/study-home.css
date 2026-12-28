@@ -756,3 +756,17 @@ body :is(.sheet, .drawer, .thanks-modal, .report-modal, .qr-pay-modal, .quiz-res
   #sheet-shortcuts { overflow-y: auto; overscroll-behavior: contain; }
   #shortcutOptions { flex-shrink: 0; overflow: visible; }
 }
+
+#gbPlaceLabel:not([hidden]) {
+  display:grid; gap:6px; margin-top:12px; font-size:var(--fs-sm);
+}
+#gbPlace {
+  width:100%; min-height:44px; padding:8px 12px; border-radius:12px;
+  background:var(--surface); border:1px solid var(--border); color:var(--text); font:inherit;
+}
+#sceneStatus:empty { display:none !important; }
+.panorama.britain img { object-position:84% 38%; }
+.panorama.britain img.dusk { filter:brightness(.78) saturate(1.12); }
+@media (max-width:740px) {
+  .panorama.britain img { object-position:95% 50%; }
+}

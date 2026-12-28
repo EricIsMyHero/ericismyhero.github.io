@@ -35,6 +35,13 @@ export default async function handler(req, res) {
   }
   const user = await verifyIdToken(b.idToken);
   if (!user) return res.status(401).json({ error: 'login_required' });
+  if (b.action === 'britain-panorama') {
+    try {
+      const {britainPanorama} = await import('../lib/britain.js');
+      const result = await britainPanorama(user.uid, b.small === true);
+      return res.status(result.status).json(result.json);
+    } catch { return res.status(503).json({error:'panorama_unavailable'}); }
+  }
   let service = b.action === 'practice-pdf-upload' ? 'pdf' : 'study';
   async function send(status, payload, reason = payload.error) {
     await observe(service, status, reason);

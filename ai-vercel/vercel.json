@@ -1,9 +1,12 @@
 {
   "functions": {
     "api/admin-data.js": { "maxDuration": 60 },
-    "api/ask.js": { "maxDuration": 60, "includeFiles": "lib/pdf-layout.wasm" },
+    "api/ask.js": { "maxDuration": 60, "includeFiles": "{lib/pdf-layout.wasm,lib/_britain/*.webp}" },
     "api/push.js": { "maxDuration": 60 }
   },
+  "redirects": [
+    { "source": "/lib/_britain/:path*", "destination": "https://unecstudentshub.com/", "permanent": false }
+  ],
   "headers": [
     {
       "source": "/api/(.*)",

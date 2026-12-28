@@ -2,18 +2,29 @@ import crypto from 'node:crypto';
 import { getDoc, createDoc, patchDoc, runQuery } from './firestore.js';
 
 export const dayKey = now => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Baku', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
-export function premiumPolicy(receipts, now = new Date()) {
+export function premiumDeadline(receipts) {
   const days = { '7d': 7, '15d': 15, '32d': 32 };
-  const premium = receipts.some(({ data: d }) => d.status === 'used' && (d.plan === 'lifetime' ||
-    (days[d.plan] && Number.isFinite(Date.parse(d.redeemedAt)) && Date.parse(d.redeemedAt) + days[d.plan] * 86400000 > +now)));
+  let end = 0;
+  for (const {data:d} of receipts) {
+    if (d.status !== 'used') continue;
+    if (d.plan === 'lifetime') return Infinity;
+    const start = Date.parse(d.redeemedAt);
+    if (Object.hasOwn(days,d.plan) && Number.isFinite(start)) end = Math.max(end,start+days[d.plan]*86400000);
+  }
+  return end;
+}
+export function premiumPolicy(receipts, now = new Date()) {
+  const premium = premiumDeadline(receipts) > +now;
   return { isPremium: premium, dailyLimit: premium ? 12 : 5, charLimit: premium ? 400 : 250 };
 }
-export async function getAiPolicy(uid, env = process.env, now = new Date()) {
+export async function premiumReceipts(uid, env = process.env) {
   // Premium is derived from server-controlled redemption receipts, never writable profile fields.
-  const receipts = await runQuery({ from: [{ collectionId: 'premium_codes' }], where: { fieldFilter: {
+  return runQuery({ from: [{ collectionId: 'premium_codes' }], where: { fieldFilter: {
     field: { fieldPath: 'redeemedByUid' }, op: 'EQUAL', value: { stringValue: uid }
   } }, limit: 100 }, env);
-  return premiumPolicy(receipts, now);
+}
+export async function getAiPolicy(uid, env = process.env, now = new Date()) {
+  return premiumPolicy(await premiumReceipts(uid,env), now);
 }
 export function usagePath(uid) { return 'ai_usage/' + crypto.createHash('sha256').update(uid).digest('hex'); }
 const defaults = { get: getDoc, create: createDoc, patch: patchDoc };
