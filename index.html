@@ -141,7 +141,7 @@
   <link rel="stylesheet" href="styles/ratings.css?v=20261122-contrast">
   <link rel="stylesheet" href="styles/tokens.css?v=atlas-1">
   <link rel="stylesheet" href="styles/shell.css?v=compact-timer-1">
-  <link rel="stylesheet" href="styles/screens.css?v=compact-actions-1">
+  <link rel="stylesheet" href="styles/screens.css?v=references-1">
   <link rel="stylesheet" href="styles/pdf-reader.css?v=compact-actions-1">
   <link rel="stylesheet" href="styles/study-desk.css?v=cards-1">
   <link rel="stylesheet" href="styles/planner.css?v=personal-1">
@@ -1920,6 +1920,7 @@
             <h2 class="more-section-title" id="moreInfoTitle" data-i18n="moreInfoGroup">Məlumat və qaydalar</h2>
             <div class="menu-group" id="moreGroupInfo">
               <button class="menu-row" type="button" onclick="openAboutModal()"><svg class="ic"><use href="#i-info"/></svg><span class="grow" data-i18n="moreAbout">Haqqımızda</span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+              <button class="menu-row" type="button" id="rowReferences" aria-haspopup="dialog" aria-controls="sheet-references"><svg class="ic" aria-hidden="true"><use href="#i-bookmark"/></svg><span class="grow" data-i18n="moreReferences">İstinadlar</span><svg class="ic chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
               <button class="menu-row" type="button" onclick="openTermsModal()"><svg class="ic"><use href="#i-file-text"/></svg><span class="grow" data-i18n="moreTerms">İstifadə şərtləri</span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
               <button class="menu-row" type="button" onclick="openPrivacyModal()"><svg class="ic"><use href="#i-shield-check"/></svg><span class="grow" data-i18n="morePrivacy">Məxfilik siyasəti</span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
             </div>
@@ -2099,6 +2100,21 @@
     <button class="icon-btn" type="button" data-sheet-close aria-label="Bağla" data-i18n-aria="btnClose"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
   </div>
   <div class="sheet-body" id="articleBody"></div>
+</section>
+
+<section class="sheet" id="sheet-references" role="dialog" aria-modal="true" aria-labelledby="referencesTitle" inert>
+  <div class="sheet-grip"></div>
+  <div class="sheet-head">
+    <h2 id="referencesTitle" data-i18n="moreReferences">İstinadlar</h2>
+    <button class="icon-btn" type="button" data-sheet-close aria-label="Bağla" data-i18n-aria="btnClose"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="sheet-body">
+    <p data-i18n="referencesIntro"></p>
+    <h3 data-i18n="referencesStudents"></h3>
+    <ul id="studentReferences"></ul>
+    <h3 data-i18n="referencesGitHub"></h3>
+    <ul id="repoReferences"></ul>
+  </div>
 </section>
 
 <section class="sheet" id="sheet-settings" role="dialog" aria-modal="true" aria-labelledby="sheet-settings-title" inert>
@@ -2551,7 +2567,7 @@
 <script src="data/material-identities.js?v=20261114-catalog"></script>
 <script src="pdfs.js?v=20261114-majors"></script>
 <script src="scripts/i18n.js?v=compact-actions-1"></script>
-<script src="scripts/i18n-app.js?v=britain-1"></script>
+<script src="scripts/i18n-app.js?v=references-1"></script>
 <script src="scripts/data-utils.js?v=campus-1"></script>
 <script src="scripts/study-data.js?v=cards-1"></script>
 <script src="scripts/ui.js?v=regions-1"></script>
@@ -2599,7 +2615,7 @@
 <script src="scripts/student-plus.js?v=study-1"></script>
 <script src="scripts/study-home.js?v=britain-1"></script>
 <script src="scripts/news-cover.js?v=2"></script>
-<script src="scripts/app-screens.js?v=lock-1"></script>
+<script src="scripts/app-screens.js?v=references-1"></script>
 <script src="scripts/push.js?v=compact-actions-1"></script>
 <script src="scripts/auth-dialog.js?v=20261112"></script>
 <script src="scripts/site-enhancements.js?v=20261120-policies"></script>

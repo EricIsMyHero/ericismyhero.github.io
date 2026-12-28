@@ -597,3 +597,24 @@
   #moreGroupMain a[href="#/support"], .drawer-support-action,
   #homeShortcuts [data-function-id="support"], #shortcutOptions [data-choice="support"] { display: none; }
 }
+
+#sheet-references .sheet-body { overflow-wrap:anywhere; }
+#sheet-references p { margin:0; line-height:1.5; color:var(--color-text-secondary); }
+#sheet-references h3 { margin:20px 0 8px; font-size:1rem; }
+#sheet-references ul {
+  margin:0 0 10px; padding:0; list-style:none; border:1px solid var(--border);
+  background:var(--surface); border-radius:16px;
+}
+#sheet-references li+li { border-top:1px solid var(--border); }
+#sheet-references li > :is(div,a) {
+  display:flex; gap:12px; padding:14px 12px; align-items:center;
+  text-decoration:none; color:var(--text); border-radius:14px;
+}
+#sheet-references a:is(:hover,:focus-visible) { background:var(--color-primary-soft); }
+#sheet-references li .ic { flex:none; color:var(--accent2); width:18px; height:18px; }
+#sheet-references li .ic:first-child {
+  width:36px; height:36px; padding:8px; background:var(--color-primary-soft); border-radius:11px;
+}
+#sheet-references li > * > span { flex:1; min-width:0; display:grid; gap:4px; }
+#sheet-references li span span { font-size:.87rem; line-height:1.4; color:var(--color-text-secondary); }
+#sheet-references small { color:var(--accent2); font-size:.79rem; }

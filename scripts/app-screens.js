@@ -236,7 +236,39 @@
     $$('#settingsLang [data-set-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.setLang === lang)));
   }
 
+  function bindReferences() {
+    const opener = $('#rowReferences');
+    const students = [
+      ['UniBot','refUniBot','star'],
+      ['TalabaPlus','refTalabaPlus','wallet','https://share.google/3jGtbK3eTlQPIb0ER'],
+      ['Unitalky','refUnitalky','message']
+    ];
+    const repos = [
+      ['QuestXP','refQuest','target','parthpatidar03/QuestXP'],
+      ['Second Brain','refBrain','sparkles','rahilp/second-brain-cloudflare'],
+      ['Recensio','refRecensio','layers','ShyamSundhar1411/recensio'],
+      ['Datagen','refDatagen','clipboard-check','cristiangirlea/datagen'],
+      ['HRN Evals','refEvals','chart','cristiangirlea/hrn-evals'],
+      ['CodePiler','refCode','file-text','noobCoderVP/codepiler'],
+      ['Sprintdown','refSprint','calendar-days','delefrati/sprintdown']
+    ];
+    function entry([name,key,icon,path],github) {
+      const url = github ? 'https://github.com/'+path : path;
+      const content = `${ic(icon)}<span><strong>${esc(name)}</strong>
+        <span data-i18n="${key}">${esc(t(key))}</span>
+        ${github ? `<small>${esc(path)}</small>` : ''}</span>`;
+      return `<li>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${content}${ic('external-link')}</a>` : `<div>${content}</div>`}</li>`;
+    }
+    opener.onclick = () => {
+      $('#studentReferences').innerHTML = students.map(item=>entry(item,false)).join('');
+      $('#repoReferences').innerHTML = repos.map(item=>entry(item,true)).join('');
+      U.openSheet('sheet-references',opener);
+      $('#sheet-references .sheet-body').scrollTop = 0;
+    };
+  }
+
   function bindMore() {
+    bindReferences();
     document.addEventListener('click', e => {
       if (e.target.closest('#moreLogin')) { if (typeof openAuthModal === 'function') openAuthModal('login'); return; }
       const lb = e.target.closest('#settingsLang [data-set-lang]');
