@@ -41,7 +41,11 @@ test('random test selections never mutate the question bank or repeat a question
 
 test('splash uses the first supported URL override and removes the early error listener on cleanup', () => {
   const html = fs.readFileSync('index.html', 'utf8');
-  const boot = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].find(([, code]) => code.includes('__spCleanup'))[1];
+  const marker = html.indexOf('__spCleanup');
+  const start = html.lastIndexOf('<script>', marker);
+  const end = html.indexOf('</script>', marker);
+  assert(start >= 0 && marker > start && end > marker);
+  const boot = html.slice(start + '<script>'.length, end);
   const attributes = new Map(), events = new Map();
   const document = {
     documentElement: {
@@ -67,4 +71,23 @@ test('splash uses the first supported URL override and removes the early error l
   run('?splash=off');
   assert.equal(attributes.size, 0);
   assert.equal(events.size, 0);
+});
+
+test('Unepoly uses Web Crypto for Three.js UUIDs and keeps rolls in range', () => {
+  const html = fs.readFileSync('games/unepoly/index.html', 'utf8');
+  assert.equal(html.includes('Math.random('), false);
+  const start = html.indexOf('function secureRandomUnit()');
+  const end = html.indexOf('</script>', start);
+  assert(start >= 0 && end > start);
+  let word = 0, calls = 0;
+  const context = vm.createContext({
+    crypto: { getRandomValues(buffer) { calls++; return buffer.fill(word); } }
+  });
+  vm.runInContext(html.slice(start, end), context);
+  assert.equal(context.secureRandomUnit(), 0);
+  word = 0xffffffff;
+  assert.equal(Math.floor(context.secureRandomUnit() * 6) + 1, 6);
+  const before = calls;
+  assert.match(context.THREE.MathUtils.generateUUID(), /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+  assert(calls > before);
 });

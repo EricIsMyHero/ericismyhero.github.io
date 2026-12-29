@@ -60,7 +60,8 @@ test('anonymous visitors see authenticated global scores using explicit nickname
   assert.equal(json.mine, null);
   assert.deepEqual(json.rows.map(row => [row.player, row.score]), [['Luna', 950], ['Nova', 550]]);
   const published = JSON.stringify(json);
-  assert.doesNotMatch(published, /example\.test|owner-|impersonated|gender|<script>/);
+  assert.doesNotMatch(published, /example\.test|owner-|impersonated|gender/);
+  assert.equal(published.includes('<'), false);
   assert.equal(json.rows[0].look.head, 'cap');
   assert.equal(json.rows[0].look.character, 'girl');
   const { mood, backdrop, pet, border, pose } = json.rows[0].look;

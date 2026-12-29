@@ -64,15 +64,17 @@ test('a failed AI provider call refunds the server quota and reports an error in
   const document = () => ({ name: 'projects/test-only/databases/(default)/documents/ai_usage/test', fields: toFields(stored), updateTime: new Date().toISOString() });
   const json = (data, status = 200) => new Response(JSON.stringify(data), { status });
   globalThis.fetch = async (url, opts = {}) => {
-    if (url.includes('accounts:lookup')) return json({ users: [{ localId: 'me' }] });
-    if (url.includes('oauth2.googleapis.com')) return json({ access_token: 'test-only-token', expires_in: 3600 });
-    if (url.includes(':runQuery')) return json([]);
-    if (url.endsWith(':commit')) {
+    const { origin, pathname } = new URL(url);
+    const firestore = origin === 'https://firestore.googleapis.com';
+    if (origin === 'https://identitytoolkit.googleapis.com' && pathname === '/v1/accounts:lookup') return json({ users: [{ localId: 'me' }] });
+    if (origin === 'https://oauth2.googleapis.com' && pathname === '/token') return json({ access_token: 'test-only-token', expires_in: 3600 });
+    if (firestore && pathname.endsWith(':runQuery')) return json([]);
+    if (firestore && pathname.endsWith(':commit')) {
       const [write] = JSON.parse(opts.body).writes;
       metrics.push(write);
       return json({});
     }
-    if (url.includes('api.groq.com')) {
+    if (origin === 'https://api.groq.com') {
       providerCalls++;
       if(providerCalls===2){
         draftPayload=JSON.parse(opts.body);
@@ -80,7 +82,7 @@ test('a failed AI provider call refunds the server quota and reports an error in
       }
       return json({ error: 'upstream down' }, providerCalls === 3 ? 429 : 503);
     }
-    if (url.includes('firestore.googleapis.com')) {
+    if (firestore) {
       if (opts.method === 'POST') { stored = fromFields(JSON.parse(opts.body).fields); return json(document()); }
       if (opts.method === 'PATCH') { stored = { ...stored, ...fromFields(JSON.parse(opts.body).fields) }; return json(document()); }
       return stored ? json(document()) : json({}, 404);
@@ -88,6 +90,7 @@ test('a failed AI provider call refunds the server quota and reports an error in
     throw new Error('Unexpected network request: ' + url);
   };
   try {
+    await assert.rejects(fetch('https://api.groq.com.invalid/?q=firestore.googleapis.com'), /Unexpected network request/);
     const privatePdf = response();
     await ask({ method: 'POST', headers: {}, body: { idToken: 'x'.repeat(30), action: 'reader-explain',
       file: 'not-a-reviewed-file.pdf', excerpt: 'Private text', page: 1 } }, privatePdf);
