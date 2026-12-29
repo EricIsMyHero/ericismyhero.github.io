@@ -63,7 +63,7 @@ async function verify() {
   const out={}
   if (fs.existsSync('lessons.json')) Object.assign(out,JSON.parse(fs.readFileSync('lessons.json')))
   const selected=JSON.parse(fs.readFileSync('tools/selection.json'))
-  const more=Object.values(JSON.parse(fs.readFileSync('candidates.json'))).slice(59).filter(Array.isArray).flatMap(group=>group.slice(0,2).map(row=>row[0]))
+  const more=Object.values(JSON.parse(fs.readFileSync('candidates.json'))).slice(87).filter(Array.isArray).flatMap(group=>group.slice(0,3).map(row=>row[0]))
   for (const id of [...selected,...more]) {
     if(out[id]?.lessons?.length) continue
     if(!/^PL[\w-]{12,48}$/.test(id)) throw Error('Unexpected playlist ID')
