@@ -1,0 +1,21 @@
+name: Prepare Video Academy course candidates
+on:
+  push:
+    branches: [academy-catalog]
+    paths: ['tools/catalog.mjs','tools/subjects.json','.github/workflows/academy-catalog.yml']
+permissions:
+  contents: write
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --test tools/catalog.test.mjs && node tools/catalog.mjs
+      - name: Update editorial queue on catalog branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add candidates.json
+          git diff --cached --quiet || git commit -m "Refresh playlist candidates for editorial review"
+          git push origin HEAD:academy-catalog
