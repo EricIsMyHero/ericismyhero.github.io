@@ -160,6 +160,22 @@ def check(browser, width):
     expect(page.locator('#functionsQuickList a')).to_have_count(1)
     expect(page.locator('#functionsQuickList a')).to_have_attribute('href', '#/timer')
     expect(page.locator('#studyDesk button').first).to_be_visible()
+    for count in (3, 4):
+        page.evaluate('''n => {
+            const ids = ['timer', 'academy', 'requests', 'student-plus'].slice(0, n)
+            localStorage.setItem('unec_function_usage', JSON.stringify(Object.fromEntries(ids.map(id => [id, 2]))))
+            UNEC.renderFunctionDirectory()
+        }''', count)
+        icons = page.locator('#functionsQuickList .function-icon')
+        expect(icons).to_have_count(count)
+        assert icons.evaluate_all('''icons => icons.every(icon => {
+            const box = icon.getBoundingClientRect()
+            const card = icon.parentElement.getBoundingClientRect()
+            const first = icons.find(i => i.parentElement.getBoundingClientRect().top === card.top)
+            return box.width === box.height && box.width >= 32 && box.top === first.getBoundingClientRect().top
+        })''')
+    assert page.locator('.functions-screen .function-card, #studyDesk button').evaluate_all(
+        "cards => cards.every(c => getComputedStyle(c).borderTopWidth === '1px' && c.scrollWidth <= c.clientWidth + 1)")
     filters = page.locator('.functions-filters button')
     picker = page.locator('#functionCategory')
     def choose(index):

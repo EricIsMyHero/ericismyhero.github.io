@@ -16,19 +16,19 @@
   box-shadow:none;
 }
 
-/* Keep color on the icon, and group related destinations in a single surface. */
+/* Frame each destination, leaving the group itself unboxed. */
 .functions-group > h3, .functions-section > #functionsQuickTitle {
   color:var(--text); font-size:var(--fs-base); font-weight:700; margin:0 0 8px;
 }
 .functions-grid, #functionsQuickList, #studyDesk:not([hidden]) {
-  background:var(--surface); border:1px solid var(--border); border-radius:var(--r-lg);
-  gap:2px; padding:4px;
+  gap:6px; padding:0;
 }
 .functions-screen .function-card, #studyDesk button {
-  border:0; background:transparent; color:var(--text); box-shadow:none;
+  border:1px solid var(--border);
+  background:var(--surface); color:var(--text); box-shadow:none;
   min-height:50px; font-weight:600;
 }
-.functions-screen .function-card:hover, #studyDesk button:hover { background:var(--color-primary-soft); }
+.functions-screen .function-card:hover, #studyDesk button:hover { background:var(--color-primary-soft); border-color:var(--color-border-strong); }
 .functions-screen .function-icon {
   background:color-mix(in srgb,var(--function-tone) 19%,var(--surface));
   color:color-mix(in srgb,var(--function-tone) 50%,var(--text));
@@ -36,7 +36,8 @@
 }
 .functions-screen .function-icon .ic { color:inherit; }
 #functionsQuickList { grid-auto-columns:minmax(0,1fr); }
-#functionsQuickList:has(> :nth-child(3)) .function-card { flex-direction:column; text-align:center; justify-content:center; }
+#functionsQuickList .function-icon { flex:none; width:34px; height:34px; }
+#functionsQuickList .function-card { justify-content:center; }
 #studyDesk button { flex:1; min-width:0; justify-content:center; }
 #studyDesk button span { overflow-wrap:anywhere; }
 .compact-select { display:none; }
@@ -59,15 +60,25 @@
   .course-toolbar, #major-filter { margin-bottom:8px; }
   #studyDesk button { flex-direction:column; padding:6px 2px; gap:4px; text-align:center; font-size:var(--fs-xs); }
   .functions-screen .function-card { gap:7px; padding:7px 5px; }
-  #functionsQuickList:has(> :nth-child(3)) .function-card { font-size:var(--fs-xs); }
+  #functionsQuickList:has(> :nth-child(3)) .function-card {
+    flex-direction:column; justify-content:flex-start; text-align:center;
+    font-size:var(--fs-xs); padding:9px 3px; gap:6px;
+  }
   .functions-grid:not(.functions-grid--compact):has(> :nth-child(odd):last-child) > :last-child { grid-column:1/-1; }
   .functions-grid:has(> :nth-child(5)) { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .functions-grid--compact:has(> :nth-child(4)) { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .functions-grid .function-icon { flex-basis:32px; height:32px; }
   .functions-group + .functions-group { margin-top:18px; }
 }
+@container (max-width:410px) {
+  #functionsQuickList:has(> :nth-child(4)) {
+    grid-auto-flow:row; grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  #functionsQuickList:has(> :nth-child(4)) .function-card {
+    flex-direction:row; text-align:start; padding:7px 5px; font-size:var(--fs-sm);
+  }
+}
 @media (min-width:768px) {
-  #functionsQuickList:has(> :nth-child(3)) .function-card { flex-direction:row; }
   #studyDesk button { min-height:42px; }
 }
 
