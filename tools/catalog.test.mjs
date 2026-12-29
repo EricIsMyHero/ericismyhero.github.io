@@ -12,3 +12,6 @@ test('only includes playable lessons in order, without duplicates', () => {
  const item = {playlistVideoRenderer:{videoId:'12345678901',isPlayable:true,title:{runs:[{text:'Intro'}]}}}
  assert.deepEqual(lessons([item,item,{playlistVideoRenderer:{videoId:'ABCDEFGHIJK',isPlayable:false}}]),[['12345678901','Intro']])
 })
+test('modern playlist video layout',()=>{
+ assert.deepEqual(lessons([{lockupViewModel:{contentId:'abcdefghijk',contentType:'LOCKUP_CONTENT_TYPE_VIDEO',metadata:{lockupMetadataViewModel:{title:{content:'First'}}}}}]),[['abcdefghijk','First']])
+})

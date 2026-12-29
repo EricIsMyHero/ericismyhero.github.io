@@ -43,14 +43,16 @@ async function build() {
       out[q]=e.cause?.code || e.message
       if(++errors>=4) break
     }
-    await delay(1800)
+    await delay(1000)
   }
   fs.writeFileSync('candidates.json',JSON.stringify(out,null,2)+'\n')
 }
 if (import.meta.url===pathToFileURL(process.argv[1]).href) { await verify(); await build() }
 export function lessons(data) {
   const found=new Map()
-  for (const {playlistVideoRenderer:v} of walk(data)) {
+  for (const {playlistVideoRenderer:v,lockupViewModel:m} of walk(data.contents || data)) {
+    const label=m?.metadata?.lockupMetadataViewModel?.title?.content
+    if (label && /^[\w-]{11}$/.test(m?.contentId)) found.set(m.contentId,label)
     if (v?.isPlayable===false || !/^[\w-]{11}$/.test(v?.videoId)) continue
     const title=v.title?.runs?.[0]?.text || v.title?.simpleText
     if (title) found.set(v.videoId,title)
@@ -66,11 +68,13 @@ async function verify() {
     try {
       const data=await page('playlist?list='+id)
       const m=data.metadata?.playlistMetadataRenderer
-      out[id]={title:m?.title,lessons:lessons(data)}
+      const rows=lessons(data)
+      const schema=rows.length?undefined:[...new Set([...walk(data.contents)].flatMap(v=>Object.keys(v)).filter(k=>/Renderer$|ViewModel$/.test(k)))]
+      out[id]={title:m?.title,lessons:rows,schema}
     } catch(e) {
       out[id]={error:e.message}
     }
-    await delay(1800)
+    await delay(1000)
   }
   fs.writeFileSync('lessons.json',JSON.stringify(out,null,2)+'\n')
 }
