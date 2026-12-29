@@ -485,6 +485,7 @@ function initMajorScroll(chips) {
 function renderMajorFilter() {
   if (typeof CURRICULUM_DATA === 'undefined') return;
   const chips = document.getElementById('major-chips');
+  const picker = document.getElementById('majorSelect');
   document.getElementById('major-filter').hidden = false;
 
   // Düymələri yenidən yaratmadan dil və seçim vəziyyətini yenilə.
@@ -495,20 +496,26 @@ function renderMajorFilter() {
       chip.className = 'major-chip';
       chip.dataset.major = key;
       chips.append(chip);
+      picker.add(new Option('', key));
     }
+    picker.onchange = () => setMajor(picker.value);
     initMajorScroll(chips);
   }
 
   const t = translations[lang];
   const selected = getSelectedMajor();
-  for (const chip of chips.children) {
+  for (const [i,chip] of Array.from(chips.children).entries()) {
     const key = chip.dataset.major;
     const label = key === 'all' ? t.majorAll : key === TUDIFAK_KEY ? TUDIFAK_LABEL :
       t[MAJOR_I18N_KEYS[key]] || CURRICULUM_DATA[key].name;
-    if (chip.textContent !== label) chip.textContent = label;
+    if (chip.textContent !== label) {
+      chip.textContent = label;
+      picker.options[i].text = label;
+    }
     chip.classList.toggle('active', key === selected);
     chip.setAttribute('aria-pressed', String(key === selected));
   }
+  picker.value = selected;
   revealMajor(chips, chips.querySelector('.active'));
 }
 

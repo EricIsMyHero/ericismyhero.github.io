@@ -6,6 +6,9 @@
   const root = $('#main-functions');
   const search = $('#functionsSearch', root);
   const filters = $$('.functions-filters button', root);
+  const picker = $('#functionCategory', root);
+  for (const button of filters) picker.add(new Option(button.textContent, button.dataset.functionFilter));
+  picker.onchange = () => filters[picker.selectedIndex].click();
   const quick = $('#functionsQuick', root);
   const quickList = $('#functionsQuickList', root);
   const list = $('#functionsList', root);
@@ -50,8 +53,7 @@
   const desktop = matchMedia('(min-width: 1024px)');
   const available = id => id !== 'support' || !desktop.matches;
   desktop.addEventListener('change', render);
-  const defaults = ['compass', 'career', 'tests', 'gpa'];
-  const allIds = [...new Set(defaults.concat(groups.flatMap(group => group.items.map(([id]) => id))))];
+  const allIds = groups.flatMap(group => group.items.map(([id]) => id));
 
   function card(id) {
     const item = entries.get(id);
@@ -71,12 +73,17 @@
   U.shortcutEntries = groups.flatMap(group => group.items.filter(([id]) => id !== 'academy').map(([id]) => entries.get(id)));
 
   function render() {
+    filters.forEach((button,i) => { picker.options[i].text = tr(button.dataset.i18n); });
+    picker.value = category;
     const terms = normAz(search.value).split(' ').filter(Boolean);
     const fullView = !category && !terms.length;
     quick.hidden = !fullView;
     if (fullView) {
       const counts = usage();
-      quickList.innerHTML = allIds.filter(available).toSorted((a, b) => counts[b] - counts[a]).slice(0, 4).map(card).join('');
+      const frequent = allIds.filter(id => available(id) && counts[id] >= 2)
+        .toSorted((a,b) => counts[b] - counts[a]).slice(0,4);
+      quick.hidden = frequent.length === 0;
+      quickList.innerHTML = frequent.map(card).join('');
     }
 
     list.innerHTML = groups.map(group => {

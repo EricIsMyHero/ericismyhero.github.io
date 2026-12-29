@@ -73,7 +73,10 @@ def check(page, width):
         assert dialog.locator('#dash-badge-rule').inner_text().endswith('.')
         page.keyboard.press('Escape')
     page.evaluate("location.hash='/functions'")
-    page.locator('[data-function-filter=extra]').click()
+    if width < 768:
+        page.locator('#functionCategory').select_option('extra')
+    else:
+        page.locator('[data-function-filter=extra]').click()
     page.locator('#functionsList [data-function-id=arena-records]').click()
     expect(page.locator('#gamesRoot h1')).to_have_text('Arena records')
     expect(page.locator('#gamesRoot #semester-board-title')).to_have_text('Semester Defense leaders')

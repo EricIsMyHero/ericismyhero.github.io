@@ -152,15 +152,31 @@ def check(browser, width):
         ['tests', 'gpa', 'requests', 'academy', 'curriculum'], ['compass', 'career', 'student-plus', 'timer'],
         ['missions', 'forest', 'aquarium', 'atlas'], ['games', 'arena-records'],
         ['courses', 'favorites'] + ([] if desktop else ['support']) + ['dashboard']]
+    expect(page.locator('#functionsQuick')).to_be_hidden()
+    page.evaluate('''() => {
+        localStorage.setItem('unec_function_usage', JSON.stringify({timer: 2, tests: 1}))
+        UNEC.renderFunctionDirectory()
+    }''')
+    expect(page.locator('#functionsQuickList a')).to_have_count(1)
+    expect(page.locator('#functionsQuickList a')).to_have_attribute('href', '#/timer')
+    expect(page.locator('#studyDesk button').first).to_be_visible()
     filters = page.locator('.functions-filters button')
+    picker = page.locator('#functionCategory')
+    def choose(index):
+        if width < 768:
+            picker.select_option(index=index)
+        else:
+            filters.nth(index).click()
+
     expect(filters).to_have_text(['Hamısı', 'Akademik', 'Karyera', 'Alətlər', 'Planlaşdırma', 'İnteraktiv', 'Dərsdənkənar'])
     assert groups.nth(2).locator('.function-icon').evaluate_all(
         'els => new Set(els.map(el => getComputedStyle(el).backgroundColor)).size') == 4
-    filters.nth(5).click()
+    choose(5)
+    expect(page.locator('#functionsQuick')).to_be_hidden()
     expect(groups.locator('.function-name')).to_have_text(['Dərs missiyaları', 'Dərs meşəsi', 'Dərs akvariumu', 'Təhsil xəritəsi'])
-    filters.nth(6).click()
+    choose(6)
     expect(groups.locator('.function-name')).to_have_text(['Oyunlar', 'Arena rekordları'])
-    filters.first.click()
+    choose(0)
     assert page.evaluate('document.documentElement.scrollWidth') <= width
     side = page.locator('#sideNav')
     if desktop:
@@ -175,6 +191,20 @@ def check(browser, width):
 
     expect(page.locator('#appHeader #homeAssistant')).to_be_in_viewport()
     track = page.locator('#major-chips')
+    if width < 768:
+        major = page.locator('#majorSelect')
+        expect(major).to_be_visible()
+        expect(track).to_be_hidden()
+        expect(page.locator('.subject-card').first).to_be_in_viewport()
+        assert page.evaluate('document.documentElement.scrollWidth') <= width
+        key = track.locator('button').last.get_attribute('data-major')
+        major.select_option(key)
+        page.locator('.material-year-options button').nth(1).click()
+        expect(major).to_have_value(key)
+        expect(track.locator('[aria-pressed=true]')).to_have_attribute('data-major',key)
+        assert not errors, errors
+        page.close()
+        return
     expect(track).to_be_visible()
     expect(page.locator('.subject-card').first).to_be_in_viewport()
     assert page.evaluate('document.documentElement.scrollWidth') <= width

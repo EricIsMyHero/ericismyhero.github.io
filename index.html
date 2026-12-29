@@ -141,7 +141,7 @@
   <link rel="stylesheet" href="styles/ratings.css?v=20261122-contrast">
   <link rel="stylesheet" href="styles/tokens.css?v=atlas-1">
   <link rel="stylesheet" href="styles/shell.css?v=compact-timer-1">
-  <link rel="stylesheet" href="styles/screens.css?v=references-1">
+  <link rel="stylesheet" href="styles/screens.css?v=compact-1">
   <link rel="stylesheet" href="styles/pdf-reader.css?v=compact-actions-1">
   <link rel="stylesheet" href="styles/study-desk.css?v=cards-1">
   <link rel="stylesheet" href="styles/planner.css?v=personal-1">
@@ -177,6 +177,7 @@
 <link rel="stylesheet" href="styles/atlas.css?v=1">
 <link rel="stylesheet" href="styles/forest.css?v=1">
 <link rel="stylesheet" href="styles/aquarium.css?v=dash-icons-1">
+<link rel="stylesheet" href="styles/workspace.css?v=1">
 <link rel="stylesheet" href="styles/auth.css?v=20261202-brand">
 </head>
 <body>
@@ -509,6 +510,7 @@
               <label class="sr-only" for="functionsSearch" data-i18n="functionsSearch">Funksiya axtar</label>
               <input id="functionsSearch" type="search" enterkeyhint="search" autocomplete="off" maxlength="100" placeholder="Funksiya axtar" data-i18n-placeholder="functionsSearch">
             </div>
+            <select id="functionCategory" class="compact-select" aria-label="Funksiya kateqoriyaları" data-i18n-aria="functionsCategories"></select>
             <div class="chips functions-filters" role="group" aria-label="Funksiya kateqoriyaları" data-i18n-aria="functionsCategories">
               <button class="chip" type="button" data-function-filter="" aria-pressed="true" data-i18n="functionsAll">Hamısı</button>
               <button class="chip" type="button" data-function-filter="academic" aria-pressed="false" data-i18n="functionsAcademic">Akademik</button>
@@ -525,7 +527,7 @@
             <div class="functions-quick-list" id="functionsQuickList"></div>
           </section>
           <section class="functions-section" aria-labelledby="functionsListTitle">
-            <h2 id="functionsListTitle" data-i18n="functionsList">Bütün funksiyalar</h2>
+            <h2 class="sr-only" id="functionsListTitle" data-i18n="functionsList">Bütün funksiyalar</h2>
             <div id="functionsList"></div>
             <p id="functionsEmpty" class="functions-empty" role="status"></p>
           </section>
@@ -605,6 +607,7 @@
             <div id="tab-subjects-content">
               <div id="major-filter" class="major-filter" hidden>
                 <div class="major-filter-label" id="major-label" data-i18n="majorFilterLabel">İxtisas</div>
+                <select id="majorSelect" class="compact-select" aria-labelledby="major-label"></select>
                 <div class="major-scroll">
                   <button type="button" class="icon-btn icon-btn--filled" aria-controls="major-chips" aria-label="Əvvəlki ixtisasları göstər" data-i18n-aria="majorPrevious" disabled>
                     <svg class="ic" aria-hidden="true"><use href="#i-chevron-left"/></svg>
@@ -871,11 +874,15 @@
             <details id="mistake-book" class="wp-card"></details>
             <section class="wp-card" aria-labelledby="test-hero-title">
               <h2 id="test-hero-title"><span data-i18n="testIntroTitle">Elektron-Test tipli Sınaq</span> <span class="badge badge--orange">beta</span></h2>
-              <p data-i18n="testHeroDesc">PDF-dəki sualları cavablandır, nəticəni Dashboard-da izlə.</p>
-              <p class="wp-muted" data-i18n="closedPracticeHint">Hər suala 1 dəqiqə verilir. Başladılmış və yarımçıq saxlanılmış sınaqlar gündəlik limitə daxildir.</p>
-              <p id="testClosedUsage" class="wp-message" role="status" aria-live="polite"></p>
+              <div class="allowance-row">
+                <p id="testClosedUsage" class="wp-message" role="status" aria-live="polite"></p>
+                <button class="icon-btn icon-btn--filled" type="button" onclick="TestAccess.refreshClosed()" aria-label="Limiti yenilə" title="Limiti yenilə" data-i18n-aria="closedRefresh" data-i18n-title="closedRefresh">
+                  <svg class="ic" aria-hidden="true"><use href="#i-rotate"/></svg>
+                  <span data-i18n="closedRefresh">Limiti yenilə</span>
+                </button>
+              </div>
               <p id="testClosedMessage" role="status"></p>
-              <button class="btn btn--secondary btn--sm" type="button" onclick="TestAccess.refreshClosed()" data-i18n="closedRefresh">Limiti yenilə</button>
+              <p class="wp-muted" data-i18n="closedPracticeHint">Hər suala 1 dəqiqə verilir. Başladılmış və yarımçıq saxlanılmış sınaqlar gündəlik limitə daxildir.</p>
               <section id="testSubjectSection">
                 <label for="testSubjectSelect" data-i18n="testSelectorLabel">Fənn</label>
                 <select id="testSubjectSelect" onchange="selectSubject(this.value)"></select>
@@ -1754,14 +1761,12 @@
               <h1 data-i18n="navTimer">Taymer &amp; İmtahan</h1>
               <p data-i18n="featTimerDesc">Vaxtını idarə et, hazırlığını planlaşdır.</p>
             </div>
+            <button class="icon-btn icon-btn--filled hidden" id="timer-notif-banner" type="button" onclick="requestTimerNotif()" aria-label="Bildiriş icazəsi ver" title="Bildiriş icazəsi ver" data-i18n-aria="timerNotifBanner" data-i18n-title="timerNotifBanner">
+              <svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg>
+            </button>
           </header>
 
           <button id="planner-jump" class="btn btn--secondary btn--sm" type="button"></button>
-          <!-- Bildiriş icazəsi -->
-          <div class="timer-notif-banner hidden" id="timer-notif-banner">
-            <span class="timer-notif-text"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span data-i18n="timerNotifBanner">Bildiriş icazəsi ver</span></span>
-            <button class="btn btn--primary btn--sm timer-notif-btn" type="button" onclick="requestTimerNotif()" data-i18n="timerNotifBtn">İcazə ver</button>
-          </div>
 
           <div class="timer-grid">
 
@@ -2575,7 +2580,7 @@
 <script src="scripts/i18n-app.js?v=academy-1"></script>
 <script src="scripts/data-utils.js?v=campus-1"></script>
 <script src="scripts/study-data.js?v=cards-1"></script>
-<script src="scripts/ui.js?v=regions-1"></script>
+<script src="scripts/ui.js?v=compact-1"></script>
 <script src="scripts/features.js?v=smart-1"></script>
 <script src="scripts/test-bank.js?v=quiz-2"></script>
 <script src="scripts/pdf-loader.js?v=layout-2"></script>
@@ -2609,7 +2614,7 @@
 <script src="data/compass-catalog.js?v=20261122-routes"></script>
 <script src="scripts/compass.js?v=search-1"></script>
 <script src="scripts/career.js?v=local-find-1"></script>
-<script src="scripts/function-directory.js?v=academy-1"></script>
+<script src="scripts/function-directory.js?v=compact-1"></script>
 <script src="data/student-offers.js?v=20261122-offers"></script>
 <script src="data/student-offers-catalog.js?v=20261122-offers"></script>
 <script src="data/student-offer-details.js?v=20261122-offers"></script>

@@ -399,14 +399,13 @@
   box-shadow: 0 16px 36px color-mix(in srgb, var(--accent) 34%, transparent);
   display: block;
 }
-.gpa-result-card::after { content: ''; position: absolute; z-index: -1; right: -40px; top: -60px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, var(--color-primary-hover), transparent 70%); }
 .gpa-result-top { display: flex; align-items: center; gap: 16px; }
 .gpa-result-icon { display: grid; place-items: center; width: 64px; height: 64px; flex-shrink: 0; border-radius: 18px; background: var(--color-primary-hover); border: 1px solid color-mix(in srgb, currentColor 24%, transparent); font-size: 1.9rem; }
 .gpa-result-label { margin: 0 0 2px; font-size: var(--fs-base); font-weight: 600; color: inherit; }
 .gpa-result-value { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
-.gpa-result-value #gpa-current { font-size: 2.75rem; font-weight: 800; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--color-on-primary) !important; text-shadow: none !important; }
+.gpa-result-value #gpa-current { font-size: 2.75rem; font-weight: 800; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--accent2); text-shadow: none !important; }
 .gpa-result-value small { font-size: 1.1rem; font-weight: 500; color: inherit; }
-.gpa-result-card #gpa-grade-label { display: inline-block; margin-top: 6px; padding: 3px 10px; border-radius: var(--r-pill); background: var(--color-primary-hover); font-size: var(--fs-xs); font-weight: 700; color: var(--color-on-primary) !important; }
+.gpa-result-card #gpa-grade-label { display: inline-block; margin-top: 6px; padding: 3px 10px; border-radius: var(--r-pill); background: var(--color-primary-hover); font-size: var(--fs-xs); font-weight: 700; color: var(--text); }
 .gpa-result-card .gpa-ring-wrap, .gpa-result-card > svg { display: none; }
 .gpa-stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 16px 0 14px; }
 .gpa-stat-cell { padding: 10px 6px; border-radius: 12px; background: var(--color-primary-hover); text-align: center; display: flex; flex-direction: column; gap: 2px; }
