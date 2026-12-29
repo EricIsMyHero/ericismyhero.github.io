@@ -173,6 +173,7 @@
     return `<div class="va-panel">
       <a href="${esc(UNEC.subjectHref(course.subject))}">${esc(course.subject)} · ${tx('Materiallar','Materials')} ${ic('chevron-right')}</a>
       <h2>${esc(course.title)}</h2>
+      ${course.channel ? `<small>${esc(course.channel)}</small>` : ''}
       <div class="va-progress"><progress aria-label="${tx('İrəliləyiş','Progress')}" max="${course.lessons.length}"></progress><strong class="va-count"></strong></div>
       <div class="va-list"></div>
       <button class="btn btn--danger va-delete">${tx('Kursu sil','Delete course')}</button>
@@ -181,21 +182,140 @@
       <h2 class="va-title"></h2>
       <div class="va-player"></div>
       <button class="btn btn--primary va-play">${ic('play')} ${seconds ? tx('Davam et','Resume') + ' · ' + Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0') : tx('Videonu aç','Open video')}</button>
+      ${course.list ? `<small>${tx('Videonu açanda YouTube ilə əlaqə yaradılır.', 'Opening a video connects to YouTube.')}</small>` : ''}
       <div class="va-actions">${external('watch?v='+lesson.id)}<button class="btn btn--secondary va-mark"></button></div>
       <label>${tx('Dərs qeydləri','Lesson notes')}<textarea rows="4" maxlength="5000">${esc(lesson.note || '')}</textarea></label>
       <div class="va-actions"><a href="#/timer">${ic('timer')} ${tx('Taymer','Timer')}</a><a href="#/tests">${ic('target')} ${tx('Sınaq','Practice')}</a>
       ${course.index+1 < course.lessons.length ? `<button class="btn btn--secondary" data-index="${course.index+1}">${tx('Növbəti','Next')} →</button>` : ''}</div>
     </div>`;
   }
+  let browsing, entries;
+  let query = '', subjectFilter = '', language = '', covers = false;
+
+  async function browse() {
+    const token = generation;
+    const section = find('.va-catalog');
+    section.textContent = tx('Kurslar yüklənir…','Loading courses…');
+    let catalog;
+    try {
+      catalog = (await import('./academy-catalog.mjs')).default;
+    } catch {
+      if (token === generation) section.textContent = tx('Kataloq açılmadı. İnternet bağlantısını yoxla.', 'Could not load the catalog. Check your connection.');
+      return;
+    }
+    if (token !== generation) return;
+    entries = Object.entries(catalog).flatMap(([subject, rows]) => rows.map(row => ({ subject, ...row })));
+    const labels = {az:tx('Azərbaycan','Azerbaijani'),tr:tx('Türk','Turkish'),en:tx('İngilis','English')};
+    section.innerHTML = `
+      <div class="va-filter">
+        <input type="search" value="${esc(query)}" aria-label="${tx('Kataloqda axtar','Search catalog')}" placeholder="${tx('Fənn, kurs və ya kanal','Subject, course or channel')}">
+        <select class="va-subject" aria-label="${tx('Fənn','Subject')}">
+          <option value="">${tx('Bütün fənlər','All subjects')}</option>
+          ${Object.keys(catalog).sort((a,b)=>a.localeCompare(b,'az')).map(s=>`<option>${esc(s)}</option>`).join('')}
+        </select>
+        <select class="va-language" aria-label="${tx('Dərs dili','Lesson language')}">
+          <option value="">${tx('Bütün dillər','All languages')}</option>
+          ${[...new Set(entries.map(c=>c.language))].map(key=>`<option value="${key}">${labels[key]}</option>`).join('')}
+        </select>
+      </div>
+      <div class="va-actions">
+        <small aria-live="polite"></small>
+        <label><input type="checkbox" ${covers?'checked':''}> ${tx('YouTube-dan üzlükləri yüklə','Load covers from YouTube')}</label>
+      </div>
+      <p class="va-note">${tx('Dərs sayı burada seçilmiş videoları göstərir. Tam pleylist üçün YouTube keçidini aç.', 'Counts show selected lessons. Open YouTube for the full playlist.')}</p>
+      <div class="va-results"></div>`;
+    find('.va-subject').value = subjectFilter;
+    find('.va-language').value = language;
+    section.oninput = () => {
+      query = find('[type=search]').value;
+      subjectFilter = find('.va-subject').value;
+      language = find('.va-language').value;
+      covers = find('[type=checkbox]').checked;
+      results();
+    };
+    results();
+  }
+  function results() {
+    const words = UNEC.normAz(query).split(' ');
+    const groups = new Map();
+    entries.forEach((entry,i) => {
+      const {subject,title,channel} = entry;
+      if (subjectFilter && subject !== subjectFilter) return;
+      const name = UNEC.normAz([subject,title,channel].join(' '));
+      if ((language && language !== entry.language) || !words.every(w => name.includes(w))) return;
+      if (!groups.has(subject)) groups.set(subject,[]);
+      groups.get(subject).push(i);
+    });
+    const total = [...groups.values()].reduce((n,g) => n + g.length,0);
+    find('.va-catalog small').textContent = tx(`${groups.size} fənn · ${total} kurs`,`${groups.size} subject${groups.size===1?'':'s'} · ${total} course${total===1?'':'s'}`);
+    const box = find('.va-results');
+    box.classList.toggle('va-covers',covers);
+    box.innerHTML = [...groups].map(([subject,indices]) => `
+      <section><h2>${esc(subject)}</h2>
+      ${subject === 'Biznes hüququ' ? `<p class="va-note">${tx('Bu kurslar Türkiyə qanunvericiliyinə əsaslanır. Azərbaycan üzrə mövzuları fənn materiallarından yoxla.', 'These courses cover Turkish law. Check the subject materials for Azerbaijani law.')}</p>` : ''}
+      <div class="va-options">${indices.map(i => {
+        const {title,channel,list,lessons,language} = entries[i];
+        const saved = courses.find(c=>c.list===list);
+        const initials = channel.trim().split(/\s+/).slice(0,3).map(w=>Array.from(w)[0]).join('').toLocaleUpperCase('az');
+        const tones = ['dash','gpa','plan','requests','support'];
+        const tone = tones[channel.codePointAt(0)%tones.length];
+        return `<article style="--va-tone:var(--fc-${tone})">
+          <button type="button" data-course="${i}">
+            <span class="va-cover" aria-hidden="true"><span>${esc(initials)}</span>${covers ? `<img loading="lazy" alt="" referrerpolicy="no-referrer" src="https://i.ytimg.com/vi/${lessons[0][0]}/mqdefault.jpg">` : ''}</span>
+            <span class="va-info">
+              <strong>${esc(title)}</strong>
+              <span>${esc(channel)}</span>
+              <span>${language.toUpperCase()} · ${lessons.length} ${tx('dərs','lessons')}</span>
+            </span>
+          </button>
+          <div class="va-actions">
+            <a href="https://www.youtube.com/playlist?list=${list}" target="_blank" rel="noopener noreferrer">YouTube ${ic('external-link')}</a>
+            <button class="btn btn--secondary" data-start="${i}" aria-label="${saved ? tx('Davam et','Resume') : tx('Başla','Start')} · ${esc(title)} · ${esc(channel)}">${saved ? tx('Davam et','Resume') : tx('Başla','Start')} ${ic('chevron-right')}</button>
+          </div>
+        </article>`;
+      }).join('')}</div></section>`).join('') || `<p>${tx('Kurs tapılmadı. Başqa fənn və ya dil seç.', 'No courses found. Try another subject or language.')}</p>`;
+  }
+  function startCourse(entry) {
+    const {list, title, subject, channel, lessons} = entry;
+    const next = courses.find(c=>c.list===list) || {
+      list, title, subject, channel, index:0, lessons:lessons.map(([id,title])=>({id,title}))
+    };
+    const previous = courses;
+    courses = [next,...courses.filter(c=>c!==next)];
+    if (!save()) { courses = previous; return; }
+    course = next;
+    browsing = false;
+    render();
+    find('.va-play').focus();
+  }
   function render() {
     stop();
     root.innerHTML = `<h1><a href="#/functions" class="icon-btn" aria-label="${tr('navFunctions')}">${ic('arrow-left')}</a>${ic('video')} ${tr('navAcademy')}</h1>
-      <p>${tr('academyDesc')} ${tx('Kurslar və qeydlər yalnız bu cihazda saxlanır.', 'Courses and notes stay on this device.')}</p>
+      <div class="va-modes">
+        <button class="va-browse" aria-pressed="${browsing}">${tx('Hazır kurslar','Catalog')}</button>
+        <button class="va-personal" aria-pressed="${!browsing}">${tx('Kurslarım','My courses')} (${courses.length})</button>
+      </div>
+      <p role="status"></p>
+      ${browsing ? '<div class="va-catalog"></div>' : `<p>${tx('Kurslar və qeydlər yalnız bu cihazda saxlanır.', 'Courses and notes stay on this device.')}</p>
       ${courses.length ? `<div class="va-toolbar"><select class="va-switch" aria-label="${tx('Kurs seç','Choose course')}">
-        ${courses.map((c,i) => `<option value="${i}" ${course === c ? 'selected' : ''}>${esc(c.title)}</option>`).join('')}
+        ${courses.map((c,i) => `<option value="${i}" ${course === c ? 'selected' : ''}>${esc(c.title)}${c.channel ? " · "+esc(c.channel) : ""}</option>`).join('')}
         <option value="-1" ${course ? '' : 'selected'}>＋ ${tx('Yeni kurs','New course')}</option></select>
         <button class="btn btn--secondary va-add" ${course ? '' : 'hidden'}>${tx('+ Yeni kurs','+ New course')}</button></div>` : ''}
-      <p role="status"></p><div class="va-grid">${course ? viewer() : form()}</div>`;
+      <div class="va-grid">${course ? viewer() : form()}</div>`}`;
+    find('.va-browse').onclick = () => {
+      if (browsing) return;
+      browsing = true;
+      render();
+      find('.va-browse').focus();
+    };
+    find('.va-personal').onclick = () => {
+      if (!browsing) return;
+      browsing = false;
+      course = courses[0];
+      render();
+      find('.va-personal').focus();
+    };
+    if (browsing) return browse();
     if (courses.length) find('.va-add').onclick = () => {
       stop();
       course = null;
@@ -227,6 +347,9 @@
       return;
     }
     refresh();
+    const current = find('.va-list [aria-current=true]');
+    const list = find('.va-list');
+    list.scrollTop = current.getBoundingClientRect().top - list.getBoundingClientRect().top;
     const lesson = course.lessons[course.index];
     find('.va-play').onclick = () => openPlayer({ lesson });
     find('.va-mark').onclick = () => mark(!lesson.done);
@@ -242,6 +365,8 @@
     };
   }
   root.onclick = e => {
+    const card = e.target.closest('[data-course],[data-start]');
+    if (card) return startCourse(entries[card.dataset.course ?? card.dataset.start]);
     const button = e.target.closest('[data-index]');
     if (!button) return;
     stop();
@@ -260,6 +385,9 @@
     courses = UNECLearning.read('academy',uid).filter(c => Array.isArray(c.lessons) &&
       Number.isInteger(c.index) && c.lessons[c.index] && c.lessons.every(l => validId(l?.id)));
     course = courses[0];
+    browsing = !course;
+    query = subjectFilter = language = '';
+    covers = false;
     render();
   }
   for (const event of ['unec:routechange','unec:ownerchange','unec:langchange']) window.addEventListener(event,mount);
