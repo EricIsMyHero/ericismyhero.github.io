@@ -193,6 +193,14 @@ export const WRITTEN_SOURCES = [
     "url": "https://pub-2179773f096a4b76a772ec1317daec99.r2.dev/pdf/emekkollek4.pdf"
   },
   {
+    "id": "emek3.pdf",
+    "file": "emek3.pdf",
+    "name": "Əməyin İqtisadiyyatı — 2026 (sual-cavab)",
+    "subject": "Əməyin iqtisadiyyatı",
+    "addedAt": "2026-12-29T23:46:00+04:00",
+    "url": "https://pub-2179773f096a4b76a772ec1317daec99.r2.dev/pdf/emek3.pdf"
+  },
+  {
     "id": "emi1.pdf",
     "file": "emi1.pdf",
     "name": "Ətraf Mühitin İqtisadiyyatı",

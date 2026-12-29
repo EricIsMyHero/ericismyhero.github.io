@@ -1,5 +1,5 @@
 {
-  "assetCount": 167,
+  "assetCount": 175,
   "dateBasis": "Git committer timestamps with timezone; historical upload lineage when verified, otherwise first catalog reference or an explicit maintainer timestamp.",
   "materials": {
     "pdf-extra/adiaktest1.pdf": {
@@ -350,6 +350,13 @@
       "sourceCommit": null,
       "sourcePath": "pdfs.js"
     },
+    "pdf/davranisiqtQ26.pdf": {
+      "addedAt": "2026-12-29T23:46:00+04:00",
+      "note": "Maintainer-supplied timestamp; not inferred from a Git upload.",
+      "source": "explicit",
+      "sourceCommit": null,
+      "sourcePath": "pdfs.js"
+    },
     "pdf/dunyaiqtY25.pdf": {
       "addedAt": "2026-11-14T22:00:19+04:00",
       "note": "Maintainer-supplied timestamp; not inferred from a Git upload.",
@@ -402,6 +409,13 @@
       "note": "Date is the first catalog reference, not a verified remote upload time.",
       "source": "git-catalog",
       "sourceCommit": "f20f930852feb8c07a71d475224917a8a2f53cd3",
+      "sourcePath": "pdfs.js"
+    },
+    "pdf/emek3.pdf": {
+      "addedAt": "2026-12-29T23:46:00+04:00",
+      "note": "Maintainer-supplied timestamp; not inferred from a Git upload.",
+      "source": "explicit",
+      "sourceCommit": null,
       "sourcePath": "pdfs.js"
     },
     "pdf/emekkollek1.pdf": {
@@ -528,6 +542,13 @@
       "sourceCommit": "0604c5135359adb67037bb01eb01dc4e587f29eb",
       "sourcePath": "pdf/enrsY26.pdf"
     },
+    "pdf/felsefeY26.pdf": {
+      "addedAt": "2026-12-29T23:46:00+04:00",
+      "note": "Maintainer-supplied timestamp; not inferred from a Git upload.",
+      "source": "explicit",
+      "sourceCommit": null,
+      "sourcePath": "pdfs.js"
+    },
     "pdf/firmaiqtQ26.pdf": {
       "addedAt": "2026-10-08T22:20:41+04:00",
       "note": "Date is the first catalog reference, not a verified remote upload time.",
@@ -615,6 +636,13 @@
       "source": "git-upload",
       "sourceCommit": "03553a524a315b11f72218397be3d918265b37a6",
       "sourcePath": "pdf/iktQ26.pdf"
+    },
+    "pdf/iktQ27.pdf": {
+      "addedAt": "2026-12-29T23:46:00+04:00",
+      "note": "Maintainer-supplied timestamp; not inferred from a Git upload.",
+      "source": "explicit",
+      "sourceCommit": null,
+      "sourcePath": "pdfs.js"
     },
     "pdf/iktmidterm25-26.pdf": {
       "addedAt": "2026-11-14T22:00:19+04:00",
@@ -743,6 +771,13 @@
       "source": "git-upload",
       "sourceCommit": "03553a524a315b11f72218397be3d918265b37a6",
       "sourcePath": "pdf/karyeraQ26.pdf"
+    },
+    "pdf/karyeraQ27.pdf": {
+      "addedAt": "2026-12-29T23:46:00+04:00",
+      "note": "Maintainer-supplied timestamp; not inferred from a Git upload.",
+      "source": "explicit",
+      "sourceCommit": null,
+      "sourcePath": "pdfs.js"
     },
     "pdf/korporativmaliyye1.pdf": {
       "addedAt": "2026-06-30T16:53:31+04:00",
@@ -1083,6 +1118,13 @@
       "sourceCommit": "589820edba935f549b03304a3521c9d2e019c1ea",
       "sourcePath": "pdf/mulkimudafieQ26.pdf"
     },
+    "pdf/mulkimudafieQ27.pdf": {
+      "addedAt": "2026-12-29T23:46:00+04:00",
+      "note": "Maintainer-supplied timestamp; not inferred from a Git upload.",
+      "source": "explicit",
+      "sourceCommit": null,
+      "sourcePath": "pdfs.js"
+    },
     "pdf/mulkimudafieY24.pdf": {
       "addedAt": "2026-04-22T11:24:59+04:00",
       "catalogFirst": {
@@ -1182,6 +1224,13 @@
       "note": "Date is the first catalog reference, not a verified remote upload time.",
       "source": "git-catalog",
       "sourceCommit": "3cad3e94f6b187cbcb95015575b64e203efcb690",
+      "sourcePath": "pdfs.js"
+    },
+    "pdf/reqemsaliqtQ27.pdf": {
+      "addedAt": "2026-12-29T23:46:00+04:00",
+      "note": "Maintainer-supplied timestamp; not inferred from a Git upload.",
+      "source": "explicit",
+      "sourceCommit": null,
       "sourcePath": "pdfs.js"
     },
     "pdf/reqemsaliqtkollek1.pdf": {
@@ -1557,6 +1606,13 @@
       "sourceCommit": "03553a524a315b11f72218397be3d918265b37a6",
       "sourcePath": "pdf/xcraQ26.pdf"
     },
+    "pdf/xcraQ27.pdf": {
+      "addedAt": "2026-12-29T23:46:00+04:00",
+      "note": "Maintainer-supplied timestamp; not inferred from a Git upload.",
+      "source": "explicit",
+      "sourceCommit": null,
+      "sourcePath": "pdfs.js"
+    },
     "pdf/xdiakcomplainletter.pdf": {
       "addedAt": "2026-11-09T17:47:57+04:00",
       "note": "Maintainer-supplied timestamp; not inferred from a Git upload.",
@@ -1616,6 +1672,6 @@
       "sourcePath": "pdf/yonetimorganizasyonQ25.pdf"
     }
   },
-  "recordCount": 174,
+  "recordCount": 182,
   "schemaVersion": 1
 }

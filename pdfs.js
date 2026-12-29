@@ -138,6 +138,13 @@ const data = {
           { name: "Biznes Hüququ", file: "bizneshuququkollek1.pdf", pdfType: "midterm", addedAt: "2026-11-09T18:10:41+04:00" }
         ]
       },
+      "Davranış iqtisadiyyatı": {
+        type: "test",
+        code: "00221",
+        pdfs: [
+          { name: "Davranış İqtisadiyyatı Q26", file: "davranisiqtQ26.pdf", pdfType: "semester", addedAt: "2026-12-29T23:46:00+04:00" }
+        ]
+      },
       "Dövlət maliyyəsi": {
         type: "test",
         code: "00246",
@@ -185,7 +192,8 @@ const data = {
           { name: "Əməyin İqtisadiyyatı", file: "emekkollek1.pdf", pdfType: "midterm", addedAt: "2026-04-11T23:06:15+04:00" },
           { name: "Əməyin İqtisadiyyatı", file: "emekkollek2.pdf", pdfType: "midterm", addedAt: "2026-11-02T20:25:10+04:00" },
           { name: "Əməyin İqtisadiyyatı", file: "emekkollek3.pdf", pdfType: "midterm", addedAt: "2026-11-09T17:47:10+04:00" },
-          { name: "Əməyin İqtisadiyyatı", file: "emekkollek4.pdf", pdfType: "midterm", addedAt: "2026-11-19T20:05:00+04:00" }
+          { name: "Əməyin İqtisadiyyatı", file: "emekkollek4.pdf", pdfType: "midterm", addedAt: "2026-11-19T20:05:00+04:00" },
+          { name: "Əməyin İqtisadiyyatı — 2026 (sual-cavab)", file: "emek3.pdf", pdfType: "semester", addedAt: "2026-12-29T23:46:00+04:00" }
         ]
       },
       "Ətraf mühitin iqtisadiyyatı": {
@@ -197,6 +205,13 @@ const data = {
           { name: "Ətraf Mühitin İqtisadiyyatı", file: "emi3.pdf", pdfType: "semester", addedAt: "2026-10-08T15:48:45+04:00" },
           { name: "Ətraf Mühitin İqtisadiyyatı", file: "emikollek1.pdf", pdfType: "midterm", addedAt: "2026-04-11T13:34:34+04:00" },
           { name: "Ətraf Mühitin İqtisadiyyatı", file: "emikollek2.pdf", pdfType: "midterm", addedAt: "2026-04-11T13:34:34+04:00" }
+        ]
+      },
+      "Fəlsəfə": {
+        type: "test",
+        code: "00341",
+        pdfs: [
+          { name: "Fəlsəfə Y26", file: "felsefeY26.pdf", pdfType: "semester", addedAt: "2026-12-29T23:46:00+04:00" }
         ]
       },
       "Firmanın iqtisadiyyatı": {
@@ -276,7 +291,8 @@ const data = {
         type: "test",
         code: "00056",
         pdfs: [
-          { name: "Xətti Cəbr və Riyazi Analiz Q26", file: "xcraQ26.pdf", pdfType: "semester", addedAt: "2026-04-10T22:09:52+04:00" }
+          { name: "Xətti Cəbr və Riyazi Analiz Q26", file: "xcraQ26.pdf", pdfType: "semester", addedAt: "2026-04-10T22:09:52+04:00" },
+          { name: "Xətti Cəbr və Riyazi Analiz Q27", file: "xcraQ27.pdf", pdfType: "semester", addedAt: "2026-12-29T23:46:00+04:00", code: "00057" }
         ]
       },
       "İdarəetmə uçotu": {
@@ -292,6 +308,7 @@ const data = {
         pdfs: [
           { name: "İKT - Baza Kompüter Bilikləri Q25", file: "iktQ25.pdf", pdfType: "semester", addedAt: "2026-04-22T11:24:59+04:00" },
           { name: "İKT - Baza Kompüter Bilikləri Q26", file: "iktQ26.pdf", pdfType: "semester", addedAt: "2026-04-10T22:09:52+04:00" },
+          { name: "İKT - Baza Kompüter Bilikləri Q27", file: "iktQ27.pdf", pdfType: "semester", addedAt: "2026-12-29T23:46:00+04:00" },
           { name: "İKT — kollekvium 2025–2026", file: "iktmidterm25-26.pdf", pdfType: "midterm", addedAt: "2026-11-14T22:00:19+04:00" }
         ]
       },
@@ -332,7 +349,8 @@ const data = {
         code: "01223",
         pdfs: [
           { name: "Karyera Planlaması Q25", file: "karyeraQ25.pdf", pdfType: "semester", addedAt: "2026-04-22T11:24:59+04:00" },
-          { name: "Karyera Planlaması Q26", file: "karyeraQ26.pdf", pdfType: "semester", addedAt: "2026-04-10T22:09:52+04:00" }
+          { name: "Karyera Planlaması Q26", file: "karyeraQ26.pdf", pdfType: "semester", addedAt: "2026-04-10T22:09:52+04:00" },
+          { name: "Karyera Planlaması Q27", file: "karyeraQ27.pdf", pdfType: "semester", addedAt: "2026-12-29T23:46:00+04:00" }
         ]
       },
       "Korporativ maliyyə": {
@@ -449,6 +467,7 @@ const data = {
           { name: "Mülki Müdafiə B26 — mövzu 1–8", file: "mulkimudafieB26.pdf", pdfType: "semester", addedAt: "2026-11-19T20:05:00+04:00" },
           { name: "Mülki Müdafiə Q23", file: "mulkimudafieQ23.pdf", pdfType: "semester", addedAt: "2026-04-22T23:06:04+04:00" },
           { name: "Mülki Müdafiə Q26", file: "mulkimudafieQ26.pdf", pdfType: "semester", addedAt: "2026-04-22T11:24:59+04:00" },
+          { name: "Mülki Müdafiə Q27", file: "mulkimudafieQ27.pdf", pdfType: "semester", addedAt: "2026-12-29T23:46:00+04:00" },
           { name: "Mülki Müdafiə Y24", file: "mulkimudafieY24.pdf", pdfType: "semester", addedAt: "2026-04-22T11:24:59+04:00" },
           { name: "Mülki Müdafiə Y25", file: "mulkimudafieY25.pdf", pdfType: "semester", addedAt: "2026-10-08T15:52:26+04:00" }
         ]
@@ -475,7 +494,8 @@ const data = {
           { name: "Rəqəmsal İqtisadiyyat", file: "reqemsaliqt1.pdf", pdfType: "semester", addedAt: "2026-10-08T21:54:53+04:00" },
           { name: "Rəqəmsal İqtisadiyyat", file: "reqemsaliqtkollek1.pdf", pdfType: "midterm", addedAt: "2026-10-31T14:48:53+04:00" },
           { name: "Rəqəmsal İqtisadiyyat", file: "reqemsaliqtkollek2.pdf", pdfType: "midterm", addedAt: "2026-10-31T14:48:52+04:00" },
-          { name: "Rəqəmsal İqtisadiyyat", file: "reqemsaliqtkollek3.pdf", pdfType: "midterm", addedAt: "2026-10-31T14:48:51+04:00" }
+          { name: "Rəqəmsal İqtisadiyyat", file: "reqemsaliqtkollek3.pdf", pdfType: "midterm", addedAt: "2026-10-31T14:48:51+04:00" },
+          { name: "Rəqəmsal İqtisadiyyat Q27", file: "reqemsaliqtQ27.pdf", pdfType: "semester", addedAt: "2026-12-29T23:46:00+04:00", type: "test" }
         ]
       },
       "Riyaziyyat-1": {
