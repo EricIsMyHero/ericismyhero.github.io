@@ -120,7 +120,8 @@ const data = {
         type: "test",
         code: "00175",
         pdfs: [
-          { name: "Beynəlxalq menecment Q26", file: "beynelxalqmenecmentQ26.pdf", pdfType: "semester", addedAt: "2026-11-19T20:05:00+04:00" }
+          { name: "Beynəlxalq menecment Q26", file: "beynelxalqmenecmentQ26.pdf", pdfType: "semester", addedAt: "2026-11-19T20:05:00+04:00" },
+          { name: "Beynəlxalq menecment Q27", file: "beynelxalqmenecmentQ27.pdf", pdfType: "semester", addedAt: "2026-12-30T00:06:24+04:00" }
         ]
       },
       "Bilgi işlem teknolojileri": {
@@ -516,7 +517,15 @@ const data = {
         type: "test",
         code: "00758",
         pdfs: [
-          { name: "Sahibkarlığın əsasları və biznesə giriş 2025", file: "sahibakarlıqınesaslari25.pdf", pdfType: "practice", addedAt: "2026-11-14T22:00:19+04:00" }
+          { name: "Sahibkarlığın əsasları və biznesə giriş 2025", file: "sahibakarlıqınesaslari25.pdf", pdfType: "practice", addedAt: "2026-11-14T22:00:19+04:00" },
+          { name: "Sahibkarlığın əsasları və biznesə giriş Q27", file: "sahibkarliqQ27.pdf", pdfType: "semester", addedAt: "2026-12-30T00:06:24+04:00" }
+        ]
+      },
+      "Sərt bacarıqlar (Hard skills)": {
+        type: "test",
+        code: "01225",
+        pdfs: [
+          { name: "Hard Skills Q27", file: "hardskillsQ27.pdf", pdfType: "semester", addedAt: "2026-12-30T00:06:24+04:00" }
         ]
       },
       "Sosial iş təcrübəsində etik prinsiplər": {
