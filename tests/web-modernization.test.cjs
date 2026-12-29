@@ -82,7 +82,15 @@ test('Unepoly delegates Three.js UUIDs to Web Crypto and supports older WebViews
   const crypto = { getRandomValues: buffer => buffer.fill(255) };
   const context = vm.createContext({ crypto });
   vm.runInContext(html.slice(start, end), context);
-  const uuid = context.THREE.MathUtils.generateUUID;
+  const { MathUtils, Vector3 } = context.THREE;
+  const uuid = MathUtils.generateUUID;
+  const visualSample = () => [
+    MathUtils.seededRandom(42), MathUtils.randInt(1, 6), MathUtils.randFloat(0, 1),
+    ...new Vector3().random().toArray(), ...new Vector3().randomDirection().toArray()
+  ];
+  const sample = visualSample();
+  assert(sample.every(Number.isFinite));
+  assert.deepEqual(visualSample(), sample);
   assert.equal(uuid(), 'ffffffff-ffff-4fff-bfff-ffffffffffff');
   crypto.randomUUID = () => '12345678-1234-4321-8123-123456789abc';
   assert.equal(uuid(), crypto.randomUUID());
@@ -101,10 +109,13 @@ test('Unepoly rolls and shuffles reject leftover values and cover every bucket',
   const start = html.indexOf('function randomIndex(');
   vm.runInContext(html.slice(start, html.indexOf('console.warn', start)), context);
   vm.runInContext(html.slice(html.indexOf('const shuffledIndices ='), html.indexOf('function persist()')), context);
-  const width = Math.floor(2 ** 32 / 6);
-  draws.push(6 * width, 0xffffffff);
+  assert.equal(context.randomIndex(1), 0);
+  assert.throws(() => context.randomIndex(2 ** 32 + 1), /Invalid range/);
+  draws.push(0xffffffff);
+  assert.equal(context.randomIndex(2 ** 32), 0xffffffff);
   for (let i = 0; i < 6; i++) {
-    draws.push(i * width, (i + 1) * width - 1);
+    // Reject both unused three-bit patterns, then accept each face.
+    draws.push(6, 7, i, 0xfffffff8 + i);
     assert.equal(context.rollDie(), i + 1);
     assert.equal(context.rollDie(), i + 1);
   }

@@ -31,3 +31,33 @@ jobs:
           find scripts ai-vercel tools admin-panel -path '*/node_modules' -prune -o \( -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -n1 node --check
           node --check sw.js
           node --check offline-assets.js
+  unepoly-codeql:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      security-events: read
+    steps:
+      - name: Verify Unepoly randomness alerts after JavaScript analysis
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY/code-scanning"
+          for attempt in {1..40}; do
+            analyses=$(gh api "$api/analyses?ref=$GITHUB_REF&tool_name=CodeQL&per_page=50")
+            if jq -e --arg sha "$GITHUB_SHA" 'any(.[];
+              .commit_sha == $sha and ((.category // "") | contains("javascript-typescript"))
+              and (.error == "" or .error == null))' <<< "$analyses" >/dev/null; then
+              gh api --paginate "$api/alerts?ref=$GITHUB_REF&state=open&tool_name=CodeQL&per_page=100" |
+                jq -es 'length > 0 and (add | map(select(
+                  .most_recent_instance.location.path == "games/unepoly/index.html" and
+                  (.rule.id == "js/biased-cryptographic-random" or .rule.id == "js/insecure-randomness")
+                )) | length == 0)'
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::No completed JavaScript analysis for this commit."
+          exit 1
