@@ -1,0 +1,50 @@
+name: Check December R2 materials
+on:
+  push:
+    branches: [check-r2-dec29]
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify pdf/xcraQ27.pdf
+        if: always()
+        run: |
+          curl -fsS --max-time 70 'https://pub-2179773f096a4b76a772ec1317daec99.r2.dev/pdf/xcraQ27.pdf' -o material.pdf
+          echo 'f5b014d3132d657d854cb5398984eaed462881f9ebf4fd1da39dfe974c061e15  material.pdf' | sha256sum -c -
+      - name: Verify pdf/mulkimudafieQ27.pdf
+        if: always()
+        run: |
+          curl -fsS --max-time 70 'https://pub-2179773f096a4b76a772ec1317daec99.r2.dev/pdf/mulkimudafieQ27.pdf' -o material.pdf
+          echo 'ace19048fc223766c82878b8d8ccc5206b87e50bc90aef7d5b05daaa76b397d1  material.pdf' | sha256sum -c -
+      - name: Verify pdf/karyeraQ27.pdf
+        if: always()
+        run: |
+          curl -fsS --max-time 70 'https://pub-2179773f096a4b76a772ec1317daec99.r2.dev/pdf/karyeraQ27.pdf' -o material.pdf
+          echo 'c78ca7b1ca74d4461ffdb7476b44cf80a45b6fa6a237bc39b7b0cdff94e00a98  material.pdf' | sha256sum -c -
+      - name: Verify pdf/davranisiqtQ26.pdf
+        if: always()
+        run: |
+          curl -fsS --max-time 70 'https://pub-2179773f096a4b76a772ec1317daec99.r2.dev/pdf/davranisiqtQ26.pdf' -o material.pdf
+          echo '1eee0711e53ca2067f0ee16d5b16e91b39261f7345102be569e2ce40dc5cc16f  material.pdf' | sha256sum -c -
+      - name: Verify pdf/felsefeY26.pdf
+        if: always()
+        run: |
+          curl -fsS --max-time 70 'https://pub-2179773f096a4b76a772ec1317daec99.r2.dev/pdf/felsefeY26.pdf' -o material.pdf
+          echo '900cb046b393678eeed431bb23241cd7fe63e7943f7141766cf0270ccf1794a6  material.pdf' | sha256sum -c -
+      - name: Verify pdf/reqemsaliqtQ27.pdf
+        if: always()
+        run: |
+          curl -fsS --max-time 70 'https://pub-2179773f096a4b76a772ec1317daec99.r2.dev/pdf/reqemsaliqtQ27.pdf' -o material.pdf
+          echo '1c7df32f87f9286c18890f4f309d61e1ede95f26d24f36985ab6fb6a386bfcea  material.pdf' | sha256sum -c -
+      - name: Verify pdf/iktQ27.pdf
+        if: always()
+        run: |
+          curl -fsS --max-time 70 'https://pub-2179773f096a4b76a772ec1317daec99.r2.dev/pdf/iktQ27.pdf' -o material.pdf
+          echo '7fed7cf5b4ba8d6d6be563e6a392984a16630173a3a83de45f06bdb1943cf89c  material.pdf' | sha256sum -c -
+      - name: Verify pdf/emek3.pdf
+        if: always()
+        run: |
+          curl -fsS --max-time 70 'https://pub-2179773f096a4b76a772ec1317daec99.r2.dev/pdf/emek3.pdf' -o material.pdf
+          echo '7a12e30ce031c964224e936b5c15c69fe8c9895b5a61e0156be736d6dba73de8  material.pdf' | sha256sum -c -
