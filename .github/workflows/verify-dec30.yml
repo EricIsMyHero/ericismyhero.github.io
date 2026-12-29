@@ -1,0 +1,25 @@
+name: Check December R2 materials
+on:
+  push:
+    branches: [check-r2-dec30]
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify pdf/hardskillsQ27.pdf
+        if: always()
+        run: |
+          curl -fsS --max-time 70 'https://pub-2179773f096a4b76a772ec1317daec99.r2.dev/pdf/hardskillsQ27.pdf' -o material.pdf
+          echo 'c2cee581c653249ea4be8c49789c9d33c8db0c0a574c16f7278df9d49a17598d  material.pdf' | sha256sum -c -
+      - name: Verify pdf/sahibkarliqQ27.pdf
+        if: always()
+        run: |
+          curl -fsS --max-time 70 'https://pub-2179773f096a4b76a772ec1317daec99.r2.dev/pdf/sahibkarliqQ27.pdf' -o material.pdf
+          echo '283a496259aa21cc3832b2cb976f10a9a836424ee71d474e1196bbaba4f0a66f  material.pdf' | sha256sum -c -
+      - name: Verify pdf/beynelxalqmenecmentQ27.pdf
+        if: always()
+        run: |
+          curl -fsS --max-time 70 'https://pub-2179773f096a4b76a772ec1317daec99.r2.dev/pdf/beynelxalqmenecmentQ27.pdf' -o material.pdf
+          echo '82af1fe978a95394eef4b94e5f054a590c20377a7ef97f0aea78d69b4f667afa  material.pdf' | sha256sum -c -
