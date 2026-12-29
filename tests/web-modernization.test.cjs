@@ -73,21 +73,43 @@ test('splash uses the first supported URL override and removes the early error l
   assert.equal(events.size, 0);
 });
 
-test('Unepoly uses Web Crypto for Three.js UUIDs and keeps rolls in range', () => {
+test('Unepoly delegates Three.js UUIDs to Web Crypto and supports older WebViews', () => {
   const html = fs.readFileSync('games/unepoly/index.html', 'utf8');
   assert.equal(html.includes('Math.random('), false);
-  const start = html.indexOf('function secureRandomUnit()');
+  const start = html.indexOf('function secureUUID()');
   const end = html.indexOf('</script>', start);
   assert(start >= 0 && end > start);
-  let word = 0, calls = 0;
-  const context = vm.createContext({
-    crypto: { getRandomValues(buffer) { calls++; return buffer.fill(word); } }
-  });
+  const crypto = { getRandomValues: buffer => buffer.fill(255) };
+  const context = vm.createContext({ crypto });
   vm.runInContext(html.slice(start, end), context);
-  assert.equal(context.secureRandomUnit(), 0);
-  word = 0xffffffff;
-  assert.equal(Math.floor(context.secureRandomUnit() * 6) + 1, 6);
-  const before = calls;
-  assert.match(context.THREE.MathUtils.generateUUID(), /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
-  assert(calls > before);
+  const uuid = context.THREE.MathUtils.generateUUID;
+  assert.equal(uuid(), 'ffffffff-ffff-4fff-bfff-ffffffffffff');
+  crypto.randomUUID = () => '12345678-1234-4321-8123-123456789abc';
+  assert.equal(uuid(), crypto.randomUUID());
+  assert.equal(new context.THREE.Object3D().uuid, crypto.randomUUID());
+});
+
+test('Unepoly rolls and shuffles reject leftover values and cover every bucket', () => {
+  const html = fs.readFileSync('games/unepoly/index.html', 'utf8');
+  const draws = [];
+  const context = vm.createContext({
+    crypto: { getRandomValues(buffer) {
+      assert(draws.length, 'Unexpected extra draw');
+      return buffer.fill(draws.shift());
+    } }
+  });
+  const start = html.indexOf('function randomIndex(');
+  vm.runInContext(html.slice(start, html.indexOf('console.warn', start)), context);
+  vm.runInContext(html.slice(html.indexOf('const shuffledIndices ='), html.indexOf('function persist()')), context);
+  const width = Math.floor(2 ** 32 / 6);
+  draws.push(6 * width, 0xffffffff);
+  for (let i = 0; i < 6; i++) {
+    draws.push(i * width, (i + 1) * width - 1);
+    assert.equal(context.rollDie(), i + 1);
+    assert.equal(context.rollDie(), i + 1);
+  }
+  draws.push(0xffffffff, 0, 0xffffffff);
+  assert.deepEqual([...vm.runInContext('shuffledIndices([0,1,2])', context)], [2,1,0]);
+  assert.equal(draws.length, 0);
+  assert.throws(() => context.randomIndex(0), /Invalid range/);
 });
