@@ -18,6 +18,7 @@
       ['tests', ['academic']],
       ['gpa', ['academic', 'tools']],
       ['requests', ['academic']],
+      ['academy', ['academic']],
       ['curriculum', ['academic', 'planning']],
     ] },
     { key: 'functionsResourcesGroup', items: [
@@ -66,8 +67,8 @@
     return Object.fromEntries(allIds.map(id => [id, Number.isSafeInteger(counts[id]) && counts[id] > 0 ? counts[id] : 0]));
   }
 
-  // The home editor and the directory share the same approved destinations and icons.
-  U.shortcutEntries = groups.flatMap(group => group.items.map(([id]) => entries.get(id)));
+  // Keep the academy in the directory only.
+  U.shortcutEntries = groups.flatMap(group => group.items.filter(([id]) => id !== 'academy').map(([id]) => entries.get(id)));
 
   function render() {
     const terms = normAz(search.value).split(' ').filter(Boolean);

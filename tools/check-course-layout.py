@@ -143,13 +143,13 @@ def check(browser, width):
     expect(page.locator('#notifBtn')).to_be_visible()
     expect(general.locator('a[href="#/support"]:visible')).to_have_count(0 if desktop else 1)
     page.goto('http://localhost/?splash=off#/functions')
-    expect(page.locator('#functionsList .function-card')).to_have_count(17 if desktop else 18)
+    expect(page.locator('#functionsList .function-card')).to_have_count(18 if desktop else 19)
     groups = page.locator('#functionsList .functions-group')
     expect(groups.locator('h3')).to_have_text([
         'Tədris və akademik', 'Faydalı alətlər və karyera', 'İnteraktiv öyrənmə', 'Dərsdənkənar', 'Digər'])
     assert groups.evaluate_all('''els => els.map(el =>
         Array.from(el.querySelectorAll('a'), a => a.dataset.functionId))''') == [
-        ['tests', 'gpa', 'requests', 'curriculum'], ['compass', 'career', 'student-plus', 'timer'],
+        ['tests', 'gpa', 'requests', 'academy', 'curriculum'], ['compass', 'career', 'student-plus', 'timer'],
         ['missions', 'forest', 'aquarium', 'atlas'], ['games', 'arena-records'],
         ['courses', 'favorites'] + ([] if desktop else ['support']) + ['dashboard']]
     filters = page.locator('.functions-filters button')

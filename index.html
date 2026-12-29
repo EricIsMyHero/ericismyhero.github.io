@@ -173,6 +173,7 @@
   </script>
 <link rel="stylesheet" href="styles/missions.css?v=cards-1">
 <link rel="stylesheet" href="styles/campus.css?v=1">
+<link rel="stylesheet" href="styles/academy.css?v=1">
 <link rel="stylesheet" href="styles/atlas.css?v=1">
 <link rel="stylesheet" href="styles/forest.css?v=1">
 <link rel="stylesheet" href="styles/aquarium.css?v=dash-icons-1">
@@ -323,6 +324,7 @@
     <symbol id="i-id-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><circle cx="8" cy="10" r="2"/><path d="M5 16a3 3 0 0 1 6 0m3-6h4m-4 4h4"/></symbol>
     <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 4a1 1 0 0 1 1-1h6.6a2 2 0 0 1 1.4.6l8.5 8.5a2 2 0 0 1 0 2.8l-5.6 5.6a2 2 0 0 1-2.8 0L3.6 12A2 2 0 0 1 3 10.6z"/><circle cx="7.5" cy="7.5" r=".75"/></symbol>
     <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="M10 9l5 3-5 3z"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
     <symbol id="i-pause" viewBox="0 0 24 24"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></symbol>
     <symbol id="i-skip-forward" viewBox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" x2="19" y1="5" y2="19"/></symbol>
@@ -1099,6 +1101,9 @@
       <!-- ── DASHBOARD ──────────────────────────────────────────────── -->
       <div id="main-missions" class="main-tab is-hidden" data-route="missions">
         <div class="container screen" id="missionRoot"></div>
+      </div>
+      <div id="main-academy" class="main-tab is-hidden" data-route="academy">
+        <div class="container screen" id="academyRoot"></div>
       </div>
       <div id="main-atlas" class="main-tab is-hidden" data-route="atlas">
         <div class="container screen" id="atlasRoot"></div>
@@ -2567,7 +2572,7 @@
 <script src="data/material-identities.js?v=20261114-catalog"></script>
 <script src="pdfs.js?v=20261114-majors"></script>
 <script src="scripts/i18n.js?v=compact-actions-1"></script>
-<script src="scripts/i18n-app.js?v=references-1"></script>
+<script src="scripts/i18n-app.js?v=academy-1"></script>
 <script src="scripts/data-utils.js?v=campus-1"></script>
 <script src="scripts/study-data.js?v=cards-1"></script>
 <script src="scripts/ui.js?v=regions-1"></script>
@@ -2594,7 +2599,7 @@
 <script src="scripts/curriculum-ready.js?v=1"></script>
 <script src="scripts/badges.js?v=dashboard-2"></script>
 <script src="scripts/timer.js?v=day-1"></script>
-<script src="scripts/app-core.js?v=week-1"></script>
+<script src="scripts/app-core.js?v=academy-1"></script>
 <script src="scripts/search-index.js?v=1"></script>
 <script src="scripts/learning.js?v=desk-1"></script>
 <script src="data/reader-pilot.js?v=1"></script>
@@ -2604,7 +2609,7 @@
 <script src="data/compass-catalog.js?v=20261122-routes"></script>
 <script src="scripts/compass.js?v=search-1"></script>
 <script src="scripts/career.js?v=local-find-1"></script>
-<script src="scripts/function-directory.js?v=atlas-1"></script>
+<script src="scripts/function-directory.js?v=academy-1"></script>
 <script src="data/student-offers.js?v=20261122-offers"></script>
 <script src="data/student-offers-catalog.js?v=20261122-offers"></script>
 <script src="data/student-offer-details.js?v=20261122-offers"></script>
@@ -2619,7 +2624,7 @@
 <script src="scripts/push.js?v=compact-actions-1"></script>
 <script src="scripts/auth-dialog.js?v=20261112"></script>
 <script src="scripts/site-enhancements.js?v=20261120-policies"></script>
-<script src="scripts/policies.js?v=student-1"></script>
+<script src="scripts/policies.js?v=academy-1"></script>
 <script type="module" src="scripts/local-ai-check.mjs?v=2"></script>
 <script type="module" src="scripts/qwen-review.mjs?v=hybrid-1"></script>
 <script type="module" src="scripts/offline-written.mjs?v=1"></script>
@@ -2630,11 +2635,12 @@
 <script src="scripts/smart-practice.js?v=1"></script>
 <script src="scripts/planner-core.js?v=personal-1"></script>
 <script src="scripts/planner.js?v=personal-1"></script>
-<script src="scripts/account.js?v=smart-1"></script>
+<script src="scripts/account.js?v=academy-1"></script>
 <script src="scripts/offline-library.js?v=1"></script>
 <script src="scripts/campus.js?v=1"></script>
 <script src="scripts/mission-rules.js?v=cards-1"></script>
 <script src="scripts/missions.js?v=cards-1"></script>
+<script src="scripts/academy.js?v=1"></script>
 <script type="module" src="scripts/atlas.mjs?v=study-1"></script>
 <script src="scripts/forest.js?v=study-1"></script>
 <script src="scripts/aquarium.js?v=dash-icons-1"></script>
