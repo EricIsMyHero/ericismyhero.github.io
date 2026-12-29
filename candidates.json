@@ -613,8 +613,2803 @@
       "Kesma IBEC"
     ]
   ],
-  "Ali riyaziyyat": "fetch failed",
-  "Maliyyə uçotu": "fetch failed",
-  "Vergi dərsləri": "fetch failed",
-  "Fizika mühazirə": "fetch failed"
+  "Ali riyaziyyat": [
+    [
+      "PL-XmXbjgvnMnHJquutRfUVMuDGvqegMUe",
+      "Ali Riyaziyyat",
+      "Riyaziyyat Dərsləri YA"
+    ],
+    [
+      "PLdTqiKKeIy09SKEDY1vY_yVUkrH8nh8OI",
+      "Ali Riyaziyyat dərsləri. Riyazi analiz",
+      "Fatimə Məmmədova Riyaziyyat"
+    ],
+    [
+      "PLJR8BONp_m3rsDEJpJHjJQzH7Nrl4tWxE",
+      "Riyazi Analiz",
+      "Məhəmməd İmanquliyev"
+    ],
+    [
+      "PLrGVf047uge3jNYII4CyN_E_EjL_lJA8x",
+      "ders1.1",
+      "NDNV SALEH"
+    ],
+    [
+      "PLw_cadTJKWd_uKkSsHcj1JVHWZ3lSv0EI",
+      "Ali Cəbr",
+      "MATH With Iskender"
+    ],
+    [
+      "PL2Q_xIy7h6SNlZZMtfLTSJmc3Cv4LPBSo",
+      "ALİ RİYAZİYYAT",
+      "Math - X Channel"
+    ],
+    [
+      "PL-XmXbjgvnMmTsDcmCIDL44bbOWwSyZnN",
+      "Matris və Determinant",
+      "Riyaziyyat Dərsləri YA"
+    ],
+    [
+      "PL4TjijOcdOQwqSZbl-W7HIV2pj8fP5Ux1",
+      "Riyayat",
+      "Turan Fetullayev"
+    ],
+    [
+      "PLrGVf047uge0mHEE8_rFD1EYQHwOL2a6F",
+      "ders1.2",
+      "NDNV SALEH"
+    ],
+    [
+      "PLrGVf047uge088iUkplPYY8rGlv_PlasL",
+      "ders.son",
+      "NDNV SALEH"
+    ],
+    [
+      "PL2bMGvqI_f7lGe6QkcYLlyAyvIlpYOuQv",
+      "Ehtimal Nəzəriyyəsi və Riyazi Statistika",
+      "E-LEARN ACADEMY"
+    ],
+    [
+      "PLSra4W5jGcl4TlGeuLmdqvtRKj4FL87-P",
+      "Dərs 2",
+      "Ayxan Aliyev"
+    ]
+  ],
+  "Maliyyə uçotu": [
+    [
+      "PLotex7biigl3-UEvONaQHLTjha8DBxwEZ",
+      "Maliyyə uçotu",
+      "Famil Rəhmətov"
+    ],
+    [
+      "PLWT8V2RhfzxYwEZDv6Ol32p1rzimdMowW",
+      "Maliyyə uçotu",
+      "Qayə Araşdırma Mərkəzi"
+    ],
+    [
+      "PLHftl_613vZWLCgvfV8NYFDWWafbi9UKW",
+      "Mühasibat uçotu",
+      "Sumqayıt Dövlət Universiteti"
+    ],
+    [
+      "PLotex7biigl0S6VFY-SOOSIEOoiqWIrzK",
+      "PRAKTİKİ MÜHASİBAT UÇOTU",
+      "Famil Rəhmətov"
+    ],
+    [
+      "PLdqP-_kyALBxK9vdjpbkudYQWwjEko2GW",
+      "Mühasibatlıq",
+      "Afiyaddin Shukurlu"
+    ],
+    [
+      "PLA59dRLfobH4ZXknl9TQp6TqnYVErx-Gk",
+      "Maliyyə 101 - Maliyyə başlanğıc dərsi",
+      "Maliyyə otağı"
+    ],
+    [
+      "PLMaJA1Jd2_GQhh2NS5VxdfhfeFx3zPfg2",
+      "Maliyyə uçotu (ACCA F3, CIMA və digər maliyyə imtahanlarına hazırlaşanlar üçün)",
+      "SRR-Study"
+    ],
+    [
+      "PLQJTMbFXbn4W-Ka1MsRioQPjW16RW7jJA",
+      "Mühasibat uçotu",
+      "DMA №01"
+    ],
+    [
+      "PLSaLQUQqt5VUGaKieD3fQDGS3q2BCrZbw",
+      "Mühasibat uçotu - 2025",
+      "Rashad Pashayev"
+    ],
+    [
+      "PLTz1SpG3fYalJWMZkEEwytRoq9O4YfD5U",
+      "Mühasibat uçotu dərs materialları 2022",
+      "Orxan Veliyev"
+    ],
+    [
+      "PLCxHdVLk6cL2qy_5SHvr3PqgvQnARrxy_",
+      "Ictimai Sektor üçün Mühasibat Uçotunun Əsasları",
+      "İATM"
+    ],
+    [
+      "PLyuEdWq_Z2HGDoPA8pAU2z6mof8MtWuP_",
+      "Mühasibat ucot videoları, yeni başlayanlar ücün (Financial Accounting ACCA F3 FA)",
+      "Tural Asadov"
+    ]
+  ],
+  "Vergi dərsləri": [
+    [
+      "PLa1Ad_Nqt2yoSZad7kM-K39KmcXNgIOYv",
+      "VERGİ DƏRSİ",
+      "Dövlət Vergi Xidməti"
+    ],
+    [
+      "PLkynwgQUZdSxlors2cBuALkPqCAbnvQN1",
+      "Vergi dərsləri",
+      "Nemət Quliyev"
+    ],
+    [
+      "PLWT8V2RhfzxYU9OxUxZEqWPw-ClaDh0Wv",
+      "Vergi Uçotu Qanunvericiliyi",
+      "Qayə Araşdırma Mərkəzi"
+    ],
+    [
+      "PLQoaJ5VXRZLCb_LL7MFMEldNtLLs27MZ0",
+      "PMS vergi",
+      "Xaliq AMRAHOV"
+    ],
+    [
+      "PLCxHdVLk6cL1bxPkzyh7m0vynS6OycFgy",
+      "Radil Fətullayev | Mühasibatlıq dərsləri",
+      "İATM"
+    ],
+    [
+      "PL3222nm1YvtuxKRR0V-TUIY-HoAFSOyfZ",
+      "VERGİ QƏBUL SUALLARIN İZAHI- vergi məntiq sualların izahı",
+      "Məntiq Atalin Əhmədov"
+    ],
+    [
+      "PLdqP-_kyALBxK9vdjpbkudYQWwjEko2GW",
+      "Mühasibatlıq",
+      "Afiyaddin Shukurlu"
+    ],
+    [
+      "PL-zagYjAo9ZPxUwjrIDIfF_TfUpYRTXk9",
+      "Mühasibat",
+      "Nail Qurbanov"
+    ],
+    [
+      "PLsG1tiTANTDCxNnHGCAahfbnHTSp_mW89",
+      "vergi",
+      "Gülnarə Nəsirova"
+    ],
+    [
+      "PLiATbZaWX8kP-APb7LnIqeZuw3j9pUY6j",
+      "Vergi",
+      "Ceyhun Abbasov"
+    ],
+    [
+      "PLw7Q3tcpxNryuc6V5fU51lpWgkm34wmrf",
+      "Mühasibat uçotu dərsləri",
+      "Aysel Azeri"
+    ],
+    [
+      "PLF1zE2rSvXC8W98dt_9GTrVu7uckZ8il6",
+      "Vergi",
+      "Khayala Galandarli"
+    ]
+  ],
+  "Fizika mühazirə": [
+    [
+      "PLBlqgCN7ZAX6D1UVQ1gWUC8_C-SvA14PI",
+      "Fizika",
+      "Riyaziyyat hər kəs üçün"
+    ],
+    [
+      "PL09142AAB4801E077",
+      "Kvantumfizika, Kvantummechanika: A TELJES Fizika C3 tárgy, BME MSc villamosmérnöki tárgy",
+      "Ákos Gulyás"
+    ],
+    [
+      "PLUYrwHK6EPzhIFyl9RQctNinwDIKvOEx3",
+      "Fizika",
+      "Galaktika o'quv markazi"
+    ],
+    [
+      "PLh4vpDsvl-8Kmbzb5cEyHHmzVJadVyvy0",
+      "Physique - Terminale S - Mécanique",
+      "M C"
+    ],
+    [
+      "PLdZEWVP3Exd30EctWPov3ouPiGdbspfqA",
+      "PHYS 1050 - Physics 1: Mechanics",
+      "Wouter Deconinck"
+    ],
+    [
+      "PL8xLpfP09RwW_345GxzUGxXONC_aOEJ-J",
+      "aulas de fisica",
+      "Juliano Sabino"
+    ],
+    [
+      "PL91juJmwEodaKswKb4kcYambTy71ReXR8",
+      "Physics, Mechanics. UNSW",
+      "Joe Wolfe"
+    ],
+    [
+      "PLPyapQSxH6mapiPH_betvI41mhUVE-CiB",
+      "IB Physics A.3: Work, Energy and Power",
+      "Flipping Physics"
+    ],
+    [
+      "PLwcfy-MFvB8d91WRxHwziXMZrzkNG-EIn",
+      "Physics grade 11",
+      "Justin Desjardins"
+    ],
+    [
+      "PLome1A91TyNC_-VTxjeFlSPFPxmDfdVE_",
+      "Física A",
+      "Ana Clara Camelo"
+    ],
+    [
+      "PLAwnafJPJuf_71ZRsO5KsXVvaNqjCIF7R",
+      "CIVE-261 Engineering Mechanics: Dynamics",
+      "Omar Nofal"
+    ],
+    [
+      "PLzOXLKacZbFkNQwIEhZiEFhXHGp39uH1z",
+      "Física - Esquematizada",
+      "MG 1 - Aluno"
+    ]
+  ],
+  "Ümumi kimya": [
+    [
+      "PLHftl_613vZVOlZ287_nlzHxjUyOAETtD",
+      "Ümumi kimya",
+      "Sumqayıt Dövlət Universiteti"
+    ],
+    [
+      "PLQznuqQ7Qa4l8ULIEir2EEyCsYsrJ9Ngc",
+      "Ümumi kimya",
+      "Kimya - Garay Ashirov Chemist"
+    ],
+    [
+      "PL1710Oifv53aNk7VSrEvS3PjJiDN0irQ1",
+      "Ümumi kimya (General chemistry)",
+      "Azerbaijan Chemical Society"
+    ],
+    [
+      "PLPtw0K7NM49SwjBd6IKxAtDm8dJdFJO0E",
+      "Kimya dərsləri tqdk - Ümumi kimya",
+      "Zamin Huseynov"
+    ],
+    [
+      "PLEoPum6iQIFS3-nOdb6gU7K_6CQRPNmhy",
+      "Umumi kimya",
+      "Kimya dersi"
+    ],
+    [
+      "PLcIq08NiG7CXtPZas12w8aRiPkHKxuq0F",
+      "Ümumi kimya",
+      "Əhliman Zərbəliyev"
+    ],
+    [
+      "PL5DVPuoFI_Z6XsH-as8u3SjQ2zMfdvUn3",
+      "Umumi kimya",
+      "Kimya MB"
+    ],
+    [
+      "PLEL-rJTrrlOAf9Gyz9mgJS8StCydaQxZm",
+      "Üzvi kimya",
+      "Chem Mentor"
+    ],
+    [
+      "PL4JEzMM6thxpPshaxRhz4c0pMb1KwsnsU",
+      "Kimya dərsləri",
+      "EDU Company Təhsil Şirkəti"
+    ],
+    [
+      "PLi0R7edkC8DO-3SEoARS638-U4IcvVKnq",
+      "Kimya-Şəmistan Mahmudlu",
+      "Eyler Academy - Nicat Bağışzadə"
+    ],
+    [
+      "PLKyZbi4etzEAXhhe_4inzTifAXtdwglDP",
+      "MSİ-2(Mövzu sınaq imtahanı-2)",
+      "Kimya Vadisi:Shemistan Mahmudlu"
+    ],
+    [
+      "PLO5wpTRG9VeVVeWxY1J3jcUxTJzVNbr__",
+      "Kimya 7-ci sinif",
+      "Elm TV"
+    ]
+  ],
+  "İnformatika dərsləri": [
+    [
+      "PL1CWoriEMbTw_C3m0xlnOZf3Ft_mv7SmB",
+      "MAGİSTRATURA İNFORMATİKA DƏRSLƏRİ",
+      "Yadigar Aliyev - İNFORMATİKA"
+    ],
+    [
+      "PLTkuG2tw8LwmCGH1XeewiJP8G-OiIfPnL",
+      "İnformatika Dərsləri",
+      "Magistr OL"
+    ],
+    [
+      "PL_2j9nLu9Hn01ujDW4eLMMnGSMutw9OuO",
+      "13 mövzu / 32 video (Magistraturaya hazırlıq)",
+      "Kamil Abbas / İnformatika"
+    ],
+    [
+      "PL2z6XXl4gOLIpvlD_G3GYK5gsU65nJprC",
+      "DƏRS İZAHLARI - İNFORMATİKA",
+      "Əmrah Əhməd"
+    ],
+    [
+      "PLG1S3bIGEndgdIRDBFXzh5TYYu2P3gqO9",
+      "Online informatika dərsləri | ZOOM ilə",
+      "Sübhan Musayev"
+    ],
+    [
+      "PL9Z51dKgEHPhvYxmINYd7DNjQsvtMS_VL",
+      "Dovlet qullugu informatika",
+      "Garanfil Safarova"
+    ],
+    [
+      "PLTkuG2tw8Lwn0ptPgSCDic_SLLEKQJZDI",
+      "İnformatika Dərsləri (Kənan Şərifli)",
+      "Magistr OL"
+    ],
+    [
+      "PLD_mUwfKtzPypkgxsZxYaF3xAVIef6pNo",
+      "PYTHON dərsləri | Sıfırdan Zirvəyə",
+      "Səxavət Əmirli - İnformatika"
+    ],
+    [
+      "PL1dJQJ2yuTlWrReUX17xx3zzc1HIuVcq8",
+      "İnformasiya texnologiyaları üçün dərslər (Asanlaşdırılmış)",
+      "Yunis Nadirli"
+    ],
+    [
+      "PL1zEyHpZRLz4dkOOXn4OVGBmVrtFyIUbD",
+      "İnformatika-(MİQ və SERTİFİKASİYA)",
+      "Afaq Muradova"
+    ],
+    [
+      "PLxy0SWeYHLzr_lSkXrgsprglQdifBiXHO",
+      "Amin Səmədzadə - İnformatika dərsləri",
+      "MHM Tədris Mərkəzi"
+    ],
+    [
+      "PLG1S3bIGEndjIOT7lJKArheamjwfbnqx5",
+      "informatika - I qrup",
+      "Sübhan Musayev"
+    ]
+  ],
+  "Psixologiya mühazirə": [
+    [
+      "PLzRWx56_mpAT5yWRI-po-ybK9uAyZNX_z",
+      "Meehl Lectures",
+      "William Jettinghoff (Will)"
+    ],
+    [
+      "PLShgRdRT_xo5PbFJKgVBspxacTZ0rhgwY",
+      "JBP Personnalité / Psychology course",
+      "L Millar"
+    ],
+    [
+      "PLkskmBwlbtbr1tAE0GgXCv6XpE0HqGH2C",
+      "GEORGE ATWOOD : Lectures",
+      "J haa"
+    ],
+    [
+      "PL79483B8F8C49008F",
+      "Introduction to Psychology with Paul Bloom",
+      "Kamal Fadili"
+    ],
+    [
+      "PLmhu8tW1PMcLjvh9s92O2Q9R_sCfrvTbV",
+      "Lectures on Psychology Yale",
+      "Rosy Pichardo"
+    ],
+    [
+      "PLJzSZNnKKfkGwwR6Lt8uHs8PDCZ1AWwSI",
+      "Personality",
+      "Pallax"
+    ],
+    [
+      "PL2AE89185EB9BFEBA",
+      "Bracha Ettinger. Psychoanalysis and Matrixial Borderspace",
+      "jomlna"
+    ],
+    [
+      "PLUgjJbibzjemwsZRcQIZ1uTjuuXOGZl0H",
+      "Psychology",
+      "joanne brown"
+    ],
+    [
+      "PL8S0GvxxNE246n3LJ12IbWIfKJNGWpblI",
+      "Psychology",
+      "Rodger Rossman"
+    ],
+    [
+      "PLoFl1uEJDH5k4nckddVH8C_nnktDCaa-a",
+      "Psychology",
+      "De'quan Navarrete"
+    ],
+    [
+      "PLWRZzxCpffPaHz2ZQGEoU3O3Hu9zrxtmm",
+      "Yale psychology",
+      "Ali Ona"
+    ],
+    [
+      "PL8yvPsHoK7ZNmw7meDS22XkiWEy1D_ymk",
+      "Yale Courses 5 Paul Bloom",
+      "claus semmler"
+    ]
+  ],
+  "Menecment dərsləri": [
+    [
+      "PLHftl_613vZXxUMsxIa23PIB1ip6zbFiN",
+      "Menecment",
+      "Sumqayıt Dövlət Universiteti"
+    ],
+    [
+      "PLOqcMP6xxkEvEmheS1bwy3tEWwLLV3BWu",
+      "NDU Video dərslər",
+      "NDUTV"
+    ],
+    [
+      "PL8-GoPHzhLaW3NQnr39cEn2lJ1F8879IC",
+      "Liseydə tədris",
+      "Kaspi Liseyi"
+    ],
+    [
+      "PLgHw3VRSUjvRPLKI3je6dUXgEeAw9Gh1h",
+      "MDU Haqqında Fikirlər",
+      "Mingachevir State University"
+    ],
+    [
+      "PLa66rcO7lQO6KhLDj3ytOZc6TnkmNS0KL",
+      "Kitabxana",
+      "First Peşə kolleci First College"
+    ]
+  ],
+  "Marketing dərsləri": [
+    [
+      "PL9kSKMYYlmeI5sqtB-f4hmU4egzYCaQmk",
+      "Marketing Talks",
+      "Shabnam Humbatova"
+    ],
+    [
+      "PLKq_AsdhNo9ntaeS6kPzSKAGA-iGg4ac-",
+      "Marketing Start kursi",
+      "Space Academy"
+    ],
+    [
+      "PLByMooBE3Mif9_X7UNOX2LAjqTpzc1NbB",
+      "Marketing Basics : Prof Myles Bassell",
+      "Professor Bassell"
+    ],
+    [
+      "PLWIFFZJ08vVIHC0AXhUASQB3d3_ixA9Ms",
+      "Marketing darslari",
+      "Muhammadali Eshonqulov"
+    ],
+    [
+      "PLFRnhpV9odGBf6YGOdR0Rkpw2zhWdg7Hq",
+      "Digital marketing",
+      "Milliy ta'lim resurslari"
+    ],
+    [
+      "PLqQb7okl8LBujZXpvqfPNPrWgctjiOOYM",
+      "Temel Dijital Pazarlama Eğitimi",
+      "Girişim Adam"
+    ],
+    [
+      "PLhcL5GPhgu2MQkNVeog1WjUsGHgJqIL7N",
+      "SMM",
+      "Farbod Sharifi"
+    ],
+    [
+      "PLTkuG2tw8LwkOfg7tthJ8RNSa6kV2mzW5",
+      "İzahlı Məntiq Dərsləri | Rəşadət Şərifov",
+      "Magistr OL"
+    ],
+    [
+      "PLSOY2m_tNOtxcW6wX5DEHgPjSy5J4646K",
+      "DIGITAL MARKETING",
+      "maxbaba1000"
+    ],
+    [
+      "PLT0JOqYtEkkPJtO9kyUIg9zbROW4XMuHm",
+      "Digital Marketing",
+      "kamrul hasan"
+    ],
+    [
+      "PLKRlg6wvsGDXoGs6xBvbNPZjOW425tiJD",
+      "Marketing",
+      "Sally Crathern"
+    ],
+    [
+      "PLUijXJ8LyaYdZS5HF-RfjRmZyORntG6f3",
+      "Digital marketing",
+      "Nikesh Gada"
+    ]
+  ],
+  "Alqoritmlər": [
+    [
+      "PLbllqOF0RE_1-QxtMw_hBygS17wMTQg4I",
+      "Alqoritmlər",
+      "iboArt Club"
+    ],
+    [
+      "PLbllqOF0RE_2Wf8qgl68PVvFckcDSRWnv",
+      "İNFORMATİKA/TOPLU/ALQORİTMLƏR",
+      "iboArt Club"
+    ],
+    [
+      "PLDD08X_91OiGYbsopNl41NR6fKgVrvywF",
+      "Verilənlərin strukturu və Alqoritmlər",
+      "Nesib Eyyubov"
+    ],
+    [
+      "PLCNt9j_qi41X3lxnE-Am6JboqwNIJCVjL",
+      "Alqoritmlər",
+      "Bələdçi İnformatika Məktəbi"
+    ],
+    [
+      "PLKLWpjPq8Lfg9OUbkLqJJF6lYULEY7PFS",
+      "Alqoritmlər və Data Strukturları",
+      "Coding with Kanan"
+    ],
+    [
+      "PLOfvzTUoIIjRLaCzUIS2z7LuLiM-Ex6i4",
+      "Alqoritmlər",
+      "Code Star Academy"
+    ],
+    [
+      "PLOzBGJnzBwOHUFhgto2hCzLWUu-na6ov1",
+      "C Proqramlaşdırma Dərsi | Addım-Addım C Öyrən və Alqoritmlər Həll Et",
+      "HEWart TV"
+    ],
+    [
+      "PLnES7hrxSbJv0hGTMZYfNDYwbR-goYrOB",
+      "7-ci sinif - Modul 2",
+      "ʀəǫəᴍsᴀʟ"
+    ],
+    [
+      "PLyw8Q2Y-FI14pNvkTL7XhLtdTl-a6gS7W",
+      "Alqoritm",
+      "Mehemmed Hesenov"
+    ],
+    [
+      "PLMl8rQm5C8b0V5utz9kSPK2FSLCz26CyB",
+      "7-ci sinif Modul 1",
+      "Alqoritm"
+    ],
+    [
+      "PLfhW8EbvW7VuhJvgtiH2Jr7EEJP7Mvd_X",
+      "İNFORMATİKA - Abituriyent",
+      "Vuqar İnformatik"
+    ],
+    [
+      "PLlK3nN23IKUiRG6p6eZpNf4HyG7ycH2F5",
+      "4-cu sinif",
+      "Informatika online tehsil -Qədirli Şəlalə müəllimə"
+    ]
+  ],
+  "Azərbaycan Respublikasının Konstitusiyası": [
+    [
+      "PLHftl_613vZVZEKqoFgnIb4SGnELnGaWv",
+      "Azərbaycan Respublikasının Konstitusiyası və hüququn əsasları",
+      "Sumqayıt Dövlət Universiteti"
+    ],
+    [
+      "PLgq1Y_BupYOq3kgmaI6ji7ACTO296u0A3",
+      "Dövlət Qulluğu Dərsləri - Konstitusiya",
+      "Hüquq Hazırlıq Mərkəzi"
+    ],
+    [
+      "PLOsAOxoeiVWYYC7Mj7sW2CLH6mSoQZSVS",
+      "Konstitusiya",
+      "Cəsur Fətəlizadə"
+    ],
+    [
+      "PLn49-ZF7TEGO8TKPUlq_ABX5vfzg2gllL",
+      "QANUNVERİCİLİK | KONSTİTUSİYA",
+      "Dövlət Qulluğu || Asim Əhməd"
+    ],
+    [
+      "PLn49-ZF7TEGPRjdxaq6pGYbPhaGaRBNmj",
+      "Konstitusiya sualları",
+      "Dövlət Qulluğu || Asim Əhməd"
+    ],
+    [
+      "PLn49-ZF7TEGPEakD8V5QJpvFA5PoMgaGI",
+      "Dövlət Qulluğu – Qanunvericilik Dərsləri",
+      "Dövlət Qulluğu || Asim Əhməd"
+    ],
+    [
+      "PLQHxbVdNeU5O6IHJfOoUVRbqbfVr9DrVu",
+      "【🇦🇿】#Azerbaijan conSTITution DIE 12 Novembre 2020-1995 Giorno coSTITuzione azera /Azərbaycan Respublikasının Konstitusiyası / Constitution Day",
+      "NOVembre & cronistorie /CIVismo & ATO/Mese &Storia"
+    ],
+    [
+      "PL-P22I36S61N3fj2Vlw9vz_hN274RICr4",
+      "Konstitusiya",
+      "Sesli Kitab"
+    ],
+    [
+      "PLEkF5R6Rr-2uFs72ZQiN2gMyW7RmdPvq8",
+      "Konstitusiya Podcast – Sadə İzah",
+      "Sadə İzah"
+    ],
+    [
+      "PLn49-ZF7TEGOKCVxBI-Q0DA8i_8fwkTCE",
+      "Dövlət qulluğu – Qanunvericilik mövzuları (Qısa izahlar)",
+      "Dövlət Qulluğu || Asim Əhməd"
+    ],
+    [
+      "PL6UTqITaD9aCzMWIcOkqyVo_Iy6_WBlmK",
+      "AR Konstitusiya və Qanunvericilik",
+      "AGT"
+    ],
+    [
+      "PLDAwqgiJHnF_YhSoTDpIq8MUSv8cse2JG",
+      "Yangi tahrirdagi Konstitutsiya audio shaklda | 2023",
+      "Farangiz Asilbekovna"
+    ]
+  ],
+  "İşgüzar və akademik kommunikasiya": [
+    [
+      "PLHftl_613vZWeMBPHZqiXD2DhJV-mvKVq",
+      "Xarici dildə işgüzar və akademik kommunikasiya",
+      "Sumqayıt Dövlət Universiteti"
+    ],
+    [
+      "PLHftl_613vZV1ltVtsX-RHoqlk7aH2AVt",
+      "Azərbaycan dili və nitq mədəniyyəti",
+      "Sumqayıt Dövlət Universiteti"
+    ]
+  ],
+  "Azərbaycan iqtisadiyyatı": [
+    [
+      "PLHftl_613vZXinM1vCUVwJjhX8YL-Y_Qq",
+      "Azərbaycan iqtisadiyyatı",
+      "Sumqayıt Dövlət Universiteti"
+    ],
+    [
+      "PLV52GD7iuYkmV5JVifoS4vgN6PFI3yHgb",
+      "Azərbaycan",
+      "PI "
+    ],
+    [
+      "PLfZNLzyvKmUa7f30uCUkjipZ6M8QMVwfk",
+      "Econopedia.az (İqtisadi anlayışlar | Economic concepts)",
+      "Aynur Nabiyeva Garayeva"
+    ],
+    [
+      "PLV52GD7iuYkky7kvNybL6Zsm8Qsb7qp1i",
+      "İqtisadiyyat",
+      "PI "
+    ],
+    [
+      "PLwqyhxiersNTyC5otGv4EDmUlw4wGRlyz",
+      "İqtisadiyyat",
+      "Bizim Yol"
+    ],
+    [
+      "PLHftl_613vZVvmit53AficBAC_1M-x_wA",
+      "İqtisadiyyata giriş",
+      "Sumqayıt Dövlət Universiteti"
+    ],
+    [
+      "PLmtwiVV8vh-5pMmfbzdOuCQ4uth9C24rx",
+      "iqtisadi yekun",
+      "AZTV 1 Media"
+    ],
+    [
+      "PLWVku14IQ7p8KkM-ReSUMNy9fG71Xxpbk",
+      "İQTİSADİYYAT",
+      "Sabahın Xeyir Azərbaycan"
+    ],
+    [
+      "PLE2g2EIclydRuxeAqjqPUNbBaDCi_JNtl",
+      "Yeni dünyanın iqtisadiyyatı",
+      "Müasir Dünyagörüşü"
+    ],
+    [
+      "PLNlosUwLaxHcS34-YJ7ab5k8UWbCpi-jZ",
+      "İqtisadi həftə",
+      "CBC FM Azerbaijan "
+    ],
+    [
+      "PLwfMbLI5KTeZknJHsgmpOohZ3pPRMcQhS",
+      "Salam II. Azərbaycan Respublikası İqtisadi və sosi",
+      "Ramazan Hüccətzadə"
+    ],
+    [
+      "PLj-XClJrStSkiP1x_jTsbL5ezm7LXh_zi",
+      "İqtisadiyyat",
+      "AZTV 1 GÜNDƏM"
+    ]
+  ],
+  "Biznes hüququ": [
+    [
+      "PLlJ2cGFpcTnAS5aNIjLQcZ-cNqtS5bdi7",
+      "KOMMERSİYA - BİZNES HÜQUQU",
+      "Rahimova Sevinj"
+    ],
+    [
+      "PLSN8pw6D9-gQ8zKufL4K32g54_0hoNHgH",
+      "AZƏRBAYCAN RESPUBLİKASININ QANUNVERiCiLİK TOPLUSU.",
+      "Hüquqlarımız"
+    ],
+    [
+      "PLscnd9YuP3GRNcwaczRme34zMGLGyHcZR",
+      "Şəxsi biznes",
+      "Samir Abbasov"
+    ],
+    [
+      "PLEnwYbV6-quzO5sRyqAdh3o1qU5uIBvGn",
+      "İNŞAATÇILAR",
+      "Biznes TV"
+    ],
+    [
+      "PLXjOqDqY26h9FA8pvc0gc8DNa-otZI6UT",
+      "Tam Vaxtı (Şəhər Adamı)",
+      "PLANET FM"
+    ],
+    [
+      "PLR-GgLOSTEhdVzDHKX1jM2w0f4ieuTzLq",
+      "ORIFLAME",
+      "Y E"
+    ],
+    [
+      "PLXciu_WiX-tAw_7YtkGadz1waOVnnZ_ei",
+      "Kitab Nəşri",
+      "Eksperttv.az Biznes və iqtisadiyyat"
+    ],
+    [
+      "PLe4kHantuWAnPhAoJ7BHrsL2HTuJvznwg",
+      "Fərqə Bax",
+      "AzadliqRadiosu"
+    ],
+    [
+      "PLyPdxSgUHD3Nq7nOrYlkfZQkBzAa1c8BC",
+      "Oriflame",
+      "Бисерные изделия"
+    ],
+    [
+      "PLPnXt3eqwktjuDVLsm6U7dd5kXGOD_Mvq",
+      "💁  𝐌𝐮̈𝐬̧𝐭ə𝐫𝐢 𝐦ə𝐦𝐧𝐮𝐧𝐢𝐲𝐲ə𝐭𝐢 - 𝐂𝐮𝐬𝐭𝐨𝐦𝐞𝐫 𝐬𝐚𝐭𝐢𝐬𝐟𝐚𝐜𝐭𝐢𝐨𝐧 𝐬𝐮𝐫𝐯𝐞𝐲 👇",
+      "Bright North Immigration"
+    ],
+    [
+      "PLqBcnpYkUNY8hbbjAg5Y3SZseeucCbqbY",
+      "Kitab Nəşri",
+      "EkspertTV"
+    ],
+    [
+      "PLsXYq0Ln-b0PON8hOnOi9ljZEGLJDhdPZ",
+      "oriflame",
+      "Leman Eliyeva"
+    ]
+  ],
+  "Beynəlxalq iqtisadiyyat": [
+    [
+      "PLXm3TKZdUFYO2MzBUaDQJ-taH25jI_ZfQ",
+      "Beynəlxalq İqtisadiyyat (International Economics)",
+      "Shamsi Rzali"
+    ],
+    [
+      "PLBsvsIx4-8vQN06P2DTEd48Subr5ee68Z",
+      "İqtisadiyyat",
+      "Aristotel Fəlsəfə Klubu"
+    ],
+    [
+      "PLHftl_613vZXinM1vCUVwJjhX8YL-Y_Qq",
+      "Azərbaycan iqtisadiyyatı",
+      "Sumqayıt Dövlət Universiteti"
+    ],
+    [
+      "PLfZNLzyvKmUa7f30uCUkjipZ6M8QMVwfk",
+      "Econopedia.az (İqtisadi anlayışlar | Economic concepts)",
+      "Aynur Nabiyeva Garayeva"
+    ],
+    [
+      "PLXciu_WiX-tDNc-WJpw7koLTsODkO52-K",
+      "Beynəlxalq reytinq təşkilatları",
+      "Eksperttv.az Biznes və iqtisadiyyat"
+    ],
+    [
+      "PLj-XClJrStSkiP1x_jTsbL5ezm7LXh_zi",
+      "İqtisadiyyat",
+      "AZTV 1 GÜNDƏM"
+    ],
+    [
+      "PLcuvtB_dtDpwVpTvthQvWoAOiN_V7ec6b",
+      "GLOBAL PANORAMA",
+      "Baku TV"
+    ],
+    [
+      "PLNAQ8xBu6-NOExsieBJ5_2vwy9KUvSHEy",
+      "ISCEMR2022",
+      "Facemark Azerbaijan"
+    ],
+    [
+      "PLNlosUwLaxHcS34-YJ7ab5k8UWbCpi-jZ",
+      "İqtisadi həftə",
+      "CBC FM Azerbaijan "
+    ],
+    [
+      "PLTm71GH1SyMsak1-kd26rNHA4UXkVlsOY",
+      "İqtisadiyyat",
+      "Xalq Qəzeti TV"
+    ],
+    [
+      "PL-ypJwG-7W9knzQpImTa0KclRZPyq6LDf",
+      "İqtisadiyyat",
+      "REAL TV"
+    ],
+    [
+      "PLI78pf-w_abSnfEHRRMgUTUHIvsdp54l1",
+      "Real İslahat",
+      "Center for Analysis of Economic Reforms and Communication"
+    ]
+  ],
+  "Ekologiya mühazirə": [
+    [
+      "PLPYagfm0eXXsNpeCqQi4OCiqVuw3RecBQ",
+      "Environment",
+      "Adharsh G"
+    ],
+    [
+      "PL6fmM2EsOu16O00lVpry7BqTG16-QenKZ",
+      "Environment",
+      "NITIN KUMAR"
+    ],
+    [
+      "PL0upeMqDLDw2ZcSp_QeI4mCKddXa9vyoS",
+      "Environment",
+      "NITIN KUMAR"
+    ],
+    [
+      "PLYUZ26gIRox6dtPZR84rYinAkvBfCUpnb",
+      "Eco and environment",
+      "Study GQ"
+    ],
+    [
+      "PLqRrnYBxsldx1c3kT6nFNKiB5LFy9E8BF",
+      "12th ecology by ranjeet Kumar",
+      "biological world"
+    ],
+    [
+      "PLz_-Rdw4QVUFxS_0LqkFqdc_1iA2k34Bu",
+      "ECOLOGIA",
+      "Davi Scaldaferri"
+    ]
+  ],
+  "Üzvi kimya": [
+    [
+      "PLEL-rJTrrlOAf9Gyz9mgJS8StCydaQxZm",
+      "Üzvi kimya",
+      "Chem Mentor"
+    ],
+    [
+      "PLU74DWg31fIPuSFMId9VCd0mZyvE4sghx",
+      "Üzvi kimya",
+      "Günel Məmmədova kimya "
+    ],
+    [
+      "PLEoPum6iQIFSASJQWWks74IzBBxwAcAPG",
+      "Qeyri-uzvi kimya",
+      "Kimya dersi"
+    ],
+    [
+      "PL1710Oifv53a5ZP4kIj5Oy3BMp_3AzGeB",
+      "Üzvi kimya (Organic chemistry)",
+      "Azerbaijan Chemical Society"
+    ],
+    [
+      "PLqdtEYV5EQ9xcEtddWgzsVEPBIDLTixCs",
+      "Üzvi birleşmeler arasinda genetik elaqe",
+      "Aygul muellime ile kimya"
+    ],
+    [
+      "PLEoPum6iQIFQqHpyj_1SbuOnb9_pBGdDN",
+      "Uzvi kimya",
+      "Kimya dersi"
+    ],
+    [
+      "PLJNDGdr3Rq-VeFW6m6sYP8w8XVZZBu2L1",
+      "qeyri üzvi kimya Təhsil Nazirliyi vəsaiti",
+      "Tehsilim.az"
+    ],
+    [
+      "PLQznuqQ7Qa4kly2_I52oYBtVCy_xHR_b8",
+      "Qeyri-üzvi Kimya",
+      "Kimya - Garay Ashirov Chemist"
+    ],
+    [
+      "PLQznuqQ7Qa4mt70e0VvKHz9z4EBcD9mi4",
+      "Üzvi kimya",
+      "Kimya - Garay Ashirov Chemist"
+    ],
+    [
+      "PLcIq08NiG7CXRxdSF50JtZHQYq9nE4Koq",
+      "ÜZVİ KİMYA. NƏZƏRİ HİSSƏ+TEST İZAHI. TOPLU  2023",
+      "Əhliman Zərbəliyev"
+    ],
+    [
+      "PLihGXjU0Aha3wz3-xiXTjdKHjI8BTPonK",
+      "Üzvi kimya",
+      "mahsunkimya"
+    ],
+    [
+      "PL5DVPuoFI_Z4rsxaos3EqhqAy-p-kJtze",
+      "Uzvi kimya",
+      "Kimya MB"
+    ]
+  ],
+  "Elektrotexnika": [
+    [
+      "PLGO4HdV8zhh9of0qC8d-DuI-j_ka_VFyR",
+      "Elektrotexnika",
+      "Khan Academy Uzbek"
+    ],
+    [
+      "PLD6NNsSHnyHIcuEcS8oc2N7HMoSEoUJum",
+      "Elektrotexnika, elektronika va elektr yuritma",
+      "AndQXAI"
+    ],
+    [
+      "PL4ivAFsQqkJAuXwvRaV9I90757qw-9tYH",
+      "Elektronika darslari",
+      "ELCOM"
+    ],
+    [
+      "PLAkttnWRdcY94hyWDbhr4XB9m2FQxC3fj",
+      "Elektrotexnika",
+      "Ravshanov blogi"
+    ],
+    [
+      "PLZEZRGErIouVtuzQJIvHdkF4Ipww9fk-H",
+      "Elektrotexnika",
+      "Varsenik Simonyan"
+    ],
+    [
+      "PL_Pj4qGTDUkl7exao_6MurthPPbmBooNl",
+      "Elektrotexnika",
+      "Young Explorers"
+    ],
+    [
+      "PLbV2jE3k3m6XruVe29XPqbiUYtZWmgoG4",
+      "Elektrik Mühəndisliyi-Elektrotexnika dərsləri",
+      "Fizika Vadisi : Sadiq Şamilov"
+    ],
+    [
+      "PLPiWzYLrgwbvmzdiUyUlgeRCZByi4fmLX",
+      "Elektrotexnika,Elektronika,Avtomatika",
+      "Elektroavtomatika"
+    ],
+    [
+      "PLdrhDnwRV91HC40Hz0d8MY_1m8WiDeyMi",
+      "Fizika va elektrotexnika",
+      "TITLI TTYESI Технология прядения"
+    ],
+    [
+      "PLlVyWkhJWvxCXk4fxUwvn1BsjZKoAAOMq",
+      "Elektrotexnika",
+      "mikailovus"
+    ],
+    [
+      "PL1Z-yDrkCSS2_yNKK4bqIi63nFO38jFUP",
+      "Energetika, Elektrotexnika",
+      "Müzəffər Məmmədzadə"
+    ],
+    [
+      "PLKDbEfJtz9P0XeGtbGirJC5cU2vXv3LnF",
+      "Elektrotexnika",
+      "Nurlan Qarayev"
+    ]
+  ],
+  "Audit dərsləri": [
+    [
+      "PLRpuai_NV7jv7nZ_kOm-yETHSP-5MwDvF",
+      "Audit SA Series - CA Harshad Jaju",
+      "Unfiltered.Pardeshi"
+    ],
+    [
+      "PLabFw_5_LO2Jk6U_BB3mXlMJGev4JcbDE",
+      "Audit",
+      "Sean Cody"
+    ],
+    [
+      "PLJT7EQS7bdgcggHnaadH1UuP4cnOJPNZX",
+      "audit",
+      "anaya kapadia"
+    ],
+    [
+      "PLHfJvDHqMjUQg_AMTYdyfh9Bgal663UpG",
+      "Audit",
+      "Meena Jaiswal"
+    ],
+    [
+      "PLeeDUHrMmPUqfpsfwlCMmaEjsDismyt57",
+      "Audit",
+      "Hebaaa Alaa"
+    ],
+    [
+      "PLEmd2D4NKfm6sihPleSvjHeFzplg1Upcp",
+      "1C 8.3 DƏRSLƏRİ",
+      "INNAB"
+    ],
+    [
+      "PL06xltoFaQp2LiSbXYJAhQgPBwaSXEmAw",
+      "Ağasənli Lalə",
+      "BNEK Geologiya-Ekologiya"
+    ],
+    [
+      "PLWT8V2RhfzxYwEZDv6Ol32p1rzimdMowW",
+      "Maliyyə uçotu",
+      "Qayə Araşdırma Mərkəzi"
+    ],
+    [
+      "PL5qBFm3q8968wpeJ8agpGGNl3U04ncx6B",
+      "MS Excel Works",
+      "Gulnara Budagova Portfolio"
+    ],
+    [
+      "PLZC-0uXedMCM1U8-ZQS3pZzFbcz8rwXxs",
+      "İşgüzar ingilis dili üzrə dialoqlar (Business English dialogues)",
+      "eng_blogger"
+    ],
+    [
+      "PLsZzhlSBz0vIPiQABIitLjrSPm4QoCwpt",
+      "Domain Driven Design arxitekturasının qurulması",
+      "Nurlan Valizada"
+    ],
+    [
+      "PLZOJIKVeQLynTkVFj6TF2IFzNG4L1aN_S",
+      "Audit",
+      "Karina"
+    ]
+  ],
+  "Karyera planlaması": [
+    [
+      "PLVQkY6ww_dxQCDU3r_divtj0cgWsVGbPh",
+      "Karyera planlaşdırılması",
+      "Peşə Təhsili üzrə Dövlət Agentliyi"
+    ],
+    [
+      "PLVagBKS4bz3L6pbWJNasZwhGIesT0it7b",
+      "Karyera planlama",
+      "Altero Academy"
+    ],
+    [
+      "PL7iLOdMm0MgBSofrm2s7FUOJJr0mPaNPp",
+      "KARYERA, İŞ HƏYATI / İş, Vakansiya, Resume, Karyera Qurmaq, İş Elanı, İş Tapmaq, Vakansiyalar, İş Müsahibəsi, Cv, Tərcümeyi-Hal, İş Tapmağın Yolları",
+      "Elnara Eyyubova"
+    ],
+    [
+      "PL-JFoUbdIAbAjwPxSVszg8roB4Tp6G9ah",
+      "Karyera Məsləhətçisi proqramı",
+      "İnkişaf Tv"
+    ],
+    [
+      "PLkgHD2y8Kjlmcs_ju_gceW8_YkrDdVVTZ",
+      "Karyera məsləhəti",
+      "Dövlət Məşğulluq Agentliyi"
+    ],
+    [
+      "PLkgHD2y8Kjlm3kZjD96grlwTx80tNH_7b",
+      "Karyera İnkişaf Forumu",
+      "Dövlət Məşğulluq Agentliyi"
+    ],
+    [
+      "PLAJfWdmkmA6vOaIaClielg4bHes3MHr9r",
+      "Mühasib podkastı",
+      "Mühasibin Baxışı"
+    ],
+    [
+      "PL7iLOdMm0MgDCZptV8HIpa49M-tYyFjdR",
+      "BÜTÜN VİDEOLAR / Karyera, Təhsil, Şəxsi İnkişaf, Həyat Tərzi, İş Həyatı, Hobbilər, İnkişaf, Gənclik, Münasibətlər, Faydalı Məlumatlar, Elnara Eyyubova",
+      "Elnara Eyyubova"
+    ],
+    [
+      "PL0nZM8EaaKC7kDb0UhbD0_Lqb9HIp2PwK",
+      "Karyera",
+      "Karyera və Psixologiya Mərkəzi"
+    ],
+    [
+      "PLHgT6FVRDWuebAcS075Ty_DaycbnpAEFC",
+      "Mənim VİSAm",
+      "Tural Badalov"
+    ],
+    [
+      "PLFOltMwZLRRzXxhH4fY-JNEe0TqWgmsYA",
+      "GDG Techcast",
+      "Google Developer Groups Baku"
+    ],
+    [
+      "PLVzuT8Hp8EEJuT3Ytl2G881De7mwiluCA",
+      "HRin.co podkast",
+      "Emil Alizadeh"
+    ]
+  ],
+  "İngilis dili A1": [
+    [
+      "PLcvpQEBJEDcLZ7qu7WDVORI_ImfjkaSnk",
+      "ELEMENTARY [A1] DƏRSLƏRİ / HƏR KƏS ÜÇÜN İNGİLİS DİLİ / ELEMENTARY LEVEL [A1]",
+      "Ruslan Aslanov"
+    ],
+    [
+      "PLdnRMhr1tBS58vttIBiPi-SBXnjc1ZnON",
+      "İNGİLİZCE A1 & A1+",
+      "Flora ile İngilizce"
+    ],
+    [
+      "PLc0_DKGuWp_2GK_ZyY81hiV_vdMaUmezE",
+      "A1 English Listening Practice",
+      "PodEnglish"
+    ],
+    [
+      "PLNzu7MAP1d703GQGNB26dwKk1QhC53Rll",
+      "İNGİLİS DİLİ DANIŞIQ DƏRSLƏRİ",
+      "Cəmil Əliyev"
+    ],
+    [
+      "PL_rOIk5humm7L3Ge6NVMx6tpaL9WyihXx",
+      "A1 Seviye İngilizce",
+      "İngilizce Dersleri"
+    ],
+    [
+      "PLEu-foYRL2zQWtPsBO-dPkDLVU3WqugEI",
+      "İngilis dili dərsləri A0, A1, A2, B1, B2, C1",
+      "Aslan Mammadli"
+    ],
+    [
+      "PLaNJtCEYB4VFnqOTFtuXMFSOOEaziG-9D",
+      "A1-səviyyə mətnlər listi",
+      "İngilis dili dinləmə mətnləri "
+    ],
+    [
+      "PLvHViIClr94LnrCgojvBGyjW7jC2Z7Vz9",
+      "A1 Seviye İngilizce kelimeler",
+      "Improve your English with me"
+    ],
+    [
+      "PLtpR_m6_GkKNvsOx8zsQxqobX9SfYdrMg",
+      "İngilis dili qrammatika - A1 / English grammar - A1",
+      "Nargiz Mammadli"
+    ],
+    [
+      "PLcvpQEBJEDcKAqv2iKIw4AlR0qyMB9DZR",
+      "BEGINNER DƏRSLƏRİ / BAŞLANĞIC SƏVİYYƏ İNGİLİS DİLİ DƏRSLƏRİ / HƏR KƏS ÜÇÜN İNGİLİS DİLİ / BEGINNER /",
+      "Ruslan Aslanov"
+    ],
+    [
+      "PLI7Ex3Iy2Ewqo0EnHUwhE5sxiFWBRyUAk",
+      "Beginners English A1 Comprehensible Input",
+      "EnglishSponge"
+    ],
+    [
+      "PLN1m9JAo_cssfjCQi9Z1jN1LXEkW3o0BG",
+      "İngiliscə Dialoqlar",
+      "Edutagram: İngilis Dili"
+    ]
+  ],
+  "İngilis dili A2": [
+    [
+      "PL_rOIk5humm6qZvMkpFFwyLd7E4FrlANJ",
+      "A2 Seviye İngilizce",
+      "İngilizce Dersleri"
+    ],
+    [
+      "PLdnRMhr1tBS7FksZyRbgaPH6um5eoNXQ5",
+      "İNGİLİZCE A2",
+      "Flora ile İngilizce"
+    ],
+    [
+      "PLEu-foYRL2zQWtPsBO-dPkDLVU3WqugEI",
+      "İngilis dili dərsləri A0, A1, A2, B1, B2, C1",
+      "Aslan Mammadli"
+    ],
+    [
+      "PLvHViIClr94LVq0VyV-qajJl4_JwCPH3I",
+      "A2 Seviye İngilizce kelimeler",
+      "Improve your English with me"
+    ],
+    [
+      "PLfFN2W7YMYBSKji3sfXxpNQyyi1lr8OzK",
+      "English Videos A2-B1+",
+      "Christopher Britt"
+    ],
+    [
+      "PLjtXPGi4NnMitzumnDReySQ3b9e8N5lev",
+      "English Education For A1-A2 Level",
+      "Grace Daily English"
+    ],
+    [
+      "PLNzu7MAP1d703GQGNB26dwKk1QhC53Rll",
+      "İNGİLİS DİLİ DANIŞIQ DƏRSLƏRİ",
+      "Cəmil Əliyev"
+    ],
+    [
+      "PLSdowo51ZIydUPwr0THljwu8jJ2Qlm7ml",
+      "Ingilis dili lüğəti ( ən işlək 800 söz )",
+      "İslam Muradov"
+    ],
+    [
+      "PLQwmSQKuwYBdZj9hTTIF1AF2hHnIw_ypK",
+      "English Level A2",
+      "Speak Easy English"
+    ],
+    [
+      "PLTI5VrQW0CazhyD9Kyj7Srs-S1iT0WIul",
+      "Slow English Listening for Beginners (A1-A2) | Improve Your English Skills!",
+      "English with Maria"
+    ],
+    [
+      "PLz-R9dJCp1RIoowpJWm3mE1n8Ujjo1_jV",
+      "English shadowing | Level A2",
+      "English Shadowing"
+    ],
+    [
+      "PLtb9ELMa3Jt12TzlOewOtOHNwcgxLL2ut",
+      "English Fairy Tales - A2",
+      "Екатерина Чуракова"
+    ]
+  ],
+  "İngilis dili B1": [
+    [
+      "PL-t_CaA7IKFeA3-9Qz-L0WdN3piGPutrI",
+      "B1 Seviye İngilizce Diyaloglar",
+      "Evde İngilizce"
+    ],
+    [
+      "PLvHViIClr94I5jJR-VochZhEq67LOcKUg",
+      "B1 Seviye İngilizce kelimeler",
+      "Improve your English with me"
+    ],
+    [
+      "PLtmt_7kKK2jC-X-2bksb37bSpQyU5J9f5",
+      "English Podcast for Intermediate (B1–B2) | Real Conversation Practice",
+      "Speak English With Class"
+    ],
+    [
+      "PLc0_DKGuWp_22cjdbSviSbad1B-ZUE9kz",
+      "B1 English Listening Practice",
+      "PodEnglish"
+    ],
+    [
+      "PLXmMHVdWuJnbMg4Ui6npx4iXW-843lZcF",
+      "B1-B2 ORTA SEVİYE İNGİLİZCE Kursu - Tüm Konular ve Yapılar",
+      "My English Classes Online / MyECO"
+    ],
+    [
+      "PLUAQJ0d3vAgWfBL5CEptLz_Uw1OPd4r-g",
+      "B1 Seviye İngilizce Kelime Hazinesi",
+      "Zenvoca ile İngilizce"
+    ],
+    [
+      "PLXAPy1O-7V_ALf7ufIPVNpuyrNffptleH",
+      "İNGİLİZCE B1 - BÖLÜM 1",
+      "DİL ÖĞRENİYORUM"
+    ],
+    [
+      "PLo0X48vk7_IQKmpjRQMDBXhOEsPMyLIkA",
+      "İNGİLİZCE B1 METİN ÇEVİRİLERİ",
+      "ingilizcemiz"
+    ],
+    [
+      "PLU88ODDUMRIp9wY_ppNoHtjeGDrUi9qYG",
+      "Vocabulary B1 - Intermediate",
+      "English with Axel"
+    ],
+    [
+      "PLz-R9dJCp1RKqoz3WDWAfK2WXnH8pWa4K",
+      "English shadowing | Level B1",
+      "English Shadowing"
+    ],
+    [
+      "PLLA6u-t7CF5V9RmkZT6Iq_EznpY8aAjRG",
+      "B1 English videos with subtitles",
+      "Learning English"
+    ],
+    [
+      "PLEu-foYRL2zQWtPsBO-dPkDLVU3WqugEI",
+      "İngilis dili dərsləri A0, A1, A2, B1, B2, C1",
+      "Aslan Mammadli"
+    ]
+  ],
+  "Lineer cebir": [
+    [
+      "PLcNWqzWzYG2vUwIrhpYTwqm0qboR5yQRA",
+      "Lineer Cebir (Linear Algebra)",
+      "BUders Boğaziçiliden Özel Ders"
+    ],
+    [
+      "PLplKY2dp5YqA0rlrdcuONi_M-UIKFfsjb",
+      "Lineer Cebir (Sıralı Tüm Kurs)",
+      "Sürekli Matematik"
+    ],
+    [
+      "PLXsS77Y4sPghWveiDe8PnetQW2Ze7Hrxd",
+      "LİNEER CEBİR KONU ANLATIMI ve ALIŞTIRMALAR",
+      "Beyaz Tahta Lisans"
+    ],
+    [
+      "PL-VAZnoQqQ4UF8Y7Q4rf8ruNSVhnfEmWn",
+      "Lineer Cebir",
+      "Nesin Matematik Köyü"
+    ],
+    [
+      "PLerWZHkt3Z625YowhzAI0cI4u9j0KExD9",
+      "Lineer Cebir",
+      "Gökhan Kelebek Matematik"
+    ],
+    [
+      "PL4bZBI_tvM9DOZZY0kKeWZCu3RHsd1x38",
+      "Lineer Cebir",
+      "Fuat Serkan Orhan"
+    ],
+    [
+      "PLiu0gKfdQgu5DRxkmqRxvMBEKR-UNa34p",
+      "LİNEER CEBİR KONU ANLATIMI SIFIRDAN",
+      "Matematik Zeynep"
+    ],
+    [
+      "PLXKyhNWWrnkR3ZWaC4wIsDenBMOcQ3Ha1",
+      "Linear Algebra Lectures",
+      "Emre Sermutlu"
+    ],
+    [
+      "PLerWZHkt3Z623uDJqkYn1VDVh4T0A46L3",
+      "Lineer Cebir Vektör Uzayları",
+      "Gökhan Kelebek Matematik"
+    ],
+    [
+      "PLq_asPbp7k23tIUbGiB1CYfuXxLZOdWv0",
+      "LİNEER CEBİR ÖABT",
+      "Bilgematics"
+    ],
+    [
+      "PLcNWqzWzYG2vogszuBiwTK8Jjvw17RJxd",
+      "Lineer Cebir: Özdeğer ve Özvektör (eigen value-eigen vector)",
+      "BUders Boğaziçiliden Özel Ders"
+    ],
+    [
+      "PLcK4c2anPP-tgzgvoIn8UnAcGb2AdloNL",
+      "Lineer Cebir | Vektörler, Uzay ve Matris Dönüşümleri",
+      "KhanAcademyTurkce"
+    ]
+  ],
+  "İstatistik dersleri": [
+    [
+      "PL4G1-wcRc1jG1tCySPIJTT_gdQ0I8fwGP",
+      "İSTATİSTİK DERSLERİ",
+      "XDERS"
+    ],
+    [
+      "PLdcoZed79ZudQW7yl8XDLUbJ89dEWP0z6",
+      "Olasılık ve İstatistik Dersleri",
+      "OHM Akademi"
+    ],
+    [
+      "PLcNWqzWzYG2ufnZbJYffUkgYkhh3kS44L",
+      "Olasılık ve İstatistik (Probability and Statistics)",
+      "BUders Boğaziçiliden Özel Ders"
+    ],
+    [
+      "PL9ilJ1XgGJjGON3S7-rxoW-c_N5OJvA6I",
+      "İÜ.AUZEF İstatistik videoları",
+      "Prof. Dr. Özkan GÖRGÜLÜ"
+    ],
+    [
+      "PLfFz63YLe29r2v1pDgcsqBEAR7hqljpj-",
+      "İSTATİSTİK - Konu Anlatımı",
+      "Açıköğretim Fakültesi - Anadolu Üniversitesi"
+    ],
+    [
+      "PL4bZBI_tvM9DG8Mbc15flY1T_U0H1aqut",
+      "İstatistik",
+      "Fuat Serkan Orhan"
+    ],
+    [
+      "PLRQDfBF8sRym7kxzHxEdWaL9z0qICEbos",
+      "İstatistiğe Giriş",
+      "Uzaktan Hoca"
+    ],
+    [
+      "PLLvAbmHbPN3hNccxV5m5qWAtqgqfB9hj2",
+      "AÖF İSTATİSTİK 1 ÇIKMIŞ SORU ÇÖZÜMLERİ",
+      "Ahmet Kocaman"
+    ],
+    [
+      "PLcNWqzWzYG2vIQsY2-0udu1kZY08szhIS",
+      "Sosyal Bilimler İçin İstatistik (Statistics for Social Sciences)",
+      "BUders Boğaziçiliden Özel Ders"
+    ],
+    [
+      "PLstEgQdEnMSYngIEFNWubCatpRiWlhfjU",
+      "Üniversiteler için istatistik ve Olasılık dersi KONU ANLATIMI",
+      "YAZILIM VE ÜNİVERSİTE EĞİTİMİ"
+    ],
+    [
+      "PLosGgXWzz1tfakKPmi-rSB2UPiSQqrZkO",
+      "İstatistik",
+      "Akademisyen Hoca"
+    ],
+    [
+      "PLnE-DzqIiKm8U7ANopPDuPd4F8-h6V3cE",
+      "İSTATİSTİK Dersleri",
+      "Eda Yalçın Kayacan"
+    ]
+  ],
+  "Olasılık dersleri": [
+    [
+      "PLdcoZed79ZudQW7yl8XDLUbJ89dEWP0z6",
+      "Olasılık ve İstatistik Dersleri",
+      "OHM Akademi"
+    ],
+    [
+      "PLcNWqzWzYG2ufnZbJYffUkgYkhh3kS44L",
+      "Olasılık ve İstatistik (Probability and Statistics)",
+      "BUders Boğaziçiliden Özel Ders"
+    ],
+    [
+      "PLIgjEu_sR90f5NLnUsKskxbmw9HXArvrU",
+      "BuDers: Olasılık ve İstatistik (Sıralı)",
+      "Furkan Yasar"
+    ],
+    [
+      "PLcNWqzWzYG2uFvaUwOOw4V2BWslHatQU1",
+      "Olasılık ve İstatistik : Olasılık",
+      "BUders Boğaziçiliden Özel Ders"
+    ],
+    [
+      "PLcNWqzWzYG2s4BH8ZVmXk-25cV73ooEXz",
+      "Olasılık ve İstatistik : Vize ve Finalde Çıkabilecek Sorular",
+      "BUders Boğaziçiliden Özel Ders"
+    ],
+    [
+      "PLgKrBtfZfSX1Fkw7upeeGC_sf7xq9n9It",
+      "Ali Nesin - Olasılık",
+      "Pisagor Okulu"
+    ],
+    [
+      "PLnE-DzqIiKm9idxq4XReBAV1-e8FYGRAh",
+      "OLASILIK dersleri",
+      "Eda Yalçın Kayacan"
+    ],
+    [
+      "PLcNWqzWzYG2vQpZYSQQz_TvE67Eeu_uz3",
+      "Koşullu Olasılık ve Bayes Teoremi",
+      "BUders Boğaziçiliden Özel Ders"
+    ],
+    [
+      "PL4bZBI_tvM9ARGwggLYtY4dqT2hR4s2Mn",
+      "Olasılık",
+      "Fuat Serkan Orhan"
+    ],
+    [
+      "PLcNWqzWzYG2s25Mc7KERNVGOjyMXZtPGj",
+      "Olasılık ve İstatistik : Kesikli Olasılık Dağılımı",
+      "BUders Boğaziçiliden Özel Ders"
+    ],
+    [
+      "PLcNWqzWzYG2txbvz7lM2V4aQFMtKpIvCN",
+      "Sayma-Permütasyon-Kombinasyon-Binom-Olasılık",
+      "BUders Boğaziçiliden Özel Ders"
+    ],
+    [
+      "PLstEgQdEnMSYngIEFNWubCatpRiWlhfjU",
+      "Üniversiteler için istatistik ve Olasılık dersi KONU ANLATIMI",
+      "YAZILIM VE ÜNİVERSİTE EĞİTİMİ"
+    ]
+  ],
+  "İşletme yönetimi": [
+    [
+      "PLfFz63YLe29oga382t4p0ACkU9PTErzIR",
+      "İŞLETME YÖNETİMİ - Konu Anlatımı",
+      "Açıköğretim Fakültesi - Anadolu Üniversitesi"
+    ],
+    [
+      "PL_fs3wg-UYXpttvtc53-xtMVs55qSsESU",
+      "İşletme Yönetimi",
+      "Ata Özdemirci"
+    ],
+    [
+      "PL-8yWMK20C4IxcA2ELt_SgyfpEPEvPmRt",
+      "İşletme Yönetimi",
+      "Dr. Arif Hoca"
+    ],
+    [
+      "PL8z-r7ukSumoixzu_NuB7xb-THFF0FBcL",
+      "#işletmeyönetimi",
+      "YouTube Üniversitesi"
+    ],
+    [
+      "PL-pqvukmFhccdzpCayuse5YYQOKj4-T23",
+      "İşletme Yönetimi",
+      "Mithat Direk"
+    ],
+    [
+      "PL-8yWMK20C4IYtnLn0CD8B09VDu9gfgK6",
+      "İşletme Yönetimi ve Pazarlama",
+      "Dr. Arif Hoca"
+    ],
+    [
+      "PLfFz63YLe29o_vuTnNfK7n3Sbj_b2VhGR",
+      "GENEL İŞLETME - Konu Anlatımı",
+      "Açıköğretim Fakültesi - Anadolu Üniversitesi"
+    ],
+    [
+      "PLfnkj-IM6AF3MSd1zULtZJ85rWa_eEwep",
+      "Auzef - İşletme Yönetimi",
+      "Lolonolo com"
+    ],
+    [
+      "PLgraw4UQUj5nUaccfr_ISAFfpSp0iBDiz",
+      "İşletme Yönetimine Giriş",
+      "Erol SEVİNÇ"
+    ],
+    [
+      "PLVE-4inEbc7e-qKPLAfBscCqGS9r6bVh9",
+      "işletme yönetimi",
+      "Harun Topuz"
+    ],
+    [
+      "PLwAZ8DCfJFovgzm2iexlyVlP--GlIdebB",
+      "İşletme Bölümü Üretim Yönetimi",
+      "KAMİL TAŞKIN"
+    ],
+    [
+      "PLYCaj5MvjgOT07nVMgTpJnZSFph3MOgF7",
+      "İşletme Yönetimi Bölümü Ders Özetleri",
+      "Sorumatix"
+    ]
+  ],
+  "İktisada giriş": [
+    [
+      "PLLvAbmHbPN3hOEcY0pd2OMa-xgulP9i2y",
+      "İKTİSADA GİRİŞ 1",
+      "Ahmet Kocaman"
+    ],
+    [
+      "PLfFz63YLe29r3MvlmBKUPq5HRZzhnBeA4",
+      "İKTİSADA GİRİŞ I - Konu Anlatımı",
+      "Açıköğretim Fakültesi - Anadolu Üniversitesi"
+    ],
+    [
+      "PLQAQ1cI_IUr4XKqobNZrJYBntacvBHx9a",
+      "İktisada Giriş I",
+      "Ekonomi"
+    ],
+    [
+      "PL6HxMgZD33F5G44swKBnbPxJ2sOaNrFu1",
+      "İKTİSADA GİRİŞ I",
+      "İktisat Öğreniyorum"
+    ],
+    [
+      "PLLvAbmHbPN3g5iRg9sI4jskgCeMVLI93G",
+      "İKTİSADA GİRİŞ 2",
+      "Ahmet Kocaman"
+    ],
+    [
+      "PLyL8nZfbAxsblQPmy897wk-wMTeG4QKHc",
+      "İKTİSADA GİRİŞ 1 | AÖF | GÜZ DÖNEMİ | VİZE | FİNAL",
+      "İşletme Dersleri"
+    ],
+    [
+      "PLfFz63YLe29oZhikY4ohYTIMAO0yEquUu",
+      "İktisada Giriş - Yüz Yüze Dersler 2018-2019 Güz Dönemi",
+      "Açıköğretim Fakültesi - Anadolu Üniversitesi"
+    ],
+    [
+      "PLwg_jFUqoYZdhBU_Dg4ZnInesfBUmurPj",
+      "AÖF İKTİSADA GİRİŞ | Ünite Özetleri, Çıkmış Sorular, Sınav Öncesi Hızlı Tekrar 🎬Video / 🎙Podcast",
+      "İbrahim ELGİN"
+    ],
+    [
+      "PLfFz63YLe29pCN6z1NlQgE_kCh9JSc2cn",
+      "İKTİSADA GİRİŞ - Konu Anlatımı",
+      "Açıköğretim Fakültesi - Anadolu Üniversitesi"
+    ],
+    [
+      "PLf3ZtJYQvQvnn1NnOYyMdjS7DAVyI5xSe",
+      "Iktisada giris",
+      "Ainur Akhan"
+    ],
+    [
+      "PLLvAbmHbPN3hyEzck7s1EUI--umjWHUox",
+      "İktisada Giriş 2 Çıkmış Soru Çözümü AÖF",
+      "Ahmet Kocaman"
+    ],
+    [
+      "PLpqCmpU-OkR8RiEMIpy88jJ-m9jR2hfV3",
+      "EKONOMİNİN TEMELLERİ I-II",
+      "iktisat külliyat"
+    ]
+  ],
+  "Uluslararası İktisat": [
+    [
+      "PLPhEmM6X--WencoL45la-rJqdjP6MQ6ce",
+      "2027 KPSS A Grubu - Uluslararası İktisat - Emel AKSAÇ",
+      "İndeks Akademi"
+    ],
+    [
+      "PL0EkslEeNYsp1Rizqrh02fwhydA0CdqqG",
+      "2022 Uluslararası İktisat Dersleri",
+      "Adem Kılıç"
+    ],
+    [
+      "PLfFz63YLe29rR3NUmRhakhYNyMX-XhVWr",
+      "ULUSLARARASI İKTİSAT TEORİSİ - Konu Anlatımı",
+      "Açıköğretim Fakültesi - Anadolu Üniversitesi"
+    ],
+    [
+      "PLDTPeVUON1_ygoUjnRkS9Tlmf66pMHBsN",
+      "Uluslararası İktisat",
+      "iktisaden"
+    ],
+    [
+      "PLiAuiiDmskVaBKaAZkH5uQc-4oyrd_D7n",
+      "Uluslararası İktisat 1 Dersi",
+      "Mehmet Sedat Uğur"
+    ],
+    [
+      "PLfsv0BjI9exXTl8vb2Y3PP_T340zRfZw4",
+      "ULUSLARARASI İKTİSAT",
+      "Kenan Çelik"
+    ],
+    [
+      "PL40PoTobr8OC1HAMyAh7i10JD-KCR8xR8",
+      "ULUSLARARASI İKTİSAT DERS ANLATIMLARI (KPSS - KURUM SINAVLARI 2027)",
+      "İktisat Medresesi"
+    ],
+    [
+      "PLfFz63YLe29o7JfD-J2x4ZrXbqyDbKhce",
+      "ULUSLARARASI İKTİSAT TEORİSİ - Yakın Plan",
+      "Açıköğretim Fakültesi - Anadolu Üniversitesi"
+    ],
+    [
+      "PLfFz63YLe29roG60Zxk51k4DVQIFNFKY1",
+      "ULUSLARARASI İKTİSAT POLİTİKASI - Konu Anlatımı",
+      "Açıköğretim Fakültesi - Anadolu Üniversitesi"
+    ],
+    [
+      "PL40PoTobr8OCbsSZml7KyuWHznt7Cc9NL",
+      "ULUSLARARASI İKTİSAT KARMA SORU ÇÖZÜMLERİ (KPSS - TÜM KURUM SINAVLARI İÇİN 2027)",
+      "İktisat Medresesi"
+    ],
+    [
+      "PLspCuL5UrpNgNJbniyc4CyOJ4E3mdCVcL",
+      "Son Dörtlü İktisat Kampı (TAMAMI)",
+      "Son Dakika İktisat"
+    ],
+    [
+      "PLGoGrsGzTIDmlBSNziIAXtZV304aEeO8M",
+      "Uluslararası İktisat",
+      "İktisat Dersleri"
+    ]
+  ],
+  "Kamu maliyesi": [
+    [
+      "PLfFz63YLe29q8itOYe0yb_ekn346VuP7Q",
+      "KAMU MALİYESİ - Konu Anlatımı",
+      "Açıköğretim Fakültesi - Anadolu Üniversitesi"
+    ],
+    [
+      "PL8z-r7ukSumpyHyCaVf1UC61Jn6O5cQe0",
+      "#kamumaliyesi",
+      "YouTube Üniversitesi"
+    ],
+    [
+      "PLfFz63YLe29pXphTq84L73nvhnx7xu5JC",
+      "KAMU MALİYESİ - Konu Anlatımları",
+      "Açıköğretim Fakültesi - Anadolu Üniversitesi"
+    ],
+    [
+      "PLPhEmM6X--WfxX96Dz0lfKLeRKWS8YTOd",
+      "2027 KPSS A GRUBU - Maliye - Murat GÜZELLİ",
+      "İndeks Akademi"
+    ],
+    [
+      "PLLdy7lGy-99b5mZGr_D0ycSWFeVc4nQ51",
+      "Kamu Maliyesi",
+      "Cengizhan Hakan Doğruyol"
+    ],
+    [
+      "PLh0l2eoRYPHazTphGm0Bi0CjPZsglUoT2",
+      "Aöf kamu maliyesi",
+      "Selahi Yilmaz"
+    ],
+    [
+      "PLrIAQnL8BfAqbfoQv_M2qlhm-AVY0IOON",
+      "Kpss A ve Tüm Kurum Sınavları | Maliye | Makbule Ekici",
+      "Dizgi Akademi"
+    ],
+    [
+      "PLfFz63YLe29r2bPUPVTixQGyR01P6GmLB",
+      "ULUSLARARASI KAMU MALİYESİ - Konu Anlatımı",
+      "Açıköğretim Fakültesi - Anadolu Üniversitesi"
+    ],
+    [
+      "PLJkUeJRsZS4zt2g7bHUSo4OnpwWr7FKs8",
+      "KAMU MALIYESI (PUBLIC FINANCE)",
+      "Edip Smith"
+    ],
+    [
+      "PLni7PmwF50ivReemsvclNPRK_idNdEmju",
+      "Maliye Soru Çözümü Kampı  2025",
+      "Maliye Akademisi"
+    ],
+    [
+      "PL0Muo98UAvoXc7FUIyPUbzApgfkjtNWhl",
+      "2027 KPSS A -  MALİYE - MUSTAFA KARADENİZ",
+      "Savaş Web Akademi"
+    ],
+    [
+      "PLYtITJoUpphS2PsERGTHICKum616ZoMED",
+      "AÖF İktisat 3. Dönem Kamu Maliyesi",
+      "Yüksel Gültekin"
+    ]
+  ],
+  "Pazarlama ilkeleri": [
+    [
+      "PLfFz63YLe29q5kE12t7R5L4Cuo2FKtdhq",
+      "PAZARLAMA İLKELERİ -Ünite Özetleri",
+      "Açıköğretim Fakültesi - Anadolu Üniversitesi"
+    ],
+    [
+      "PL-8yWMK20C4KKtyFoSGRjZtp__EnlkMeY",
+      "Pazarlama İlkeleri",
+      "Dr. Arif Hoca"
+    ],
+    [
+      "PLjMVHzs8Yz6vEx_I6vl9dYRhacU_O7ZEp",
+      "Pazarlama İlkeleri",
+      "Pazarlama Notlarım"
+    ],
+    [
+      "PLfnkj-IM6AF3-lRL1tFkaDr1YsWV9XjGe",
+      "Auzef - Pazarlama İlkeleri",
+      "Lolonolo com"
+    ],
+    [
+      "PLl1Il6cDWHB_3jQPIAExwEst2gQg1JMds",
+      "PAZARLAMA| DERS VİDEOSU",
+      "MÜŞERREF ARIK"
+    ],
+    [
+      "PLfFz63YLe29qFsfcr0xu43U0_EycrMYEP",
+      "PAZARLAMA YÖNETİMİ - Konu Anlatımları",
+      "Açıköğretim Fakültesi - Anadolu Üniversitesi"
+    ],
+    [
+      "PLnL-63QdqFO0j4b75li6JU3F0Gg-lNQUn",
+      "Pazarlama",
+      "YeterliLink"
+    ],
+    [
+      "PLTyZAYzlgqVMYJ2cI_OP14NOaYSRHLSAd",
+      "Pazarlama ilkeleri",
+      "Rukiye Özgün"
+    ],
+    [
+      "PLb6i2mXktxiEQ2CXjew-8M0i3-IyxoBCI",
+      "Pazarlama Yönetimi",
+      "AÖF Sesli Ders Notları"
+    ],
+    [
+      "PLfFz63YLe29rkyciR2nylP4M2SX3uEEg6",
+      "PAZARLAMAYA GİRİŞ - Ünite Özetleri",
+      "Açıköğretim Fakültesi - Anadolu Üniversitesi"
+    ],
+    [
+      "PL-8yWMK20C4LpiI4wBqGiwwI5CD-m4vFQ",
+      "Stratejik Pazarlama",
+      "Dr. Arif Hoca"
+    ],
+    [
+      "PLpODBuz5DRV5TvPyBwik1o_l2j3TXYDuv",
+      "Pazaralama İlkeleri",
+      "Anatolia Exporter"
+    ]
+  ],
+  "Yönetim ve organizasyon": [
+    [
+      "PLfFz63YLe29q5s9gWBS4pT1R_ncSYdWOS",
+      "YÖNETİM VE ORGANİZASYON - Konu Anlatımı",
+      "Açıköğretim Fakültesi - Anadolu Üniversitesi"
+    ],
+    [
+      "PLfFz63YLe29rA3RISeH3AkGhQV-lQgPF2",
+      "YÖNETİM VE ORGANİZASYON I - Ünite Özetleri",
+      "Açıköğretim Fakültesi - Anadolu Üniversitesi"
+    ],
+    [
+      "PLoMNfo2K-Ssk9fmIPaahels0BFfWyr9jL",
+      "Yönetim ve Organizasyon",
+      "Mini Kampüs"
+    ],
+    [
+      "PLijkDWU6Qkz3KKUbl0e6gPUXX39pQV2oX",
+      "Yönetim ve Organizasyon",
+      "Erkan Tosun"
+    ],
+    [
+      "PLl2ADPOUii9npNF2LkxuvmAWTMoq140NQ",
+      "Yönetim ve Organizasyon",
+      "OGUZ"
+    ],
+    [
+      "PLfFz63YLe29q6V2QhGyKmxUV7isxPYexj",
+      "YÖNETİM VE ORGANİZASYON II - Ünite Özetleri",
+      "Açıköğretim Fakültesi - Anadolu Üniversitesi"
+    ],
+    [
+      "PLcjGkg2muhaLb1R-PUZbNVn0VgcuJgnIu",
+      "Yönetim ve Organizasyon",
+      "Muhammet Ali Çelebi"
+    ],
+    [
+      "PLzLzRhZ2Q38PiMGeNymDBS3i9YpN_EInH",
+      "Yönetim ve Organizasyon 2",
+      "Yakup "
+    ],
+    [
+      "PLnLJRL7DmQv6YWW2Uz5hkiAZhfiNlbL3t",
+      "Yonetim ve organizasyon 1",
+      "Tiber Tekneci"
+    ],
+    [
+      "PLPBbD5sb-liDWHNM6AwSE9JPducvZRWgT",
+      "UTL2102 Yönetim ve Organizasyon Dersi Sunumları",
+      "İşletme Dersleri"
+    ],
+    [
+      "PLjfCjuvjxmuTFZdWmSIkkVjSX020QxdHG",
+      "Yönetim ve organizasyon",
+      "Büşra ÖZEN"
+    ],
+    [
+      "PL20RlFBG7np6686U8qNPjaizTH82dlJYT",
+      "yönetim ve organizasyon",
+      "gigaman1279"
+    ]
+  ],
+  "Maliyet muhasebesi": [
+    [
+      "PL71s6gZQcjLBm32y-W3-eWlvdaJD4gHRo",
+      "MALİYET MUHASEBESİ",
+      "Mevzu Muhasebe"
+    ],
+    [
+      "PLfFz63YLe29rqlzbOuyDMPrRAVHusP81c",
+      "MALİYET MUHASEBESİ - Konu Anlatımı",
+      "Açıköğretim Fakültesi - Anadolu Üniversitesi"
+    ],
+    [
+      "PLYBtq65-tdIlJobtYffg5i2YdmANP2dSC",
+      "Maliyet Muhasebesi Konu Anlatımı - Tümü",
+      "Cemal Hoca"
+    ],
+    [
+      "PL3BseE8MT8DfyB6MD_I75RVxPRp9-h-2J",
+      "Maliyet Muhasebesi",
+      "Bilelim Öğrenelim"
+    ],
+    [
+      "PLtnAK9OnsIk23qG1JuU1cEewLaHmVYDiu",
+      "MALİYET MUHASEBESİ KONU ANLATIMI-YENİ",
+      "Zeliha Yalçınkaya"
+    ],
+    [
+      "PLYBtq65-tdImQNcsYRnMJb8WMNb4vrvCn",
+      "Maliyet Muhasebesi Soru Çözümleri",
+      "Cemal Hoca"
+    ],
+    [
+      "PLxfCBPbTlRUQeYhY5hfb4zd03XSNZWRV-",
+      "Maliyet Muhasebesi",
+      "Mekteb-i Muhasebe"
+    ],
+    [
+      "PLtnAK9OnsIk3fPfOPu7PC8WrHjDP-JpX9",
+      "MALİYET MUHASEBESİ SORU ÇÖZÜMLERİ-KOLAY",
+      "Zeliha Yalçınkaya"
+    ],
+    [
+      "PLxH-Szg3SoYEEPifX206x4F7lv6beF1Gv",
+      "Maliyet Muhasebesi (Endüstri Mühendisliği)",
+      "Ergün KÜÇÜK"
+    ],
+    [
+      "PL9hJyj2TDsR_d1qfX2jkcGTpaLCEFvidJ",
+      "Maliyet Muhasebesi",
+      "MUHASEBE BİLİM AKADEMİSİ"
+    ],
+    [
+      "PLtnAK9OnsIk31ygKegg2rXOWGtp4n9BbC",
+      "MALİYET  HESAPLARI-7/A VE 7/B SEÇENEĞİNE GÖRE-YENİ",
+      "Zeliha Yalçınkaya"
+    ],
+    [
+      "PLVwvskNLM_JRicFT7HkLN-RPcJ1ooA_Cd",
+      "MALİYET MUHASEBESİ",
+      "Selahattin ALPKAN"
+    ]
+  ],
+  "Akışkanlar mekaniği": [
+    [
+      "PL1Hd8-EaidbdIc1cW6ISj4oDDqTEi2CIl",
+      "AKIŞKANLAR MEKANİĞİ",
+      "Prof. Dr. Tahsin Engin"
+    ],
+    [
+      "PLmZEfo-kf7aaW-tL4LOR7CF0fRyeA25vn",
+      "Akışkanlar Mekaniği",
+      "Abdulkerim Okbaz"
+    ],
+    [
+      "PLUc9LwmuzoIAtXRTbXS49ziIvHWMTGfSy",
+      "Akışkanlar Mekaniği",
+      "MekanikDers"
+    ],
+    [
+      "PLG7sTg_S8eXEXzL1DCsLN5TXQ6YkBCRRO",
+      "Akışkanlar Mekaniği",
+      "Prof. Dr. Zekeriya Parlak"
+    ],
+    [
+      "PLtndZM-pHb6nXqmtItjJAVE4ReRarNvnW",
+      "Akışkanlar Mekaniği | Konu Anlatım",
+      "BİZ | Birlikte İlerleyen Zekalar"
+    ],
+    [
+      "PLzpEgEnbDJ2BA7gASIvvwU_uvY_TFvKZX",
+      "AKIŞKANLAR MEKANİĞİ",
+      "Etha Akademi"
+    ],
+    [
+      "PLEptx_DbXzn_CX_6u9YeJwG4zSZcT1aVc",
+      "Akışkanlar mekaniği",
+      "Sena Kamacı"
+    ],
+    [
+      "PLzcys7whQ6eSER5BaYQUlHfnemixe__Ie",
+      "AKIŞKANLAR MEKANİĞİ",
+      "OZ-ENGINEER"
+    ],
+    [
+      "PLxua4IIranJWU7_pM0dFwyNSrNZ2Xeovc",
+      "AKIŞKANLAR MEKANİĞİ Eğitim Akademisi",
+      "Mühendis Akademi"
+    ],
+    [
+      "PLm4gVUs68vmYT1swdoGUh6z6iT0U_qqFA",
+      "Akışkanlar Mekaniği - I (Soru Çözümü)",
+      "Baretli Mühendis"
+    ],
+    [
+      "PLACMZ-amLvuoKBTs__PF0rc7kS3ZJJ7qm",
+      "2020/2021-Akışkanlar Mekaniği Dersleri Videoları",
+      "Termodinamik Kolaydır"
+    ],
+    [
+      "PLsMKViuWLHqaQnGTWxanPF6TW8cJYIomZ",
+      "Akışkanlar mekaniği- Fluid mechanics question solutions",
+      "Odmel Akademi"
+    ]
+  ],
+  "Hidroloji": [
+    [
+      "PLyyiEcRARxRdxs2OpUQP5AosiHTfw6J2-",
+      "Hidroloji",
+      "T K"
+    ],
+    [
+      "PLqA7L9YAHOLaMM9PkwywYKe_VIzBLL4vz",
+      "hidroloji",
+      "Su"
+    ],
+    [
+      "PLuX5gjWcZgCgkeSo1m4l5SFEcXUWcikta",
+      "İzotop Hidrolojisi",
+      "SB DERS VİDEOLARI KANALI"
+    ],
+    [
+      "PLKLL5E3dHYqCcTw9ZoEZ6avZHDS5VHIDK",
+      "Hidrolojide Bilgisayar Uygulamaları",
+      "Necati Kayaalp"
+    ],
+    [
+      "PL4gNQWOA30Wk6mpa6RoyP4YkZeEuJtSSN",
+      "Hidrolojik ekstremlerin analizi",
+      "y icaga"
+    ],
+    [
+      "PLvXUycSfCu4azsTOEtzcfVSJwGQU9cFJN",
+      "Hidrojeoloji Uygulamaları",
+      "süleyman selim çallı"
+    ],
+    [
+      "PLTbUAIVxAIxiKDqBkO7ihGz4tLvy65dNh",
+      "HİDROLİK 2020",
+      "MÜYENDİS TV"
+    ],
+    [
+      "PLEHo52ocq8JoqQ281fonzW5vktx5NYcFM",
+      "Kəskin Atmosfer Hadisələri və Hidroloji Xəbərdarlıqlar - H24 Weather News update",
+      "H24 Hava Xəbərləri"
+    ],
+    [
+      "PL0m1IyBYkx02HIz6SEX5Fwtl1FfySnQXk",
+      "Hidrolik Vize ve Finallere Hazırlık",
+      "Akademi Kulübü"
+    ],
+    [
+      "PLuFVcnlbWlOMvTtkJFE7z2d_lWVnXM-hS",
+      "SMHI Hydrologi",
+      "SMHI"
+    ],
+    [
+      "PLOJLqVFKZpYiIHhF1yvCNasoC5N3eRFPK",
+      "𝐇𝐘𝐃𝐑𝐎𝐋𝐎𝐆𝐘 𝐅𝐎𝐑 𝐏𝐄𝐎𝐏𝐋𝐄",
+      "National Institute of Hydrology"
+    ],
+    [
+      "PLQIapUEQ3uWmYTeigkJ4aWhBGNThb7Ann",
+      "HEC-RAS Eğitimi | Taşkın ve Sel Analizi Uygulamalı Dersleri",
+      "Mühendisin Günlüğü"
+    ]
+  ],
+  "Sosyal hizmet": [
+    [
+      "PLDOS6l0skxEY84vg2-tVOxKTfjZMnbjyN",
+      "Sosyal Hizmet Vaka Temelli Öğrenme Programı - 2: Kadın Alanı",
+      "Sosyal Hizmet "
+    ],
+    [
+      "PLfFz63YLe29q2dywiGBRFv70KpcjDSMD8",
+      "SOSYAL HİZMETE GİRİŞ - Konu Anlatımı",
+      "Açıköğretim Fakültesi - Anadolu Üniversitesi"
+    ],
+    [
+      "PLV3QRtkBkZ2uC_ee3NvXYao3AGg6Kr-i2",
+      "Sosyal Hizmet Konuşmaları Podcast Serisi",
+      "Üsküdar Üniversitesi Sosyal Hizmet Kulübü"
+    ],
+    [
+      "PLmUml3qf3LsXTBaKqDlpwWX9tcGOB_c0_",
+      "Sosyal hizmet mevzuat",
+      "çiğdem çakıcı"
+    ],
+    [
+      "PLmUml3qf3LsURv8kPFmpIWeEQ8-4ekeT1",
+      "Sosyal hizmet uygulamaları",
+      "çiğdem çakıcı"
+    ],
+    [
+      "PLfFz63YLe29qjCKNGF0YtNSeh3zhwdJ8L",
+      "SOSYAL HİZMET KURULUŞLARI - Konu Anlatımı",
+      "Açıköğretim Fakültesi - Anadolu Üniversitesi"
+    ],
+    [
+      "PLmUml3qf3LsU1rmDFwOfjhb5h4-JwpeHi",
+      "Sosyal hizmet yönetimi",
+      "çiğdem çakıcı"
+    ],
+    [
+      "PLfFz63YLe29rSQ7RtPb1v6GEjpP5sOhRp",
+      "SOSYAL HİZMET ETİĞİ - Konu Anlatımı",
+      "Açıköğretim Fakültesi - Anadolu Üniversitesi"
+    ],
+    [
+      "PLq3PgSFh6hffthlxY0AHQdmaVdZnO5Vni",
+      "Sosyal hizmet",
+      "Elvin Soylu"
+    ],
+    [
+      "PLfFz63YLe29pOks-gbZaUFivWxxBehC0O",
+      "ENGELLİLERLE SOSYAL HİZMET - Ünite Özetleri",
+      "Açıköğretim Fakültesi - Anadolu Üniversitesi"
+    ],
+    [
+      "PLYCaj5MvjgORgt2XI74rIe7ASZbIqpKA1",
+      "Sosyal Hizmetler Bölümü Dersleri Çözümlü Sınav Soruları Videoları",
+      "Sorumatix"
+    ],
+    [
+      "PLQRneGyccwko1vkJmowBXo4FGZCkpliea",
+      "Sosyal Hizmete Dair Söyleşiler",
+      "Sosyal Hizmet"
+    ]
+  ],
+  "İş sağlığı ve güvenliği": [
+    [
+      "PLfFz63YLe29pCm0WlJVnTeRmD9n6DI5IU",
+      "İŞ SAĞLIĞI VE GÜVENLİĞİ - Konu Anlatımı",
+      "Açıköğretim Fakültesi - Anadolu Üniversitesi"
+    ],
+    [
+      "PLeSgSSMp8LfBYT3rYlRz4yznbCaGOssU7",
+      "Temel İş Sağlığı ve Güvenliği Eğitimleri",
+      "Sürmen OSGB & Mobil Sağlık"
+    ],
+    [
+      "PLoMNfo2K-SsmyDH-0iQ4Kl9ppHJSFGvLz",
+      "İş Sağlığı Ve Güvenliği",
+      "Mini Kampüs"
+    ],
+    [
+      "PLfFz63YLe29oDR2AUXqZvCqklWTPix1VR",
+      "İŞ SAĞLIĞI VE GÜVENLİĞİNİN TEMELLERİ - Konu Anlatımı",
+      "Açıköğretim Fakültesi - Anadolu Üniversitesi"
+    ],
+    [
+      "PLdzERF1MbkENQo-Pxjtl7AzE_yAlBEhXb",
+      "İş Sağlığı ve Güvenliği Genel Müdürlüğü",
+      "Çalışma ve Sosyal Güvenlik Bakanlığı"
+    ],
+    [
+      "PLijkDWU6Qkz1LHg1TrozU0d-kMU_PdocG",
+      "İş Sağlığı ve Güvenliği",
+      "Erkan Tosun"
+    ],
+    [
+      "PLLWkMBxRlAdjFHBdzfMST87ioH---ZzWL",
+      "6331 SAYILI İŞ SAĞLIĞI VE GÜVENLİĞİ KANUNU TAMAMI",
+      "KOLAYİSG"
+    ],
+    [
+      "PLfFz63YLe29pO-fb4fRxUbN6xfp22Ykam",
+      "İŞ SAĞLIĞI VE GÜVENLİĞİ - Yakın Plan",
+      "Açıköğretim Fakültesi - Anadolu Üniversitesi"
+    ],
+    [
+      "PLUCdNq8vvieEKXrOib5-mj8DimD1oLp48",
+      "AÖF İş Sağlığı ve Güvenliği",
+      "Mahmut Atik"
+    ],
+    [
+      "PLxqlHU2H1lk9Xti05POP0Ut7jjn68mY2v",
+      "İŞ SAĞLIĞI VE GÜVENLİĞİ 6 VİDEO",
+      "SESLİ ÇIKMIŞ SORULAR"
+    ],
+    [
+      "PLx25EimiM44wNRQ5B1ArivYKW6jb7Dze_",
+      "İŞ GÜVENLİĞİ UZMANLARI (A-B-C) SINIFI İSG ( İŞ SAĞLIĞI VE GÜVENLİĞİ ) SINAVLARINA HAZIRLIK EĞİTİM SETİ",
+      "İSG GALERİSİ"
+    ],
+    [
+      "PLfFz63YLe29oqshgSLdBOSe6WBIpNhhy9",
+      "İŞ SAĞLIĞI VE GÜVENLİĞİ MEVZUATI - Konu Anlatımı",
+      "Açıköğretim Fakültesi - Anadolu Üniversitesi"
+    ]
+  ],
+  "Girişimcilik": [
+    [
+      "PLfFz63YLe29rBsios4dxxD_L6SoqOOOKl",
+      "GİRİŞİMCİLİK - Konu Anlatımı",
+      "Açıköğretim Fakültesi - Anadolu Üniversitesi"
+    ],
+    [
+      "PLS-PvnNpvUOqLrOgsgk3DTbOupHHZFQRg",
+      "İŞ FİKİRLERİ VE GİRİŞİMCİLİK",
+      "Davut Umut Katı"
+    ],
+    [
+      "PLfFz63YLe29oKCzQqjVispIDQVxqQCNaG",
+      "GİRİŞİMCİLİK VE İŞ KURMA - Konu Anlatımı",
+      "Açıköğretim Fakültesi - Anadolu Üniversitesi"
+    ],
+    [
+      "PL6u622h6KdeRNoIdMfrUCLGNO_BJazfQF",
+      "Girişimcilik 101",
+      "Burakhan Sert"
+    ],
+    [
+      "PLCi3Q_-uGtdmhOp_6aIy3RksWUE89Dtx6",
+      "Girişimcilik Dünyası",
+      "BloombergHT"
+    ],
+    [
+      "PL-kUcCGu8xpgRo9AmEXpTbTa6fLvb4xwF",
+      "GİRİŞİMCİLİK DERSİ",
+      "Huseyin CICEK"
+    ],
+    [
+      "PL02siZuLCO8WWyDChXsQOfF7ySCAVweKj",
+      "Girişimcilik Eğitimleri",
+      "Valorem Team"
+    ],
+    [
+      "PLJKRvdEa3qiiSJKZKs4S4qIDxwzcXJCF4",
+      "Girişimcilik",
+      "atademy"
+    ],
+    [
+      "PLuwVIcDBcUkHdiurDy2Ms9t8hFtBphS6k",
+      "SEÇMELİ GİRİŞİMCİLİK - 1",
+      "Açık Lise TV"
+    ],
+    [
+      "PLuwVIcDBcUkFx1pgcxdsxQhfw4l84zbQR",
+      "SEÇMELİ GİRİŞİMCİLİK - 2",
+      "Açık Lise TV"
+    ],
+    [
+      "PLrNrYRbn6xqmfI2gwlk0xPcAz7mJeGKc8",
+      "Girişimcilik ve İş Kurma",
+      "Yönetim Bilişim Sistemleri"
+    ],
+    [
+      "PLd6FYBz2MDfmW9-vv3puSdIvirY5WTA8f",
+      "Bir Yaşam Felsefesi Olarak Girişimcilik",
+      "İnanç Ayar"
+    ]
+  ],
+  "Teknik resim": [
+    [
+      "PLIZvPWKqBwiDTezESvYLPzjFTSR5h3xWa",
+      "Teknik Resim",
+      "Fabrika Okulu"
+    ],
+    [
+      "PLkmrQtzizt7nIbXz9ullWwt7oBb773iuR",
+      "TEKNİK RESİM EĞİTİM SETİ (SEVİYE 3)",
+      "Mustafa KARACA"
+    ],
+    [
+      "PLte7FEGCpudMlZehsPK4UukUl3Tw0O6GS",
+      "Teknik Resim",
+      "Mesut Akcan"
+    ],
+    [
+      "PLWI2yVAHfm91ScWo3N1GBh2yRAalFOwoD",
+      "Teknik Resim Çizim Yöntemleri",
+      "Ali Nakis"
+    ],
+    [
+      "PLhf-NhU_6nByD_l_9CAEYQfYG2DOqfes0",
+      "ADIM ADIM TEKNİK ÇİZİM ÖĞREN",
+      "FEYYAZ AĞIRMAN"
+    ],
+    [
+      "PLCmyXiHA_jQJR4rZf5-H96kll3w7FPpxE",
+      "TEKNİK RESİM",
+      "ESOGÜ-İnşaat Müh. Bölümü Ulaştırma Anabilim Dalı"
+    ],
+    [
+      "PLV7ap31JwHzbQS0kxBgYWgxEAl8OHNgF5",
+      "SOLIDWORKS TEKNİK RESİM ( DRAWING )",
+      "Kutlay Akdogan"
+    ],
+    [
+      "PLCdfgr5SLZxmGOVjl-PybmNPBGXArF8VQ",
+      "🎓 Technical Drawing from Scratch ✍️",
+      "MYO Makine"
+    ],
+    [
+      "PL1YGmdtpXmVExVe_wnSWFNJMxwsOIB9n6",
+      "Teknik Resim Final Hazırlık",
+      "Yunus "
+    ],
+    [
+      "PL-pcJXfkd9AVSah4qlT_jAblXxJB_ZCmp",
+      "Teknik Resim",
+      "çağrı ünal"
+    ],
+    [
+      "PLkcFRB3wMIaJsTfomBAMTWnqy5FkV7g7u",
+      "TEKNİK RESİM ve MAKİNA MESLEK RESMİ",
+      "Bülent Hoca İle Teknik Eğitim"
+    ],
+    [
+      "PL10JNiX5CQeI9h18dmB87O5hwUyUFAyLV",
+      "Temel Geometrik Çizimler",
+      "TEKNİK ÇİZİM"
+    ]
+  ],
+  "Analitik kimya": [
+    [
+      "PLGcqT6j-AEyVCoavq2AdH4y1GdQI5Tz24",
+      "ANALİTİK KİMYA YENİ",
+      "Üniversite Kimyası"
+    ],
+    [
+      "PL2Sr9Hpm9yC1yKtz-di7SgkmppFPcvZXG",
+      "Analitik Kimya",
+      "Kimya Karga"
+    ],
+    [
+      "PLGcqT6j-AEyXNPwt2i98zd8OuMllr9gvq",
+      "ANALİTİK KİMYA",
+      "Üniversite Kimyası"
+    ],
+    [
+      "PLDEgSzpG91oga0fYjdVUL1SN23sO19476",
+      "Analitik Kimya",
+      "KimyAdam58"
+    ],
+    [
+      "PL-iLpbizuyvf0WBB-qGx9_SdVzej95nY5",
+      "Analitik kimya",
+      "Tuğçe Aktun"
+    ],
+    [
+      "PLGcqT6j-AEyUCXKj9hLZOEovWktsbLCq7",
+      "ÖABT ANALİTİK KİMYA",
+      "Üniversite Kimyası"
+    ],
+    [
+      "PLnsEFv0viWuufSJtMuTqOPKy_5JzRgCa1",
+      "ANALİTİK KİMYA",
+      "Yiğit Çakan"
+    ],
+    [
+      "PLJ5-H6PraDw5CnpsCO8pXbT0vy-AAWJ63",
+      "Analitik Kimya II",
+      "Enes Balkan"
+    ],
+    [
+      "PLGcqT6j-AEyV0OMxTk5MDTEZPEnVF0j80",
+      "ANALİTİK KİMYA|BİR SORU BİR CEVAP",
+      "Üniversite Kimyası"
+    ],
+    [
+      "PLaTGIHqlhbIlSHWwm9gpOKcQUM23HvyZl",
+      "analitik kimya final",
+      "1dakikadakimya"
+    ],
+    [
+      "PLGcqT6j-AEyXpCF4kcTswZtK0nmKWkUT8",
+      "ÖABT ANALİTİK KİMYA DERSLERİ",
+      "Üniversite Kimyası"
+    ],
+    [
+      "PLPfJcGrcCMsDsto0hr2dxrYv3yBW9HQ4D",
+      "analitik kimya 2",
+      "Mesut Akbulut"
+    ]
+  ],
+  "Çalışma ekonomisi": [
+    [
+      "PLfFz63YLe29roXIt25YBUBSHQGvdKUCA1",
+      "ÇALIŞMA EKONOMİSİ - Konu Anlatımı",
+      "Açıköğretim Fakültesi - Anadolu Üniversitesi"
+    ],
+    [
+      "PLfFz63YLe29qyuMdsiNOkhqnITkMqe2W2",
+      "ÇALIŞMA EKONOMİSİ I - Ünite Özetleri",
+      "Açıköğretim Fakültesi - Anadolu Üniversitesi"
+    ],
+    [
+      "PLfFz63YLe29rCMqk2RGG3dfoE1HB8N4R9",
+      "ÇALIŞMA EKONOMİSİ - Ünite Özetleri",
+      "Açıköğretim Fakültesi - Anadolu Üniversitesi"
+    ],
+    [
+      "PLfFz63YLe29qScvuRAOkVAy8UK7ElyDDn",
+      "Çalışma Ekonomisi - Yüz yüze Dersler 2018-2019 Bahar Dönemi",
+      "Açıköğretim Fakültesi - Anadolu Üniversitesi"
+    ],
+    [
+      "PLfFz63YLe29qUQi-Ue7eIB4DkxpnM_Wt3",
+      "ÇALIŞMA EKONOMİSİ II - Ünite Özetleri",
+      "Açıköğretim Fakültesi - Anadolu Üniversitesi"
+    ],
+    [
+      "PLCRNL3LP0CtF80eHVLMVm9ANvqWRYcQHd",
+      "ÇALIŞMA EKONOMİSİ CANLI DERS 2020",
+      "Dersimiz Ekonomi"
+    ],
+    [
+      "PLYCaj5MvjgORnaMs7NB7q-qqsjEJQYlnp",
+      "Çalışma Ekonomisi ve Endüstri İlişkileri Bölümü Dersleri Çözümlü Sınav Soruları Videoları",
+      "Sorumatix"
+    ],
+    [
+      "PLfFz63YLe29pkZ0hTdr9zaIZaEBRzwrWT",
+      "ÇALIŞMA EKONOMİSİ - Animasyonlu Anlatımlar",
+      "Açıköğretim Fakültesi - Anadolu Üniversitesi"
+    ],
+    [
+      "PLwF0zyMY4IMfGFn7srF7ufaumWsjmFIKF",
+      "Çalışma Ekonomisi ve Endüstri İlişkileri (ÇEEİ) / Labor Economics and Industrial Relations (LEIR)",
+      "kariyer paylaşımları"
+    ],
+    [
+      "PLWzgfbh7TtzrLRs8LRJA7qWJRa09gvtN_",
+      "ÇALIŞMA EKONOMİSİ ENDÜSTRİ",
+      "Barış Ekinci"
+    ],
+    [
+      "PLfnkj-IM6AF1cl_jH1KDJxUpMweiVO0Mj",
+      "Auzef - Çalışma Ekonomisi Ve Endüstri İlişkileri",
+      "Lolonolo com"
+    ],
+    [
+      "PL0f7TTNi3RbwS4x9swKDTOwUexeb5qVYK",
+      "Uluslararası Çalışma Ekonomisi ve Endüstri İlişkileri Sempozyumu",
+      "TNKU İİBF TV"
+    ]
+  ],
+  "Finansal yönetim": [
+    [
+      "PLfFz63YLe29pGOq7BTtyqrVpx8E1l9aXA",
+      "FİNANSAL YÖNETİM - Konu Anlatımı",
+      "Açıköğretim Fakültesi - Anadolu Üniversitesi"
+    ],
+    [
+      "PL5cWQqc0zfpe1_XiS1QNTSfTo9zzQA3NX",
+      "FİNANSAL YÖNETİM",
+      "efinans"
+    ],
+    [
+      "PLF59tDG0jzJXnm8fKPpqaBgzhkX-A6gS1",
+      "Finansal Yönetim Ders Notları",
+      "Zorbey Arslan"
+    ],
+    [
+      "PLdeyjDF0dzSYSSsA-HPA7E6k20WyxVoMt",
+      "finansal yönetim",
+      "Perihan Şevval Kesik"
+    ],
+    [
+      "PL4ow1SoNnf6ipSxK9ciMreVN5wKC2oG3G",
+      "SPK Lisanslama_Finansal Yönetim ve Mali Analiz_2019",
+      "Ercan Gocmen"
+    ],
+    [
+      "PLR4UVzBMgCUxLHxDiWtia2cmz0jeDSlr6",
+      "Finansal Yönetim",
+      "AUZEF  Şükrü Uçar"
+    ],
+    [
+      "PLfFz63YLe29qR5k_18yGjOwTJQRXejoQ6",
+      "SAĞLIK KURUMLARINDA FİNANSAL YÖNETİM - Konu Anlatımı",
+      "Açıköğretim Fakültesi - Anadolu Üniversitesi"
+    ],
+    [
+      "PLfFz63YLe29qHAeKD4fTVxRs9vg1eLFRp",
+      "SAĞLIK İŞLETMELERİNDE FİNANSAL YÖNETİM - Konu Anlatımı",
+      "Açıköğretim Fakültesi - Anadolu Üniversitesi"
+    ],
+    [
+      "PLfFz63YLe29oIwWwmyxDYknUI7qndLdKU",
+      "FİNANSAL YÖNETİM II - Konu Anlatımı",
+      "Açıköğretim Fakültesi - Anadolu Üniversitesi"
+    ],
+    [
+      "PLf1RSbyS4iHAdlZJZr7KfYpiomL-psxNL",
+      "KGK-KONU ANLATIMLARI",
+      "Bağımsız Akademi "
+    ],
+    [
+      "PLfPQOAo_eRoikrv6pgnQOpdbdjr-w14n1",
+      "Anüite",
+      "Nazli Ece"
+    ],
+    [
+      "PL71s6gZQcjLAYld9tHglTAPEk8c3Gl20P",
+      "FİNANSAL TABLOLAR VE MALİ ANALİZ",
+      "Mevzu Muhasebe"
+    ]
+  ],
+  "Ekonometri": [
+    [
+      "PLnE-DzqIiKm_M0Ly50SVd6f5SQ_essiUR",
+      "EKONOMETRİ Dersleri",
+      "Eda Yalçın Kayacan"
+    ],
+    [
+      "PLItW98U6FEPhg58RyiCN2qjDFc4JZxfvA",
+      "Ekonometri I",
+      "Ahmet Öztel"
+    ],
+    [
+      "PLe7ohigGxsDw9K9TP8d-hdvPpJ_5qkik-",
+      "Eviews ile Uygulamalı Ekonometri",
+      "EkonMedya"
+    ],
+    [
+      "PLMAGO6STb0VoTqw-4GLKZBh8YKPrqcTib",
+      "Ekonometri I - Güz",
+      "Dr. UCAN"
+    ],
+    [
+      "PLdfHmgcfbjq7N6F1pLLs429KkRPzn7OEM",
+      "Tillämpad ekonometri",
+      "Nationalekonomi vid Åbo Akademi"
+    ],
+    [
+      "PLKuAfeFK8V3xumZb7OBGRLIOHDR2vvp-n",
+      "Ekonometri",
+      "Duygu"
+    ],
+    [
+      "PLyMoSb6kDKlg8KZHsXfTtXkspdqY3kv3j",
+      "STATA İLE TEMEL EKONOMETRİ",
+      "HÜLYA ÜNLÜ"
+    ],
+    [
+      "PLGdlUqXbpitn_vnaxzj2qx18n5f4P7qch",
+      "Ekonomi",
+      "Akademi Ekonometri"
+    ],
+    [
+      "PLGdlUqXbpitlL_CbPiev5Lu0j3dKvQq7x",
+      "Ekonometri II",
+      "Akademi Ekonometri"
+    ],
+    [
+      "PLl0mT5SV0zUfDgvMeg1K9N7PPvj7ScG_9",
+      "EKONOMETRİ",
+      "Ozan Pek"
+    ],
+    [
+      "PL8z-r7ukSumroNmTQCf6qqwQT8HiibH7-",
+      "#ekonometriyegiriş",
+      "YouTube Üniversitesi"
+    ],
+    [
+      "PL8z-r7ukSumrW21UPZcN6bqpMbXIxEgRb",
+      "#ekonometri",
+      "YouTube Üniversitesi"
+    ]
+  ],
+  "İktisadi düşünceler tarihi": [
+    [
+      "PLeBiefaYeU35SZWoUVa0-KKpMGGdYIa0_",
+      "İktisadi Düşünce Tarihi",
+      "Uzaktan Akademi"
+    ],
+    [
+      "PLj_t6k5Acn-rsAYH3AuzUNpObO2Sgi3o4",
+      "İktisadi analiz tarihi",
+      "deniz"
+    ],
+    [
+      "PLspTSz3yzruTY7IMy6yQvRYoDd7cZzeMN",
+      "ADA 2021 Güz Dönemi İktisadi Düşünceler Tarihi Atölyesi",
+      "Ankara Düşünce Atölyesi ADA"
+    ],
+    [
+      "PLpqCmpU-OkR_JUhS3p2j8XXEWtRQSVztp",
+      "İKTİSADİ DÜŞÜNCE TARİHİ (HISTORY OF ECONOMIC THOUGHT)",
+      "iktisat külliyat"
+    ],
+    [
+      "PLTVBiW1Mudv0Hk6rMVEsiKYbiR_SidgXd",
+      "İktisadi Düşünceler",
+      "Ekonomudi"
+    ],
+    [
+      "PLfFz63YLe29ony9d_--nCIKHirpdJ0Wn5",
+      "SİYASİ DÜŞÜNCELER TARİHİ - Konu Anlatımı",
+      "Açıköğretim Fakültesi - Anadolu Üniversitesi"
+    ],
+    [
+      "PLq-ONg5fWA7l-VaoP87ncJoH16r5zh-Rb",
+      "İktisadi düşünce tarihi",
+      "Rana Çakıcı"
+    ],
+    [
+      "PLNbpRT8SFQRolYrSxxzetNoa_w6jKtDpQ",
+      "İslam İktisat Tarihi",
+      "e-Medrese"
+    ],
+    [
+      "PL_NkZJlkwu634Dr2NfXpc1WZGCMN7BYM0",
+      "İktisadi Düşünce Girişimi Çevrimiçi Seminerleri, 2020-2021",
+      "İktisadi Düşünce Girişimi"
+    ],
+    [
+      "PLIEKaLt4WCHqtMcIUsZu54P0vmxOeTJ93",
+      "KPSS SINAVI ÖNCESİ -  İKTİSAT DERSLERİ GENEL SORU ÇÖZÜMÜ",
+      "HÜSEYİN ÇEVİK'LE  İKTİSAT DERSLERİ"
+    ],
+    [
+      "PLAjdCr0BCd3oPcfPjq31BDGbqM5yypQS1",
+      "MALTUS NÜFUS TEORİSİ",
+      "Melih Öztürk"
+    ],
+    [
+      "PL40PoTobr8ODC2DMJvR8e1zacVcNFoVXZ",
+      "PARA TEORİSİ VE POLİTİKASI DERS ANLATIMI (KPSS - KURUM SINAVLARI - KAYMAKAMLIK 2027)",
+      "İktisat Medresesi"
+    ]
+  ],
+  "İngilizce B1+": [
+    [
+      "PLXmMHVdWuJnbMg4Ui6npx4iXW-843lZcF",
+      "B1-B2 ORTA SEVİYE İNGİLİZCE Kursu - Tüm Konular ve Yapılar",
+      "My English Classes Online / MyECO"
+    ],
+    [
+      "PLSp5ysZy-x8BYSRXJC83N1AC6X5q6cU6d",
+      "B1 - B2 İNGİLİZCE GRAMER (ORTA SEVİYE)",
+      "KOLAY YOLDAN İNGİLİZCE ÖĞREN"
+    ],
+    [
+      "PLXmMHVdWuJna5hTAmUgHZZGVTk17l6CFd",
+      "B1-B2 Intermediate Level ENGLISH Course | Complete Grammar",
+      "My English Classes Online / MyECO"
+    ],
+    [
+      "PL1Vvf9gFRkYd2TqFNiTojv2gACerQw8So",
+      "B1-B2 - (Slow English) Life Chats & Everyday Conversations",
+      "Speak English with Bo's Slow English"
+    ],
+    [
+      "PLgSitscnM0qvwnfy9WvI0ESchi1LnZ2jw",
+      "5 GÜNDE İNGİLİZCE",
+      "Master Of Language Hacking | Türkçe "
+    ],
+    [
+      "PL-t_CaA7IKFeA3-9Qz-L0WdN3piGPutrI",
+      "B1 Seviye İngilizce Diyaloglar",
+      "Evde İngilizce"
+    ],
+    [
+      "PLutSMixKW508o64sN9k2OdcNQFU23X8hM",
+      "B1 & B2 Seviye İngilizce Kelime Kursu - En Önemli İngilizce Kelimeler",
+      "Seçkin Esen"
+    ],
+    [
+      "PLJ5qkOTqBd8Hs1T6tRWpVVhuvF1MLz84S",
+      "B1-B2 Intermediate Level English Videos",
+      "Learn English with Camille"
+    ],
+    [
+      "PLtmt_7kKK2jC-X-2bksb37bSpQyU5J9f5",
+      "English Podcast for Intermediate (B1–B2) | Real Conversation Practice",
+      "Speak English With Class"
+    ],
+    [
+      "PLZZuZQCyKHV-jKj7BhOEo-O9Eaz0q4foo",
+      "True Crime Stories in Intermediate English | B1–C1",
+      "Whispers of Crime"
+    ],
+    [
+      "PL8f0I_2tet-dz08Guo86B2auEenEMY05D",
+      "B1🎓 | Intermediate English",
+      "Miss Honey 🍯 "
+    ],
+    [
+      "PLc0_DKGuWp_22cjdbSviSbad1B-ZUE9kz",
+      "B1 English Listening Practice",
+      "PodEnglish"
+    ]
+  ],
+  "Linear algebra MIT": [
+    [
+      "PLE7DDD91010BC51F8",
+      "MIT 18.06 Linear Algebra, Spring 2005",
+      "MIT OpenCourseWare"
+    ],
+    [
+      "PL49CF3715CB9EF31D",
+      "Gilbert Strang lectures on Linear Algebra (MIT)",
+      "Robert Talbert"
+    ],
+    [
+      "PL221E2BBF13BECF6C",
+      "MIT 18.06SC Linear Algebra, Fall 2011",
+      "MIT OpenCourseWare"
+    ],
+    [
+      "PL40CBD488A6A633C3",
+      "Lec 1 | MIT 18.06 Linear Algebra, Spring 2005",
+      "jasonofthel33t"
+    ],
+    [
+      "PLUl4u3cNGP63oMNUHXqIUcrkS2PivhN3k",
+      "MIT 18.065 Matrix Methods in Data Analysis, Signal Processing, and Machine Learning, Spring 2018",
+      "MIT OpenCourseWare"
+    ],
+    [
+      "PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab",
+      "Essence of linear algebra",
+      "3Blue1Brown"
+    ],
+    [
+      "PLUl4u3cNGP61iQEFiWLE21EJCxwmWvvek",
+      "A Vision of Linear Algebra",
+      "MIT OpenCourseWare"
+    ],
+    [
+      "PLEfCXsrdPRMWMG78KrJmvn04nLUQvs3M5",
+      "MIT 18.06 - Linear Algebra - Gilbert Strang",
+      "Fandi Bataineh"
+    ],
+    [
+      "PLAyzuRCQjNFdagGvZkncw-m5EVHvI8nZw",
+      "Recitations of Linear Algebra | MIT 18.06SC Fall 2011",
+      "Rodrigo Martínez"
+    ],
+    [
+      "PLD022819BC6B9B21B",
+      "MIT linear algebra recitations",
+      "Big Bad Wolf"
+    ],
+    [
+      "PLxoiCo5tGquCEMhAjWuR4LaUmJTCPXqKW",
+      "Gilbert Strang lectures on Linear Algebra (MIT)",
+      "Gate2Tech"
+    ],
+    [
+      "PLEAYkSg4uSQ1-bul680xs3oaCwI90yZHb",
+      "Linear Algebra - Gilbert Strang | MIT OCW",
+      "Rahul Madhavan"
+    ]
+  ],
+  "Linear algebra 3blue1brown": [
+    [
+      "PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab",
+      "Essence of linear algebra",
+      "3Blue1Brown"
+    ],
+    [
+      "PL0-GT3co4r2y2YErbmuJw2L5tW4Ew2O5B",
+      "3Blue1Brown: Linear Alg",
+      "imightberong"
+    ],
+    [
+      "PLeIm2H-ScmLUcd64p-Q1S-cyLo1EFrEka",
+      "Linear Algebra by 3Blue1Brown",
+      "Seattle Applied Deep Learning"
+    ],
+    [
+      "PL2QY0xcsWhz6ghPUixeNQm47xapSKw4SM",
+      "Linear Algebra (3Blue1Brown)",
+      "Amr Usama"
+    ],
+    [
+      "PLZp2R1MyPkfAuGOko0dYKzg-FexQ_-d-o",
+      "3Blue1Brown | Essence of linear algebra",
+      "Cheetahs"
+    ],
+    [
+      "PLxGL0qHs2IM17UuL916P_ZKFbqg_CTUPq",
+      "लीनियर अलजेब्रा का सार",
+      "3Blue1Brown हिंदी"
+    ],
+    [
+      "PLpA7qAVbJxnoErx-aGWs48OWC8nv_APXP",
+      "Essence of linear algebra 3Blue1Brown",
+      "Rodolphe Vaillant"
+    ],
+    [
+      "PLguudiNGEQorSDrqE3J5qpYC7irLuIBUs",
+      "Vectors 3blue1brown",
+      "Difficulty is what wakes up genius "
+    ],
+    [
+      "PLtp5ZM1VZTVElA3qPKzbqSgnAeL4xLtCS",
+      "Essence of linear algebra (3Blue1Brown)",
+      "WeLearn"
+    ],
+    [
+      "PLkoaXOTFHiqhVDo0nWybNmihCP_4BjOFR",
+      "선형대수학의 본질 | 3b1b 한국어",
+      "3Blue1Brown 한국어"
+    ],
+    [
+      "PLIb_io8a5NB2DddFf-PwvZDCOUNT1GZoA",
+      "Esencia del Álgebra Lineal",
+      "3Blue1Brown Español"
+    ],
+    [
+      "PLZHQObOWTQDMsr9K-rj53DwVRMYO3t5Yr",
+      "Essence of calculus",
+      "3Blue1Brown"
+    ]
+  ]
 }
