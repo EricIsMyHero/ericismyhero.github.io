@@ -47,7 +47,7 @@ async function build() {
   }
   fs.writeFileSync('candidates.json',JSON.stringify(out,null,2)+'\n')
 }
-if (import.meta.url===pathToFileURL(process.argv[1]).href) { await verify(); await build() }
+if (import.meta.url===pathToFileURL(process.argv[1]).href) { await build(); await verify() }
 export function lessons(data) {
   const found=new Map()
   for (const {playlistVideoRenderer:v,lockupViewModel:m} of walk(data.contents || data)) {
@@ -62,7 +62,9 @@ export function lessons(data) {
 async function verify() {
   const out={}
   if (fs.existsSync('lessons.json')) Object.assign(out,JSON.parse(fs.readFileSync('lessons.json')))
-  for (const id of JSON.parse(fs.readFileSync('tools/selection.json'))) {
+  const selected=JSON.parse(fs.readFileSync('tools/selection.json'))
+  const more=Object.values(JSON.parse(fs.readFileSync('candidates.json'))).slice(59).filter(Array.isArray).flatMap(group=>group.slice(0,2).map(row=>row[0]))
+  for (const id of [...selected,...more]) {
     if(out[id]?.lessons?.length) continue
     if(!/^PL[\w-]{12,48}$/.test(id)) throw Error('Unexpected playlist ID')
     try {
