@@ -2,7 +2,7 @@ name: Prepare Video Academy course candidates
 on:
   push:
     branches: [academy-catalog]
-    paths: ['tools/catalog.mjs','tools/subjects.json','.github/workflows/academy-catalog.yml']
+    paths: ['tools/catalog.mjs','tools/subjects.json','tools/selection.json','.github/workflows/academy-catalog.yml']
 permissions:
   contents: write
 jobs:
@@ -16,6 +16,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add candidates.json
+          git add candidates.json lessons.json
           git diff --cached --quiet || git commit -m "Refresh playlist candidates for editorial review"
           git push origin HEAD:academy-catalog

@@ -21,7 +21,7 @@ export function playlists(data) {
   return [...found.values()]
 }
 async function page(path) {
-  const response=await fetch('https://www.youtube.com/'+path,{signal:AbortSignal.timeout(12000)})
+  const response=await fetch('https://www.youtube.com/'+path,{headers:{connection:'close'},signal:AbortSignal.timeout(10000)})
   if (!response.ok) throw Error('HTTP '+response.status)
   const html=await response.text()
   const initial=html.match(/var ytInitialData = (\{.*?\});<\/script>/s)
@@ -30,19 +30,47 @@ async function page(path) {
 }
 async function build() {
   const out={}
+  Object.assign(out,JSON.parse(fs.readFileSync('candidates.json')))
   const queries=JSON.parse(fs.readFileSync('tools/subjects.json'))
   let errors=0
   for(const q of queries) {
+    if (Array.isArray(out[q]) && out[q].length) continue
     try {
       const data=await page('results?sp=EgIQAw%253D%253D&search_query='+encodeURIComponent(q))
       out[q]=playlists(data).slice(0,12)
-      if(!out[q].length && ++errors>=5) break
+      errors=0
     } catch(e) {
-      out[q]=e.message
+      out[q]=e.cause?.code || e.message
       if(++errors>=4) break
     }
-    await delay(1250)
+    await delay(1800)
   }
   fs.writeFileSync('candidates.json',JSON.stringify(out,null,2)+'\n')
 }
-if (import.meta.url===pathToFileURL(process.argv[1]).href) await build()
+if (import.meta.url===pathToFileURL(process.argv[1]).href) { await verify(); await build() }
+export function lessons(data) {
+  const found=new Map()
+  for (const {playlistVideoRenderer:v} of walk(data)) {
+    if (v?.isPlayable===false || !/^[\w-]{11}$/.test(v?.videoId)) continue
+    const title=v.title?.runs?.[0]?.text || v.title?.simpleText
+    if (title) found.set(v.videoId,title)
+  }
+  return [...found]
+}
+async function verify() {
+  const out={}
+  if (fs.existsSync('lessons.json')) Object.assign(out,JSON.parse(fs.readFileSync('lessons.json')))
+  for (const id of JSON.parse(fs.readFileSync('tools/selection.json'))) {
+    if(out[id]?.lessons?.length) continue
+    if(!/^PL[\w-]{12,48}$/.test(id)) throw Error('Unexpected playlist ID')
+    try {
+      const data=await page('playlist?list='+id)
+      const m=data.metadata?.playlistMetadataRenderer
+      out[id]={title:m?.title,lessons:lessons(data)}
+    } catch(e) {
+      out[id]={error:e.message}
+    }
+    await delay(1800)
+  }
+  fs.writeFileSync('lessons.json',JSON.stringify(out,null,2)+'\n')
+}
