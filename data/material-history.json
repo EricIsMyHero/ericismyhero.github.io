@@ -1,5 +1,5 @@
 {
-  "assetCount": 175,
+  "assetCount": 178,
   "dateBasis": "Git committer timestamps with timezone; historical upload lineage when verified, otherwise first catalog reference or an explicit maintainer timestamp.",
   "materials": {
     "pdf-extra/adiaktest1.pdf": {
@@ -324,6 +324,13 @@
       "sourceCommit": null,
       "sourcePath": "pdfs.js"
     },
+    "pdf/beynelxalqmenecmentQ27.pdf": {
+      "addedAt": "2026-12-30T00:06:24+04:00",
+      "note": "Maintainer-supplied timestamp; not inferred from a Git upload.",
+      "source": "explicit",
+      "sourceCommit": null,
+      "sourcePath": "pdfs.js"
+    },
     "pdf/bit1.pdf": {
       "addedAt": "2026-04-10T23:17:50+04:00",
       "catalogFirst": {
@@ -586,6 +593,13 @@
       "source": "git-upload",
       "sourceCommit": "babdb7f78f68338bea8f028f20675b36854a05fa",
       "sourcePath": "pdf/forrestgumpB1.pdf"
+    },
+    "pdf/hardskillsQ27.pdf": {
+      "addedAt": "2026-12-30T00:06:24+04:00",
+      "note": "Maintainer-supplied timestamp; not inferred from a Git upload.",
+      "source": "explicit",
+      "sourceCommit": null,
+      "sourcePath": "pdfs.js"
     },
     "pdf/hft25-26.pdf": {
       "addedAt": "2026-11-14T22:00:19+04:00",
@@ -1297,6 +1311,13 @@
       "sourceCommit": null,
       "sourcePath": "pdfs.js"
     },
+    "pdf/sahibkarliqQ27.pdf": {
+      "addedAt": "2026-12-30T00:06:24+04:00",
+      "note": "Maintainer-supplied timestamp; not inferred from a Git upload.",
+      "source": "explicit",
+      "sourceCommit": null,
+      "sourcePath": "pdfs.js"
+    },
     "pdf/sherlockholmesB1+.pdf": {
       "addedAt": "2026-04-22T22:45:57+04:00",
       "catalogFirst": {
@@ -1672,6 +1693,6 @@
       "sourcePath": "pdf/yonetimorganizasyonQ25.pdf"
     }
   },
-  "recordCount": 182,
+  "recordCount": 185,
   "schemaVersion": 1
 }
