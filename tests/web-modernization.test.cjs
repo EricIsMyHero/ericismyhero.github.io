@@ -62,7 +62,11 @@ test('splash uses the first supported URL override and removes the early error l
     addEventListener(type, fn) { events.set(type, fn); },
     removeEventListener(type, fn) { if (events.get(type) === fn) events.delete(type); },
   };
-  const run = search => vm.runInNewContext(boot, {document, window, navigator, URLSearchParams, location:{search}});
+  const run = (search, hash = '') => vm.runInNewContext(boot, {document, window, navigator, URLSearchParams, location:{search, hash}});
+  for (const hash of ['#/material/Subject/one.pdf', '#/extra/two.pdf']) {
+    run('', hash);
+    assert.equal(attributes.size, 0);
+  }
   run('?splash=unknown&splash=short&splash=off');
   assert.equal(attributes.get('data-splash'), 'short');
   assert.ok(events.has('error'));

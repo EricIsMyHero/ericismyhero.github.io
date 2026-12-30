@@ -343,7 +343,7 @@ Signed-in users can sync favorite materials, saved Compass articles, GPA subject
 
 The GPA calculator uses earned credits in the weighted numerator and all attempted credits in the denominator; failed subjects earn zero credits. The predictor uses the same formula. Skipping a Pomodoro changes modes without awarding completed sessions, minutes or badges. Material issue reports include the PDF filename, URL and material-page link.
 
-Public material pages under `materials/` provide share previews, canonical URLs and structured metadata. Generate these pages, the sitemap and the offline asset version after changing the catalog or application assets:
+Public material pages under `materials/` provide share previews, canonical URLs and structured metadata. Opening a shared page replaces it in browser history with the matching material or extra route. With JavaScript disabled the static page retains the PDF link. Generate these pages, the sitemap and the offline asset version after changing the catalog or application assets:
 
 ```sh
 python3 tools/sync-material-dates.py

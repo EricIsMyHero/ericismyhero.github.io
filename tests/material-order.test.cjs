@@ -126,3 +126,19 @@ test('every production PDF and extra survives consolidation and every legacy det
   assert.equal(actual.length,expected.size);
   assert.deepEqual(new Set(actual),expected);
 });
+
+test('shared pages keep preview metadata and open the same detail as the fallback link', () => {
+  const root = path.join(__dirname, '../materials');
+  const pages = fs.readdirSync(root, {withFileTypes:true}).filter(dir => dir.isDirectory());
+  assert.ok(pages.length);
+  for (const dir of pages) {
+    const html = fs.readFileSync(path.join(root, dir.name, 'index.html'), 'utf8');
+    const route = JSON.parse(html.split('<script>location.replace(')[1].split(')</script>')[0]);
+    assert.ok(route.startsWith(dir.name.startsWith('extra-') ? '/#/extra/' : '/#/material/'));
+    assert.equal(decodeURIComponent(route.split('/').at(-1)), dir.name.replace(/^extra-/, '') + '.pdf');
+    assert.ok(html.includes('class="primary" href="' + route.replaceAll("'",'&#39;') + '"'));
+    assert.ok(html.includes('property="og:title"'));
+    assert.ok(html.includes('property="og:image"'));
+  }
+  assert.ok(!fs.readFileSync(path.join(root, 'index.html'), 'utf8').includes('location.replace'));
+});

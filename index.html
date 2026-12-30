@@ -76,6 +76,7 @@
     const force = new URLSearchParams(location.search).getAll('splash').find(value => ['full', 'short', 'off'].includes(value));
     if (/Googlebot|bingbot|YandexBot|DuckDuckBot|Baiduspider|Applebot|AdsBot|Mediapartners/i.test(navigator.userAgent)) mode = 'none';
     else if (force) mode = force === 'off' ? 'none' : force;
+    else if (/^#\/(material|extra)\//.test(location.hash)) mode = 'none';
     else if (get('sessionStorage', 'unecSplash') === '1' || (seen && now - seen < 18e5)) mode = 'none';
     else if (full && now - full < 2592e5) mode = 'short';
     else if (!writable('localStorage') && !writable('sessionStorage')) mode = 'short';   // yadda saxlama yoxdursa hər yenilənmədə tam animasiya göstərmə
