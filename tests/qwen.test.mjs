@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {review,models,clearModelCache} from '../scripts/qwen-engine.mjs';
+import {review,models,clearModelCache,cpuCache,loadCpuModel} from '../scripts/qwen-engine.mjs';
 import {prebuiltAppConfig} from '../vendor/web-llm-0.2.89/webllm.mjs';
 
 test('both local model identifiers are available in the bundled WebLLM version',()=>{
@@ -32,6 +32,27 @@ test('feedback uses the current draft only and resets chat even on failure',asyn
 
 test('removing models leaves site and PDF caches intact',async()=>{
   const removed=[];
-  await clearModelCache({keys:async()=>['unec-static-1','webllm/model','webllm/config','webllm/wasm','pdf'],delete:async k=>removed.push(k)});
-  assert.deepEqual(removed.sort(),['webllm/config','webllm/model','webllm/wasm']);
+  await clearModelCache({keys:async()=>['unec-static-1','webllm/model','webllm/config','webllm/wasm',cpuCache,'pdf'],delete:async k=>removed.push(k)});
+  assert.deepEqual(removed.sort(),[cpuCache,'webllm/config','webllm/model','webllm/wasm']);
+});
+
+test('CPU cache only downloads on request and never stores an HTML error page',async()=>{
+  let saved,requests=0;
+  const storage={open:async name=>{
+    assert.equal(name,cpuCache);
+    return {match:async()=>saved?.clone(),put:async(_,response)=>{saved=response;}};
+  }};
+  const download=async(url,opts)=>{
+    assert.equal(opts.credentials,'omit');
+    assert.equal(new URL(url).origin,'https://huggingface.co');
+    requests++;
+    return new Response(requests===1?'<html>':'GGUF-model');
+  };
+  await assert.rejects(loadCpuModel(storage,true,download),/not_cached/);
+  assert.equal(requests,0);
+  await assert.rejects(loadCpuModel(storage,false,download),/download_failed/);
+  assert.equal(saved,undefined);
+  await loadCpuModel(storage,false,download);
+  assert.equal(await (await loadCpuModel(storage,true,download)).text(),'GGUF-model');
+  assert.equal(requests,2);
 });

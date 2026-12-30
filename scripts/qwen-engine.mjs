@@ -3,7 +3,7 @@ export const models=['0.5','1.5'].map(size=>'Qwen2.5-'+size+'B-Instruct-q4f32_1-
 
 export async function clearModelCache(storage){
   const names=await storage.keys();
-  const scopes=['webllm/model','webllm/config','webllm/wasm'];
+  const scopes=[cpuCache,'webllm/model','webllm/config','webllm/wasm'];
   await Promise.all(names.filter(k=>scopes.includes(k)).map(k=>storage.delete(k)));
 }
 
@@ -25,4 +25,24 @@ export async function review(engine,{question,answer,lang}){
   } finally {
     await engine.resetChat();
   }
+}
+
+export const cpuModel='Qwen2.5-0.5B-Instruct-Q4_K_M.gguf';
+export const cpuCache='unec-qwen-cpu-v1';
+export const localModels=[...models,cpuModel];
+
+export async function loadCpuModel(storage,cacheOnly,download){
+  const cache=await storage.open(cpuCache);
+  const url='https://huggingface.co/bartowski/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/'+cpuModel;
+  let response=await cache.match(url);
+  const cached=!!response;
+  if(!response){
+    if(cacheOnly)throw Error('not_cached');
+    response=await download(url,{credentials:'omit',referrerPolicy:'no-referrer'});
+    if(response.status!==200)throw Error('download_failed');
+  }
+  const blob=await response.blob();
+  if(await blob.slice(0,4).text()!=='GGUF')throw Error('download_failed');
+  if(!cached)await cache.put(url,new Response(blob));
+  return blob;
 }

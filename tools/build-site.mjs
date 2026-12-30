@@ -128,6 +128,9 @@ assets.add('/scripts/study.wasm');
 assets.add('/scripts/qwen-engine.mjs');
 assets.add('/scripts/hybrid-review.mjs');
 assets.add('/scripts/qwen-worker.mjs');
+assets.add('/scripts/qwen-cpu.mjs');
+assets.add('/vendor/wllama-2.3.7/wllama.mjs');
+assets.add('/vendor/wllama-2.3.7/wllama.wasm');
 assets.add('/vendor/web-llm-0.2.89/webllm.mjs');
 const sorted = [...assets].sort(), hash = crypto.createHash('sha256');
 for (const url of sorted) {

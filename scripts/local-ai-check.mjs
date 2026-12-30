@@ -1,14 +1,24 @@
 // Screening budgets for short written answers, not measured runtime requirements.
 // RAM is the browser's approximate GiB bucket. Cache allowance is decimal GB.
 export const profiles = [
-  {name:'Qwen2.5 0.5B Q4',ram:4,space:0.75},
-  {name:'Qwen2.5 1.5B Q4',ram:8,space:1.5}
+  {name:'Qwen2.5 0.5B Q4 · WebGPU',ram:4,space:0.75},
+  {name:'Qwen2.5 1.5B Q4 · WebGPU',ram:8,space:1.5},
+  {name:'Qwen2.5 0.5B Q4 · CPU',ram:4,space:0.75,cpu:true}
 ];
 
-export function modelFit({gpu,ram,space,wasm}, model) {
-  if (!wasm || ['absent','software','insecure'].includes(gpu)) return 'unsupported';
+export const cpuIndex=profiles.findIndex(profile=>profile.cpu);
+export function cpuSupported(){
+  try {
+    // A minimal module with a SIMD i8x16.splat instruction.
+    return typeof Worker!=='undefined' && !!globalThis.caches && WebAssembly.validate(
+      Uint8Array.of(0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,8,1,6,0,65,0,253,15,11));
+  }catch{return false;}
+}
+
+export function modelFit({gpu,ram,space,wasm,cpu}, model) {
+  if (!wasm || gpu==='insecure' || (model.cpu ? !cpu : ['absent','software'].includes(gpu))) return 'unsupported';
   if ((ram != null && ram < model.ram) || (space != null && space < model.space)) return 'low';
-  if (gpu !== 'passed' || ram == null || space == null) return 'unknown';
+  if ((!model.cpu && gpu !== 'passed') || ram == null || space == null) return 'unknown';
   return 'candidate';
 }
 
@@ -64,7 +74,7 @@ async function bounded(task, timeout, fallback) {
   } finally {clearTimeout(timer);}
 }
 
-export async function probeDevice(nav, secure, timeout=6000) {
+export async function probeDevice(nav, secure, timeout=6000, cpuOnly=false) {
   let ram=null, wasm=false;
   try {
     const value=nav.deviceMemory;
@@ -72,14 +82,14 @@ export async function probeDevice(nav, secure, timeout=6000) {
   } catch {}
   try { wasm=WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0])); } catch {}
   const [gpu,space]=await Promise.all([
-    secure ? bounded(signal=>compute(nav,signal),timeout,'timeout').catch(()=>'failed') : 'insecure',
+    secure ? cpuOnly ? 'skipped' : bounded(signal=>compute(nav,signal),timeout,'timeout').catch(()=>'failed') : 'insecure',
     bounded(async()=>{
       const {quota,usage}=await nav.storage.estimate();
       return Number.isFinite(quota) && Number.isFinite(usage) && usage>=0 && quota>=0
         ? Math.max(0,quota-usage)/1e9 : null;
     },timeout,null).catch(()=>null)
   ]);
-  return {ram,space,gpu,wasm};
+  return {ram,space,gpu,wasm,cpu:secure && cpuSupported()};
 }
 
 const tr=(az,en)=>typeof lang!=='undefined' && lang==='en'?en:az;
@@ -106,10 +116,14 @@ async function check(){
 function advice(device){
   const {gpu,ram,space}=device;
   const small=profiles[0];
+  if(gpu==='insecure')return tr('Lokal AI üçün saytı HTTPS ilə aç.','Open the site over HTTPS for local AI.');
+  if(gpu!=='passed' && device.cpu && modelFit(device,profiles[cpuIndex])!=='low')
+    return tr('WebGPU olmadan da ilkin rəy ala bilərsən. Elektron-Yazılı bölməsində Qwen 0.5B · CPU seç. Prosessorda cavab daha gec hazır ola bilər.',
+      'For feedback without WebGPU, choose Qwen 0.5B · CPU in Electronic Written practice. CPU inference may be slower.');
   if(modelFit(device,small)==='candidate')
     return tr('İlk sınaq üçün daha az yaddaş tələb edən 0.5B modeli uyğundur.',
       'The lighter 0.5B model is a candidate for a first trial.');
-  if(!device.wasm || gpu!=='passed')
+  if(!device.wasm || (gpu!=='passed' && !device.cpu))
     return tr('Brauzeri yeniləyib yenidən yoxla. Yazılı sınaqları serverlə davam etdirə bilərsən.',
       'Update your browser and retry. You can continue written practice with server grading.');
   if(ram!=null && ram<small.ram)
@@ -135,6 +149,7 @@ function report(device){
   return `<dl>
     ${row(tr('Təxmini RAM','Estimated RAM'),ram==null?unknown:ram+' GiB')}
     ${row('WebGPU',tr(...gpuLabels[gpu]))}
+    ${row('CPU · WASM SIMD',device.cpu?tr('Dəstəklənir','Supported'):tr('Əlçatan deyil','Unavailable'))}
     ${row('WebAssembly',wasm?tr('Dəstəklənir','Supported'):tr('Əlçatan deyil','Unavailable'))}
     ${row(tr('Brauzerdə qalan kvota','Remaining browser quota'),space==null?unknown:number(Math.floor(space*100)/100)+' GB')}
   </dl><p class="ai-check-advice">${advice(device)}</p><h4>${tr('Model üçün ilkin tələblər','Estimated model requirements')}</h4><ul>${models}</ul>

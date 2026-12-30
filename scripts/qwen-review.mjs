@@ -1,5 +1,5 @@
-import {modelFit,probeDevice,profiles} from './local-ai-check.mjs?v=2';
-import {models,clearModelCache} from './qwen-engine.mjs';
+import {modelFit,probeDevice,profiles,cpuIndex} from './local-ai-check.mjs?v=3';
+import {localModels as models,clearModelCache} from './qwen-engine.mjs';
 
 import {runReview,requestFeedback} from './hybrid-review.mjs';
 
@@ -25,10 +25,10 @@ class QwenReview extends HTMLElement {
       <p class="wp-muted">${tr('Model PDF-i görmür. Rəy səhv ola bilər və Dashboard balına təsir etmir.',
         'The model cannot see the PDF. Feedback can be wrong and does not affect your Dashboard score.')}</p>
       <div class="model-options"><label>${tr('Model və təxmini endirmə həcmi','Model and estimated download')}
-        <select data-model>${profiles.map((m,i)=>`<option value="${i}">${m.name} · ~${i?'1.1 GB':'400 MB'}</option>`).join('')}</select>
+        <select data-model>${profiles.map((m,i)=>`<option value="${i}">${m.name} · ~${i===1?'1.1 GB':'400 MB'}</option>`).join('')}</select>
       </label>
-      <p class="wp-muted">${tr('İlk dəfə Wi-Fi ilə yüklə. Model faylları Hugging Face və GitHub-dan alınır və brauzerdə saxlanıla bilər.',
-        'Use Wi-Fi for the first load. Model files come from Hugging Face and GitHub and may be cached by your browser.')}</p>
+      <p class="wp-muted">${tr('WebGPU yoxdursa, CPU seç. CPU daha yavaş işləyir. İlk dəfə Wi-Fi ilə yüklə. Model faylları Hugging Face və GitHub-dan alınır və brauzerdə saxlanıla bilər.',
+        'Choose CPU without WebGPU. CPU runs more slowly. Use Wi-Fi for the first load. Model files come from Hugging Face and GitHub and may be cached by your browser.')}</p>
       </div><div class="wp-actions">
         <button type="button" class="btn btn--secondary" data-act="load">${tr('Modeli yüklə','Load model')}</button>
         <button type="button" class="btn btn--secondary" data-act="stop"></button>
@@ -51,7 +51,8 @@ class QwenReview extends HTMLElement {
     this.offline=offline;
     this.source=this.querySelector('[data-source]');
     this.select=this.querySelector('[data-model]');
-    if(cachedModel()>=0)this.select.selectedIndex=cachedModel();
+    if(!navigator.gpu)this.select.selectedIndex=cpuIndex;
+    else if(cachedModel()>=0)this.select.selectedIndex=cachedModel();
     this.source?.addEventListener('change',()=>{
       this.feedback.textContent='';
       this.state(this.worker?'ready':'off','');
@@ -147,15 +148,23 @@ class QwenReview extends HTMLElement {
           this.progress.value=Math.max(0,Math.min(1,Number(reply.progress)||0));
         }else if(reply.type==='ready'&&data.action==='load')finish();
         else if(reply.type==='feedback'&&data.action==='review')finish(null,reply.feedback);
-        else finish(Error('local_unavailable'));
+        else finish(Error(reply.reason||'local_unavailable'));
       };
       try{worker.postMessage(data);}catch(error){finish(error);}
     });
   }
   async startWorker(index,cacheOnly,signal){
-    const device=await probeDevice(navigator,window.isSecureContext);
+    const device=await probeDevice(navigator,window.isSecureContext,6000,profiles[index].cpu);
     signal.throwIfAborted();
-    if(device.gpu!=='passed'||!device.wasm||typeof Worker==='undefined')throw Error('gpu');
+    if(device.gpu==='insecure')throw Error('insecure');
+    if(!device.wasm||typeof Worker==='undefined')throw Error('runtime');
+    if(profiles[index].cpu){
+      if(!device.cpu)throw Error('runtime');
+    }else if(device.gpu!=='passed'){
+      if(!device.cpu)throw Error('runtime');
+      this.select.selectedIndex=cpuIndex;
+      throw Error('gpu');
+    }
     if(modelFit(cacheOnly?{...device,space:null}:device,profiles[index])==='low')throw Error('low');
     this.statusNode.textContent=tr('Qwen hazırlanır…','Preparing Qwen…');
     this.worker=new Worker(new URL('./qwen-worker.mjs',import.meta.url),{type:'module'});
@@ -177,7 +186,11 @@ class QwenReview extends HTMLElement {
   }
   errorText(error){
     const errors={
-      gpu:['WebGPU əlçatan deyil. Model endirilmədi.','WebGPU unavailable. Nothing downloaded.'],
+      gpu:['WebGPU yoxlaması keçmədi. CPU seçildi. Başlamaq üçün “Modeli yüklə” düyməsinə bas.','WebGPU check failed. CPU selected. Press Load model to start.'],
+      runtime:['Brauzerdə lokal model üçün lazımi dəstək yoxdur. Brauzeri və ya Android System WebView-i yenilə.','Missing local runtime support. Update the browser or Android System WebView.'],
+      insecure:['Saytı HTTPS ilə aç.','Open the site over HTTPS.'],
+      not_cached:['Model yaddaşda yoxdur. İnternetə qoşulub modeli yüklə.','Model not cached. Connect and load it first.'],
+      download_failed:['Model endirilmədi. İnternet bağlantısını yoxla.','Model download failed. Check your connection.'],
       low:['RAM və ya yaddaş kifayət etmir.','Insufficient RAM or storage.'],
       offline:['İnternet yoxdur. Cihazda yoxlamanı seç.','Offline. Try on-device feedback.'],
       quota_exceeded:['Gündəlik AI limiti bitdi. Qwen ilə cihazda yoxlaya bilərsən.','AI quota reached. Try Qwen on device.'],
@@ -211,7 +224,7 @@ class QwenReview extends HTMLElement {
               this.select.selectedIndex=index;
               await this.startWorker(index,true,signal);
             }
-            return await this.send({action:'review',...draft},signal,120000);
+            return await this.send({action:'review',...draft},signal,this.select.selectedIndex===cpuIndex?300000:120000);
           }catch(error){
             if(!signal.aborted)this.release();
             throw error;
