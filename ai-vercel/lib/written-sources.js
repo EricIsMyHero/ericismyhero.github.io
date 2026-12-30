@@ -113,6 +113,14 @@ export const WRITTEN_SOURCES = [
     "url": "https://pub-2179773f096a4b76a772ec1317daec99.r2.dev/pdf/beynelxalqiqtkollek3.pdf"
   },
   {
+    "id": "beynelxalqiqt4.pdf",
+    "file": "beynelxalqiqt4.pdf",
+    "name": "Beynəlxalq iqtisadiyyat — 75 imtahan sualı və izahlı cavablar",
+    "subject": "Beynəlxalq iqtisadiyyat",
+    "addedAt": "2026-12-30T15:17:06+04:00",
+    "url": "https://pub-2179773f096a4b76a772ec1317daec99.r2.dev/pdf/beynelxalqiqt4.pdf"
+  },
+  {
     "id": "bizneshuququ1.pdf",
     "file": "bizneshuququ1.pdf",
     "name": "Biznes Hüququ",

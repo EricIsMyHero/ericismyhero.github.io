@@ -105,6 +105,7 @@ const data = {
           { name: "Beynəlxalq İqtisadiyyat", file: "beynelxalqiqtkollek1.pdf", pdfType: "midterm", addedAt: "2026-10-08T21:54:53+04:00" },
           { name: "Beynəlxalq İqtisadiyyat", file: "beynelxalqiqtkollek2.pdf", pdfType: "midterm", addedAt: "2026-10-31T14:48:50+04:00" },
           { name: "Beynəlxalq İqtisadiyyat", file: "beynelxalqiqtkollek3.pdf", pdfType: "midterm", addedAt: "2026-11-19T20:05:00+04:00" },
+          { name: "Beynəlxalq iqtisadiyyat — 75 imtahan sualı və izahlı cavablar", file: "beynelxalqiqt4.pdf", pdfType: "semester", addedAt: "2026-12-30T15:17:06+04:00" },
           { name: "Beynəlxalq iqtisadiyyat — kollekvium 1 (test)", file: "beynelxalqiqtkollectest1.pdf", pdfType: "midterm", addedAt: "2026-11-14T22:00:19+04:00", type: "test" },
           { name: "Beynəlxalq iqtisadiyyat — kollekvium 2 (test)", file: "beynelxalqiqtkollectest2.pdf", pdfType: "midterm", addedAt: "2026-11-14T22:00:19+04:00", type: "test" }
         ]
