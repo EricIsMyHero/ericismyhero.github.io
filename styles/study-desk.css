@@ -27,7 +27,6 @@ html:has(.study-desk[open]) { overflow:hidden; }
 .study-desk [hidden] { display:none; }
 .study-desk .desk-review { margin-bottom:12px; }
 .library-controls { padding-block:8px; font-size:.85rem; }
-.pdf-reader .reader-mark { width:100%; height:36px; color:var(--accent2); font-size:.8rem; }
 
 #studyDesk[hidden], #studyDesk button[hidden] { display:none; }
 

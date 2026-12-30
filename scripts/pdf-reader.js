@@ -85,19 +85,20 @@
     const dialog = document.createElement('dialog');
     dialog.className = 'pdf-reader';
     dialog.setAttribute('aria-labelledby', 'reader-title');
+    const bookmarks = typeof lang !== 'undefined' && lang === 'en' ? 'Bookmarks' : 'Əlfəcinlər';
     dialog.innerHTML = `
       <div class="reader-head">
         <div class="reader-document">
           <form method="dialog"><button type="submit" data-control="close" title="${label('readerClose')}" aria-label="${label('readerClose')}">${ic('arrow-left')}</button></form>
-          <h2 id="reader-title" title="${esc(material.name)}">${esc(material.name)}</h2>
+          <h2 id="reader-title" class="sr-only">${esc(material.name)}</h2>
         </div>
         <div class="reader-direction" role="group" aria-label="${label('readerDirection')}">
-          ${button('vertical','reader-vertical','readerVertical', label('readerVertical'))}
-          ${button('horizontal','reader-horizontal','readerHorizontal', label('readerHorizontal'))}
+          ${button('vertical','reader-vertical','readerVertical')}
+          ${button('horizontal','reader-horizontal','readerHorizontal')}
         </div>
         <div class="reader-tools">
           ${button('search','search','readerFind')}
-          ${button('text',null,'readerText','<b aria-hidden="true">Aa</b><span>' + label('readerText') + '</span>')}
+          ${button('text',null,'readerText','<b aria-hidden="true">Aa</b>')}
           ${button('rotate','rotate','readerRotate')}
           <a href="${esc(material.url)}" target="_blank" rel="noopener noreferrer" title="${label('appOpen')}" aria-label="${label('appOpen')}">${ic('external-link')}</a>
         </div>
@@ -117,9 +118,9 @@
         <div class="reader-sheet"></div>
       </div>
       <div class="reader-footer">
-        <button class="reader-mark" type="button" data-control="bookmark">${ic('bookmark')}${typeof lang !== 'undefined' && lang === 'en' ? 'Bookmarks' : 'Əlfəcinlər'}</button>
         <input class="reader-seek" type="range" min="1" value="1" step="1" aria-label="${label('readerSeek')}">
         <div class="reader-bar">
+          <button class="reader-mark" type="button" data-control="bookmark" aria-label="${bookmarks}" title="${bookmarks}">${ic('bookmark')}<span>${bookmarks}</span></button>
           <div class="reader-navigation">
             ${button('prev','chevron-left','readerPrev')}
             <input type="number" min="1" step="1" inputmode="numeric" enterkeyhint="go" aria-label="${label('readerPage')}">
@@ -383,10 +384,12 @@
       dialog.classList.toggle('is-text', textMode);
       width = view.clientWidth;
       height = view.clientHeight;
-      const gutter = width < 640 ? 6 : 20;
+      const gutter = width < 640 ? 10 : 20;
       const ratio = rotation % 180 ? 1 / aspect : aspect;
       const pageWidth = Math.min(980, width - 2 * gutter);
-      const base = fitPage ? Math.min(pageWidth, (height - 24) * ratio) : pageWidth;
+      const style = getComputedStyle(view);
+      const visibleHeight = height - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+      const base = fitPage ? Math.min(pageWidth, (visibleHeight - 24) * ratio) : pageWidth;
       sheet.style.setProperty('--paper-width', Math.max(1, Math.floor(base * zoom)) + 'px');
       sheet.style.setProperty('--page-ratio', String(ratio));
       sheet.style.setProperty('--font-size', zoom + 'rem');
@@ -626,6 +629,9 @@
       const viewport = first.getViewport({ scale: 1 });
       aspect = viewport.width / viewport.height;
       count = pdf.numPages;
+      const digits = String(count).length;
+      input.style.setProperty('--page-digits', digits);
+      find('.reader-bar').classList.toggle('long-count', digits > 2);
       const pages = document.createDocumentFragment();
       for (let n = 1; n <= count; n++) {
         const row = document.createElement('div');
