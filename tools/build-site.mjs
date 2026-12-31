@@ -114,6 +114,8 @@ for (const directory of ['images', 'images/student-offers']) {
   }
 }
 assets.add('/scripts/pdf-layout.wasm');
+assets.add('/scripts/holiday.mjs');
+assets.add('/media/baku-celebration.webp');
 assets.add('/vendor/pdfjs-3.11.174/pdf.min.js');
 assets.add('/vendor/pdfjs-3.11.174/pdf.worker.min.js');
 for (const file of ['academy-catalog', 'economy', 'economy-model', 'harbor', 'dice', 'dice-model', 'jelly', 'forest-model', 'grove', 'atlas-model', 'simulation', 'caustics']) assets.add('/scripts/' + file + '.mjs');

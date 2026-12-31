@@ -1,0 +1,20 @@
+html:has(.holiday-intro[open]) {overflow:hidden}
+.holiday-intro {
+  padding:0; border:0; margin:auto; background:#03112b; color:#fff;
+  width:min(100vw, 56.25vh); width:min(100vw, 56.25dvh);
+  max-width:100%; max-height:100%; overflow:hidden;
+  box-shadow:0 20px 70px #0006;
+}
+.holiday-intro::backdrop {background:#010b1bf2;backdrop-filter:blur(12px)}
+.holiday-film {position:relative;aspect-ratio:9/16}
+.holiday-film video,.holiday-film canvas {position:absolute;inset:0;width:100%;height:100%;display:block}
+.holiday-film button {
+  position:absolute;right:max(12px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  min-height:44px;padding:0 17px;border-radius:30px;border:1px solid #ffffff47;
+  font:600 14px system-ui;color:white;background:#05132caa;cursor:pointer;
+}
+.holiday-film button span {font-size:21px}
+.holiday-film button:focus-visible {outline:2px solid #ffdb89;outline-offset:3px}
+.holiday-progress {position:absolute;bottom:0;width:100%;height:3px;background:#ffdb89;transform-origin:left;transform:scaleX(0)}
+@media(min-width:640px){.holiday-intro{border-radius:20px}}
