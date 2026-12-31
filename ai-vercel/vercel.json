@@ -1,10 +1,11 @@
 {
   "functions": {
     "api/admin-data.js": { "maxDuration": 60 },
-    "api/ask.js": { "maxDuration": 60, "includeFiles": "{lib/pdf-layout.wasm,lib/_britain/*.webp}" },
+    "api/ask.js": { "maxDuration": 60, "includeFiles": "{lib/pdf-layout.wasm,lib/_britain/*.webp,lib/_france/*.webp}" },
     "api/push.js": { "maxDuration": 60 }
   },
   "redirects": [
+    { "source": "/lib/_france/:path*", "destination": "https://unecstudentshub.com/", "permanent": false },
     { "source": "/lib/_britain/:path*", "destination": "https://unecstudentshub.com/", "permanent": false }
   ],
   "headers": [

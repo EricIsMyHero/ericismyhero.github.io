@@ -6,19 +6,20 @@ import re
 
 layout = runpy.run_path(str(Path(__file__).with_name('check-course-layout.py')))
 expect = layout['expect']
-art = layout['ROOT'] / 'ai-vercel/lib/_britain'
+folders = {'britain-panorama':'_britain','france-panorama':'_france'}
 headers = {'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'content-type'}
 
 def api(route):
     if route.request.method == 'OPTIONS':
         return route.fulfill(headers=headers)
     body = route.request.post_data_json
-    if body.get('action') != 'britain-panorama':
+    if body.get('action') not in folders:
         return route.abort()
     assert body['idToken'] == 'fixture'
     calls.append(body['small'])
     if remaining == 0:
         return route.fulfill(status=403,json={'error':'premium_required'},headers=headers)
+    art = layout['ROOT'] / 'ai-vercel/lib' / folders[body['action']]
     suffix = '-small' if body['small'] else ''
     images = {p.stem.removesuffix(suffix): base64.b64encode(p.read_bytes()).decode()
               for p in art.glob('*.webp') if p.stem.endswith('-small') == bool(suffix)}
@@ -45,7 +46,8 @@ with layout['sync_playwright']() as pw:
         place = page.locator('#gbPlace')
         expect(az).to_have_attribute('aria-pressed','true')
         assert not calls
-        gb.click()
+        fr = page.locator('#frScenes')
+        fr.click()
         expect(page.locator('#sceneStatus')).to_contain_text('Premium')
         expect(gb).to_be_enabled()
         expect(place).to_be_hidden()
@@ -61,13 +63,26 @@ with layout['sync_playwright']() as pw:
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         page.locator('#nextPanorama').click()
         expect(page.locator('#panoramaName')).to_have_text('Brayton' if language=='az' else 'Brighton')
+        page.evaluate("UNEC.openSheet('sheet-settings')")
+        fr.click()
+        expect(fr).to_have_attribute('aria-pressed','true')
+        expect(gb).to_have_attribute('aria-pressed','false')
+        expect(place.locator('option:not([value=auto])')).to_have_count(9)
+        expect(place.locator('option[value=edinburgh]')).to_have_count(0)
+        place.select_option('paris')
+        page.evaluate('UNEC.closeSheet()')
+        page.wait_for_function("document.querySelector('.france img')?.naturalWidth>0")
+        expect(page.locator('#panoramaName')).to_have_text('Paris')
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        page.locator('#nextPanorama').click()
+        expect(page.locator('#panoramaName')).to_have_text('Mon-Sen-Mişel' if language=='az' else 'Mont Saint-Michel')
         remaining = 3000
         page.evaluate("""()=>{
           dispatchEvent(new Event('unec:ownerchange'));
           dispatchEvent(new Event('unec:authchange'));
         }""")
-        expect(page.locator('.britain img')).to_be_visible()
-        expect(page.locator('#panoramaName')).to_have_text('Brayton' if language=='az' else 'Brighton')
+        expect(page.locator('.france img')).to_be_visible()
+        expect(page.locator('#panoramaName')).to_have_text('Mon-Sen-Mişel' if language=='az' else 'Mont Saint-Michel')
         expect(page.locator('.panorama img')).to_have_attribute('src',re.compile('images/baku-.*'),timeout=8000)
         expect(az).to_have_attribute('aria-pressed','true')
         remaining = None

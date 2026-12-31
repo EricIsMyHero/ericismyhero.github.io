@@ -766,7 +766,8 @@ body :is(.sheet, .drawer, .thanks-modal, .report-modal, .qr-pay-modal, .quiz-res
 }
 #sceneStatus:empty { display:none !important; }
 .panorama.britain img { object-position:84% 38%; }
-.panorama.britain img.dusk { filter:brightness(.78) saturate(1.12); }
+.panorama.france img { object-position:84% top; }
+.panorama:is(.britain,.france) img.dusk { filter:brightness(.78) saturate(1.12); }
 @media (max-width:740px) {
-  .panorama.britain img { object-position:95% 50%; }
+  .panorama:is(.britain,.france) img { object-position:95% 50%; }
 }

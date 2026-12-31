@@ -35,10 +35,11 @@ export default async function handler(req, res) {
   }
   const user = await verifyIdToken(b.idToken);
   if (!user) return res.status(401).json({ error: 'login_required' });
-  if (b.action === 'britain-panorama') {
+  if (b.action === 'britain-panorama' || b.action === 'france-panorama') {
+    res.setHeader('Cache-Control','private, no-store');
     try {
-      const {britainPanorama} = await import('../lib/britain.js');
-      const result = await britainPanorama(user.uid, b.small === true);
+      const {premiumPanorama} = await import('../lib/panoramas.js');
+      const result = await premiumPanorama(b.action, user.uid, b.small === true);
       return res.status(result.status).json(result.json);
     } catch { return res.status(503).json({error:'panorama_unavailable'}); }
   }
