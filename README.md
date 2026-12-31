@@ -129,7 +129,7 @@ Exam materials (PDFs) are hosted on Cloudflare R2 and are not stored in this rep
 * 🤖 AI Assistant — retrieval-based answers, bilingual (AZ / EN)
 * 🏆 Dashboard & Achievements — streaks, XP, badges
 * 🌐 Bilingual Interface (AZ / EN)
-* 🛠️ Admin Panel — responsive operations dashboard, searchable/paginated accounts with CSV export, request threads and notification results, material statistics, premium codes, push sending, and a content-planning workspace with table/board views and JSON backup
+* 🛠️ Admin Panel — responsive operations dashboard, searchable/paginated accounts with CSV export, request threads and notification results, material statistics, Student+ codes, push sending, and a content-planning workspace with table/board views and JSON backup
 * 📱 Progressive Web App (PWA)
 * 📲 Mobile-first Interface — bottom navigation, slide-in menu and bottom sheets on phones; a sidebar on desktop
 * 🎨 11 Color Themes with a light / dark switch
@@ -158,7 +158,7 @@ The interface is a single-page app without a framework. All screens live in `ind
 * **Mobile (below 1024px):** top bar, 4-item bottom navigation (Home, Courses, Support, More), a slide-in menu and bottom sheets.
 * **Desktop (1024px and above):** a persistent sidebar and the same content in a wider grid.
 * **More screen:** the account card remains at the top without a duplicate profile row. Three labeled groups contain **General** (Student Compass, Contributors, Updates, Favorites, Appearance & language), **Information & policies** (About, Terms of use, Privacy policy), and **Contact & social media** (email, WhatsApp, Instagram, TikTok and Telegram). Channel links open in a new tab, and the new labels support both AZ and EN.
-* **AI Premium upgrade:** select a 7-day, 15-day, 32-day or lifetime plan, then switch between the existing Birbank and m10 QR codes. Desktop shows instructions on the left and the QR on the right; mobile stacks the plan, QR and payment steps. Plan-specific email drafts to `unecstudentshub@gmail.com` cover alternative payment and **I have paid**, including an instruction to attach a receipt image. Payment is checked manually before an activation code is emailed; the existing code redemption flow remains available.
+* **AI Student+ upgrade:** select a 7-day, 15-day, 32-day or lifetime plan, then switch between the existing Birbank and m10 QR codes. Desktop shows instructions on the left and the QR on the right; mobile stacks the plan, QR and payment steps. Plan-specific email drafts to `unecstudentshub@gmail.com` cover alternative payment and **I have paid**, including an instruction to attach a receipt image. Payment is checked manually before an activation code is emailed; the existing code redemption flow remains available.
 * **Profile editing:** faculty/school and major use predefined selectors matching the year selector. The nine faculty/school names follow the official registration notice cited in Student Compass; majors come from the 25 curriculum plans. Labels support AZ and EN while saved values stay stable. Previous free-text values remain selectable until replaced.
 * **Curriculum navigation:** a compact year selector shows the selected year's two semesters, with an **All** option for the complete plan. The initial view follows the course saved in the signed-in user's profile; guests and profiles without a course start at Year 1. The main table shows subject names, completion checkboxes, credits, absence limits, total contact hours and subject codes. Total hours and weekly workload are always shown in each semester heading. **Save as PDF** expands export controls. Navigation, search and manual edits work in AZ and EN.
 * **Curriculum completion:** previous years are automatically shown as completed from the profile course (for example, Year 3 checks semesters I–IV). The current and future years require manual completion. Any checkbox can override the inferred state, including an unchecked subject from a previous year. Profile changes recompute the automatic state immediately without writing inferred flags to storage. Existing manual checkmarks remain compatible; explicit overrides are scoped to account and major on the current device and are included in account export/deletion.
@@ -369,7 +369,7 @@ The shell, styles and behaviour live in `admin-panel/index.html`, `admin.css` an
 
 **Content workspace:** `workspace.js` and `workspace.css` implement the supplied planning prototype inside an isolated panel. Categories cover posts, stories, release notes, material appeals, notification drafts and technical checks. Each task includes status, priority, owner, text, CTA, link, review notes, target/actual metrics and optional commit context. Create, edit, duplicate, delete, copy and table/board views are supported, along with search and filters. Tasks use device-local `unec-workspace-v1` storage, with version-1 JSON export/import for backups or transfer (maximum 2,000 tasks / 5 MB import). Imports replace the current workspace only after confirmation. Local tasks do not synchronise across browsers or admins. GitHub changes are read-only public commit data with a direct-link fallback. Drafts never publish to GitHub or social networks and never send push automatically; use the separate notification sender for a deliberate send.
 
-Premium generation returns any successfully created codes if a batch fails partway through, so the operator can retain them before retrying. Codes use cryptographic randomness. Notification sending retains audience preview, confirmation, chunked delivery and per-message send history. Test these workflows with fixture responses; do not send test broadcasts or delete production data during browser verification.
+Student+ code generation returns any successfully created codes if a batch fails partway through, so the operator can retain them before retrying. Codes use cryptographic randomness. Notification sending retains audience preview, confirmation, chunked delivery and per-message send history. Test these workflows with fixture responses; do not send test broadcasts or delete production data during browser verification.
 
 ### Read-only Firestore backup
 
@@ -489,7 +489,7 @@ Add new subjects under the neutral `data["Materiallar"].subjects` container in `
 
 **Practice → Electronic Written** offers Midterm (3 questions / 30 points) and Semester
 (5 questions / 50 points), with 20 minutes per question and a daily limit of
-3 started exams on Free or 5 on active Premium per signed-in user (Baku time). The newest written PDF is selected by default; users
+3 started exams on Student or 5 on active Student+ per signed-in user (Baku time). The newest written PDF is selected by default; users
 can change the source. The server extracts numbered questions with reference
 answers from the selected PDF, then Groq evaluates the student's own explanation
 against that reference. Grading supports retries without starting another exam.
@@ -504,17 +504,17 @@ run `node tools/build-site.mjs` to refresh the trusted written-source list.
 
 All practice now requires sign-in, and both multiple-choice and written outcomes
 appear in Dashboard history. Under **Practice → Practice with my PDF**, each account
-can import one private PDF per Baku day on Free or three on active Premium (up to 3 MB each). The server imports marked
+can import one private PDF per Baku day on Student or three on active Student+ (up to 3 MB each). The server imports marked
 MCQs or written questions with reference answers. Original PDF bytes are not
 retained, and private sources never enter the public material catalogue. Written
-practice shares a daily limit of three exams on Free or five on active Premium. Unsupported files do not
+practice shares a daily limit of three exams on Student or five on active Student+. Unsupported files do not
 consume a successful daily import. See service setup for retention and rules.
 
 The navigation entry is now **Practice** (**Sınaq** in Azerbaijani). Closed and
 written practice are titled **Elektron-Test tipli Sınaq** and **Elektron-Yazılı tipli sınaq** in Azerbaijani. They share card, allowance, subject/PDF selector, choice-button and start-button styles. Written practice offers Midterm (3 questions, 30 points) and Semester (5 questions, 50 points), with PDF requirements and AI grading information in an expandable section. Closed practice allows
-5 started exams on Free or 10 on active Premium per authenticated account per Baku calendar day, shared by public
+5 started exams on Student or 10 on active Student+ per authenticated account per Baku calendar day, shared by public
 and private PDF sources. Started/abandoned exams count; selecting or parsing a PDF
-does not. Written exams (3 Free / 5 Premium) and private PDF imports (1 Free / 3 Premium) have separate daily quotas. Active Premium is derived from redeemed codes on the server; upgrades and expiry preserve the day’s usage. Private PDFs occupy up to six alternating slots so later uploads do not invalidate earlier exams. The upgrade modal compares Free and Premium limits, including AI questions and message length.
+does not. Written exams (3 Student / 5 Student+) and private PDF imports (1 Student / 3 Student+) have separate daily quotas. Active Student+ is derived from redeemed codes on the server; upgrades and expiry preserve the day’s usage. Private PDFs occupy up to six alternating slots so later uploads do not invalidate earlier exams. The upgrade modal compares Student and Student+ limits, including AI questions and message length.
 
 ### Course-free catalogue editing
 

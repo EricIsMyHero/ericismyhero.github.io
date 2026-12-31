@@ -127,7 +127,7 @@ async function refreshAiAuthState() {
   area.innerHTML = `
     <div id="ai-input-meta">
       <span id="ai-char-count">0/${charLimit}</span>
-      <span id="ai-daily-count">${isPremium ? '<span class="material-symbols-outlined msi msi--tight">workspace_premium</span>' : ''}${t('aiDailyRemaining')} ${remaining}/${dailyLimit}</span>
+      <span id="ai-daily-count">${isPremium ? 'Student+' : 'Student'} · ${t('aiDailyRemaining')} ${remaining}/${dailyLimit}</span>
     </div>
     <div id="ai-input-row">
       <input type="text" id="ai-input" placeholder="${t('aiInputPlaceholder')}" autocomplete="off" maxlength="${charLimit}" />
@@ -152,7 +152,7 @@ async function refreshAiAuthState() {
   }
 }
 
-// ── Premium modalı ───────────────────────────────────────────
+// ── Student+ modalı ───────────────────────────────────────────
 function openPremiumModal() {
   if (typeof isLoggedIn !== 'function' || !isLoggedIn()) {
     if (typeof openAuthModal === 'function') openAuthModal('login');
@@ -176,16 +176,16 @@ function closePremiumModal() {
 const premiumPayment = { plan: '7d', method: 'birbank' };
 const premiumText = (az, en) => lang === 'en' ? en : az;
 function premiumPlanName(plan, full = false) {
-  if (plan.key === 'lifetime') return premiumText(full ? 'Ömürlük Premium planı' : 'Ömürlük', full ? 'Lifetime Premium plan' : 'Lifetime');
+  if (plan.key === 'lifetime') return premiumText(full ? 'Ömürlük Student+ planı' : 'Ömürlük', full ? 'Lifetime Student+ plan' : 'Lifetime');
   const days = parseInt(plan.key, 10);
-  return premiumText(days + (full ? ' günlük Premium planı' : ' gün'), days + (full ? '-day Premium plan' : ' days'));
+  return premiumText(days + (full ? ' günlük Student+ planı' : ' gün'), days + (full ? '-day Student+ plan' : ' days'));
 }
 function premiumMailLink(plan, paid) {
   const method = premiumPayment.method === 'birbank' ? 'Birbank' : 'm10';
   const user = typeof getCurrentUser === 'function' ? getCurrentUser() : null;
   const account = user?.email || premiumText('[Saytda istifadə etdiyim e-poçt]', '[My account email]');
   const name = premiumPlanName(plan, true);
-  const subject = premiumText(paid ? 'Premium ödənişini etdim — ' : 'Premium üçün alternativ ödəniş — ', paid ? 'Premium payment completed — ' : 'Alternative Premium payment — ') + name;
+  const subject = premiumText(paid ? 'Student+ ödənişini etdim — ' : 'Student+ üçün alternativ ödəniş — ', paid ? 'Student+ payment completed — ' : 'Alternative Student+ payment — ') + name;
   const body = paid
     ? premiumText(`Salam!
 
@@ -246,10 +246,10 @@ function renderPremiumPayment() {
     [premiumText('Elektron-Yazılı', 'Electronic Written'), '3 / ' + daily, '5 / ' + daily],
     [premiumText('Şəxsi PDF yükləmə', 'Private PDF uploads'), '1 / ' + daily, '3 / ' + daily]
   ];
-  document.getElementById('premium-comparison').innerHTML = `<h3 id="premium-comparison-title">${esc(premiumText('Sadə və Premium müqayisəsi', 'Free and Premium comparison'))}</h3>
-    <table class="premium-comparison-table" aria-labelledby="premium-comparison-title"><thead><tr><th scope="col">${esc(premiumText('İmkan', 'Feature'))}</th><th scope="col">${esc(premiumText('Sadə', 'Free'))}</th><th scope="col">Premium</th></tr></thead>
+  document.getElementById('premium-comparison').innerHTML = `<h3 id="premium-comparison-title">${esc(premiumText('Student və Student+ planları', 'Student and Student+ plans'))}</h3>
+    <table class="premium-comparison-table" aria-labelledby="premium-comparison-title"><thead><tr><th scope="col">${esc(premiumText('İmkan', 'Feature'))}</th><th scope="col">Student</th><th scope="col">Student+</th></tr></thead>
     <tbody>${rows.map(([name,free,premium])=>`<tr><th scope="row">${esc(name)}</th><td>${esc(free)}</td><td>${esc(premium)}</td></tr>`).join('')}</tbody></table>
-    <p class="premium-email-note">${esc(premiumText('Limitlər Bakı vaxtı ilə gecə yarısı yenilənir. Bütün Premium planlarında bu imkanlar eynidir; yalnız planın müddəti fərqlənir.', 'Daily limits reset at midnight in Baku. Every Premium plan has these allowances; only its duration differs.'))}</p>`;
+    <p class="premium-email-note">${esc(premiumText('Limitlər Bakı vaxtı ilə gecə yarısı yenilənir. Student+ imkanları bütün müddətlər üçün eynidir.', 'Daily limits reset at midnight in Baku. Every Student+ plan has these allowances; only its duration differs.'))}</p>`;
   document.getElementById('premium-payment-summary').textContent = premiumPlanName(plan, true) + ' · ' + plan.price;
   document.getElementById('premium-method-name').textContent = method;
   const image = document.getElementById('premium-qr-img');
@@ -310,7 +310,7 @@ async function redeemPremiumCode() {
       return;
     }
     msg.style.color = 'var(--green)';
-    msg.textContent = lang === 'en' ? 'Success! Premium is active.' : 'Uğurlu! Premium aktivləşdi.';
+    msg.textContent = lang === 'en' ? 'Success! Student+ is active.' : 'Uğurlu! Student+ aktivləşdi.';
     input.value = '';
     window.dispatchEvent(new CustomEvent('unec:premiumchange'));
     setTimeout(() => { closePremiumModal(); refreshAiAuthState(); }, 1200);

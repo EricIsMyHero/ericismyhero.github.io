@@ -164,7 +164,7 @@ Layihə hazırda **ianə/dəstək** xarakterlidir (qarşılığında məhsul yox
 * **Geri qaytarma (refund) idarəsi yoxdur.** Geri qaytarmanı şlüz panelindən et və lazım gələrsə `supporters` sənədini əl ilə sil.
 * `review` statusu (məbləğ uyğunsuzluğu) yalnız Firestore/Vercel logs-da görünür, avtomatik bildiriş yoxdur.
 * İctimai siyahı və config CDN-də **60 saniyə** keşlənir (yeni ödəniş bir az gec görünə bilər).
-* Premium "Yüksəlt" (kod ilə aktivləşdirmə) axını **ayrıdır** və bu sistemə toxunmur.
+* Student+ "Yüksəlt" (kod ilə aktivləşdirmə) axını **ayrıdır** və bu sistemə toxunmur.
 
 ## 10. Problem həlli
 

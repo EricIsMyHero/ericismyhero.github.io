@@ -154,7 +154,7 @@ const TAB_TITLES = {
   chats: "Fənn çatları",
   requests: "Material istəkləri",
   pdfs: "Material statistikası",
-  premium: "Premium Kodlar",
+  premium: "Student+ kodları",
   push: "Bildirişlər",
 };
 
@@ -769,7 +769,7 @@ function renderPdfs(data) {
   document.getElementById("pdfs-content").innerHTML = html;
 }
 
-// ── PREMIUM KODLAR ────────────────────────────────────────────
+// ── STUDENT+ KODLARI ────────────────────────────────────────────
 let _premiumCodes = [];
 const PREMIUM_PLAN_INFO = {
   "7d": { name: "7 günlük", price: "2.49₼" },

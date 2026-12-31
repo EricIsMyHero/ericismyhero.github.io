@@ -48,7 +48,7 @@ with layout['sync_playwright']() as pw:
         assert not calls
         fr = page.locator('#frScenes')
         fr.click()
-        expect(page.locator('#sceneStatus')).to_contain_text('Premium')
+        expect(page.locator('#sceneStatus')).to_contain_text('Student+')
         expect(gb).to_be_enabled()
         expect(place).to_be_hidden()
         remaining = None

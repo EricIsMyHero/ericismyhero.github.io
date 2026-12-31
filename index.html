@@ -2238,8 +2238,8 @@
       <h3 id="collectionTitle" data-i18n="collectionTitle">Panorama kolleksiyası</h3>
       <div class="opt-chips" role="group" aria-labelledby="collectionTitle">
         <button class="chip" type="button" id="azScenes" data-i18n="azScenes">Azərbaycan</button>
-        <button class="chip" type="button" id="gbScenes"><span data-i18n="gbScenes">Böyük Britaniya</span> · Premium</button>
-        <button class="chip" type="button" id="frScenes"><span data-i18n="frScenes">Fransa</span> · Premium</button>
+        <button class="chip" type="button" id="gbScenes"><span data-i18n="gbScenes">Böyük Britaniya</span> · Student+</button>
+        <button class="chip" type="button" id="frScenes"><span data-i18n="frScenes">Fransa</span> · Student+</button>
       </div>
       <label id="gbPlaceLabel" hidden><span data-i18n="gbPlaceLabel">Guşəni seç</span>
         <select id="gbPlace"></select>
@@ -2470,8 +2470,8 @@
       </div>
     </div>
     <div class="ai-header-right">
-      <button class="ai-upgrade-btn" onclick="openPremiumModal()" title="Premium-a yüksəl">
-        <span class="material-symbols-outlined msi msi--tight">workspace_premium</span><span data-i18n="aiUpgradeBtn">Yüksəlt</span>
+      <button class="ai-upgrade-btn" onclick="openPremiumModal()" data-i18n-title="premiumModalTitle" title="Student+ planına keç">
+        <span class="material-symbols-outlined msi msi--tight">workspace_premium</span><span data-i18n="aiUpgradeBtn">Student+</span>
       </button>
       <button onclick="toggleAI()" title="Bağla">×</button>
     </div>
@@ -2480,19 +2480,19 @@
   <div id="ai-input-area"></div>
 </div>
 
-<!-- ── Premium Modalı ────────────────────────────────────────── -->
+<!-- ── Student+ Modalı ────────────────────────────────────────── -->
 <div id="premiumOverlay" class="qr-pay-overlay hidden" onclick="if(event.target===this)closePremiumModal()">
   <div class="qr-pay-modal premium-modal">
     <div class="qr-pay-modal-header">
       <div class="qr-pay-modal-title-row">
         <svg class="ic" aria-hidden="true"><use href="#i-award"/></svg>
-        <span class="qr-pay-modal-title" data-i18n="premiumModalTitle">Premium-a Yüksəl</span>
+        <span class="qr-pay-modal-title" data-i18n="premiumModalTitle">Student+ planına keç</span>
       </div>
       <button class="qr-pay-modal-close" onclick="closePremiumModal()">✕</button>
     </div>
     <div class="premium-payment-layout">
       <div class="premium-selection">
-        <div class="premium-plans" id="premium-plans" role="group" aria-label="Premium plan"></div>
+        <div class="premium-plans" id="premium-plans" role="group" data-i18n-aria="planDuration" aria-label="Student+ planının müddəti"></div>
       </div>
       <section class="premium-qr-panel" aria-labelledby="premium-method-name">
         <p id="premium-payment-summary" class="premium-payment-summary" aria-live="polite"></p>
@@ -2579,12 +2579,12 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.5.1/purify.min.js" integrity="sha384-0wW2WsM7JTc/TTsxe+kNSzU+dvZH64ADzDeTAofsegjyZ0zHFqR13c2PNlRYidAV" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="data/material-identities.js?v=20261114-catalog"></script>
 <script src="pdfs.js?v=20261230-2"></script>
-<script src="scripts/i18n.js?v=compact-actions-1"></script>
-<script src="scripts/i18n-app.js?v=france-1"></script>
+<script src="scripts/i18n.js?v=student-plus-1"></script>
+<script src="scripts/i18n-app.js?v=student-plus-1"></script>
 <script src="scripts/data-utils.js?v=campus-1"></script>
 <script src="scripts/study-data.js?v=cards-1"></script>
 <script src="scripts/ui.js?v=compact-1"></script>
-<script src="scripts/features.js?v=smart-1"></script>
+<script src="scripts/features.js?v=student-plus-1"></script>
 <script src="scripts/test-bank.js?v=quiz-2"></script>
 <script src="scripts/pdf-loader.js?v=layout-2"></script>
 <script src="scripts/study-kernel.js?v=smart-1"></script>
@@ -2632,7 +2632,7 @@
 <script src="scripts/push.js?v=compact-actions-1"></script>
 <script src="scripts/auth-dialog.js?v=20261112"></script>
 <script src="scripts/site-enhancements.js?v=20261120-policies"></script>
-<script src="scripts/policies.js?v=academy-2"></script>
+<script src="scripts/policies.js?v=student-plus-1"></script>
 <script type="module" src="scripts/local-ai-check.mjs?v=3"></script>
 <script type="module" src="scripts/qwen-review.mjs?v=hybrid-2"></script>
 <script type="module" src="scripts/offline-written.mjs?v=1"></script>
