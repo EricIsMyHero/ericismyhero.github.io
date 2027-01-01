@@ -728,10 +728,9 @@ async function selectSubject(subject, btn, refresh = false, sourceUrl) {
   document.getElementById('testSources').replaceChildren();
   const load = document.getElementById('testLoadState');
   load.hidden = false;
-  document.getElementById('testLoadSub').textContent = subject;
   document.getElementById('testLoadCount').textContent = '';
   document.getElementById('testLoadFill').style.width = '0%';
-  document.getElementById('testSourceStatus').textContent = t('testLoadingTitle');
+  document.getElementById('testSourceStatus').textContent = '';
   document.getElementById('testSourceRetry').hidden = true;
   const task = UNECTests.load(subject, { sourceUrl: source.url, refresh, onProgress: (done, total) => {
     if (request !== testState.subjectRequest) return;
@@ -777,7 +776,7 @@ function _renderTestSources() {
   if (!result || !box) return;
   const status = document.getElementById('testSourceStatus');
   const omitted = result.rejected + result.conflicts;
-  status.textContent = result.questions.length ? t('testAutoReady') : t('testAutoEmpty');
+  status.textContent = result.questions.length ? '' : t('testAutoEmpty');
   if (omitted) status.textContent += ' ' + _tTr('testOmitted', { n: omitted });
   if (result.failed) status.textContent += ' ' + _tTr('testFilesFailed', { n: result.failed });
   document.getElementById('testSourceRetry').hidden = !result.failed;
@@ -848,7 +847,7 @@ async function startTest() {
   testState.result       = null;
 
   document.getElementById('test-landing').style.display = 'none';
-  document.getElementById('test-result').style.display  = 'none';
+  document.getElementById('test-result').hidden = true;
   document.getElementById('test-quiz').style.display    = '';
   document.body.classList.add('in-quiz');
 
@@ -951,9 +950,16 @@ function selectAnswer(optIndex) {
   });
   updateAnsweredInfo();
 
-  // Son sual deyilsə 400ms sonra irəli keç
-  if (testState.currentIndex < testState.currentQuiz.length - 1) {
-    setTimeout(() => quizNav(1), 380);
+}
+
+function nextUnanswered() {
+  const { currentIndex, userAnswers } = testState;
+  for (let step = 1; step < userAnswers.length; step++) {
+    const index = (currentIndex + step) % userAnswers.length;
+    if (userAnswers[index] === null) {
+      quizNav(index - currentIndex);
+      return;
+    }
   }
 }
 
@@ -961,6 +967,8 @@ function updateAnsweredInfo() {
   const answered = testState.userAnswers.filter(a => a !== null).length;
   const total    = testState.currentQuiz.length;
   const el       = document.getElementById('testAnsweredInfo');
+  const jump = document.getElementById('nextBlank');
+  if (jump) jump.hidden = !testState.userAnswers.some((answer, i) => answer === null && i !== testState.currentIndex);
   if (el) el.textContent = _tTr('testAnswered', { a: answered, n: total });
 }
 
@@ -969,14 +977,10 @@ function quizNav(dir) {
   if (newIdx < 0 || newIdx >= testState.currentQuiz.length) return;
   testState.currentIndex = newIdx;
 
-  const card = document.getElementById('testQuestionCard');
-  card.classList.add('quiz-slide-out');
-  setTimeout(() => {
-    renderQuizQuestion();
-    card.classList.remove('quiz-slide-out');
-    card.classList.add('quiz-slide-in');
-    setTimeout(() => card.classList.remove('quiz-slide-in'), 300);
-  }, 150);
+  renderQuizQuestion();
+  const question = document.getElementById('testQText');
+  question.focus({ preventScroll: true });
+  document.getElementById('test-quiz').scrollIntoView({ block: 'start' });
 }
 
 function confirmFinishTest() {
@@ -1005,7 +1009,7 @@ function finishTest() {
   window.UNECMistakes?.record(testState);
 
   document.getElementById('test-quiz').style.display   = 'none';
-  document.getElementById('test-result').style.display = '';
+  document.getElementById('test-result').hidden = false;
 
   _paintResult();
   renderReview();
@@ -1034,6 +1038,12 @@ function _paintResult() {
   const card = document.querySelector('#test-result .test-result-card');
   if (card) card.setAttribute('data-tone', tone);
 
+  const subject = document.getElementById('practice-result-subject');
+  if (subject) subject.textContent = testState.selectedSubject;
+  for (const button of document.querySelectorAll('#testReviewFilters [data-rf]')) {
+    const count = { all: total, wrong, skip: skipped }[button.dataset.rf];
+    button.disabled = !count;
+  }
   document.getElementById('resultEmoji').innerHTML = _tIc(icon);
   document.getElementById('resultTitle').textContent   = t(titleKey);
   document.getElementById('resultScore').textContent   = `${correct} / ${total}`;
@@ -1135,7 +1145,7 @@ function resetTest() {
   if (testState.selectedSubject) _renderTestConfig();
 
   document.getElementById('test-quiz').style.display    = 'none';
-  document.getElementById('test-result').style.display  = 'none';
+  document.getElementById('test-result').hidden = true;
   document.getElementById('test-landing').style.display = '';
 
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1152,7 +1162,7 @@ window.addEventListener('unec:langchange', () => {
     document.getElementById('testQNumber').textContent = `${t('testQuestionWord')} ${testState.currentIndex + 1}`;
     updateAnsweredInfo();
   }
-  if (document.getElementById('test-result').style.display === '' && testState.result) {
+  if (!document.getElementById('test-result').hidden && testState.result) {
     _paintResult();
     renderReview();
   }

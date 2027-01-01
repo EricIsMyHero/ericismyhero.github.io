@@ -714,7 +714,7 @@ Object.assign(I18N.az, {
   testNoQuestions: 'Sual tapılmadı',
   testSelected: 'Seçildi',
   testAvailable: '{n} sual mövcuddur',
-  testTimeHint: '{n} sual · {min} dəq (hər sual üçün 1 dəq)',
+  testTimeHint: '{n} sual · {min} dəq',
   testExitConfirm: 'Testdən çıxmaq istəyirsən? Nəticə saxlanılmayacaq.',
   testExitAria: 'Testdən çıx',
   testAnswered: '{a} / {n} sual cavablandı',
@@ -898,7 +898,7 @@ Object.assign(I18N.en, {
   testNoQuestions: 'No questions found',
   testSelected: 'Selected',
   testAvailable: '{n} questions available',
-  testTimeHint: '{n} questions · {min} min (1 min per question)',
+  testTimeHint: '{n} questions · {min} min',
   testExitConfirm: 'Leave the test? Your result will not be saved.',
   testExitAria: 'Leave the test',
   testAnswered: '{a} / {n} answered',
@@ -1420,12 +1420,10 @@ Object.assign(I18N.en, {
 
 Object.assign(I18N.az, {
   testPdfLabel: 'Sual mənbəyi',
-  testPdfHint: 'Standart olaraq ən son əlavə olunmuş PDF seçilir. İstəsən başqa material seç.',
   testLatestPdf: 'Ən son əlavə olunan'
 });
 Object.assign(I18N.en, {
   testPdfLabel: 'Question source',
-  testPdfHint: 'The most recently added PDF is selected by default. You can choose another material.',
   testLatestPdf: 'Most recently added'
 });
 
@@ -1452,7 +1450,7 @@ Object.assign(I18N.az, {
   testHeroDesc:'PDF-dəki sualları cavablandır, nəticəni Dashboard-da izlə. Cavablar mənbə PDF-dəki işarələrə əsaslanır.',
   testStartBtn:'Sınağa başla',testRestartBtn:'Yeni sınaq',testExitAria:'Sınaqdan çıx',
   testExitConfirm:'Sınaqdan çıxmaq istəyirsən? Nəticə saxlanılmayacaq. Bu sınaq gündəlik limitə daxildir.',
-  closedPracticeHint:'Hər suala 1 dəqiqə verilir. Başladılmış və yarımçıq saxlanılmış sınaqlar gündəlik limitə daxildir.',
+  practiceTools:'Məşq alətləri', practiceSetup:'Sınağı hazırla', nextBlank:'Cavabsız suala keç',
   closedRefresh:'Limiti yenilə',closedAllQuestions:'Hamısı ({n})',
   dashFactSolved:'Tamamlanmış sınaq',dashTestUnit:'sınaq',dashRecentResults:'Son sınaq nəticələri',
   dashNoTests:'Hələ heç bir sınaq tamamlanmayıb.',quizResultsTitle:'Son sınaq nəticələri',
@@ -1463,7 +1461,7 @@ Object.assign(I18N.en, {
   testHeroDesc:'Answer questions from a PDF and track your result in Dashboard. Correct answers follow the markings in the source PDF.',
   testStartBtn:'Start practice',testRestartBtn:'New practice',testExitAria:'Leave practice',
   testExitConfirm:'Leave this practice exam? Your result will not be saved. This exam still counts toward the daily limit.',
-  closedPracticeHint:'Each question allows 1 minute. Started and abandoned exams count toward the daily allowance.',
+  practiceTools:'Practice tools', practiceSetup:'Set up practice', nextBlank:'Next unanswered',
   closedRefresh:'Refresh allowance',closedAllQuestions:'All ({n})',
   dashFactSolved:'Practice completed',dashTestUnit:'exams',dashRecentResults:'Recent practice results',
   dashNoTests:'No practice exams completed yet.',quizResultsTitle:'Recent practice results',

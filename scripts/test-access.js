@@ -83,7 +83,7 @@
   }
   function acceptClosed(value){if(!closedUsage||value.day>closedUsage.day||value.day===closedUsage.day&&value.used>=closedUsage.used)closedUsage=value;}
   function renderClosed(){
-    const box=$('testClosedUsage');if(box)box.textContent=closedUsage?tr('Bu gün: ','Today: ')+closedUsage.used+' / '+closedUsage.limit+' · '+tr('Qalıb: ','Remaining: ')+closedUsage.remaining:tr('Gündəlik limit yoxlanılır…','Checking your daily allowance…');
+    const box=$('testClosedUsage');if(box)box.textContent=closedUsage?tr('Bu gün: ','Today: ')+closedUsage.used+' / '+closedUsage.limit+' · '+tr('Qalıb: ','Remaining: ')+closedUsage.remaining:closedMessage?'':tr('Gündəlik limit yoxlanılır…','Checking your daily allowance…');
     if($('testClosedMessage'))$('testClosedMessage').textContent=closedMessage;
     if(typeof _renderTestConfig==='function')_renderTestConfig();
   }
@@ -95,7 +95,7 @@
   async function refreshClosed(){
     if(!uid)return;if(closedLoading){closedAgain=true;return;}const generation=epoch;closedLoading=true;
     try{const result=await api('status',{},'closed-');acceptClosed(result.usage);closedMessage='';renderClosed();}
-    catch(error){if(generation===epoch){closedMessage=tr('Limiti yoxlamaq mümkün olmadı. “Limiti yenilə” düyməsinə bas.','Could not check the limit. Choose “Refresh allowance”.');renderClosed();}}
+    catch(error){if(generation===epoch){closedMessage=tr('Limit yoxlanmadı. Yenidən cəhd et.','Unable to check the limit. Try again.');renderClosed();}}
     finally{if(generation===epoch){closedLoading=false;if(closedAgain){closedAgain=false;refreshClosed();}}}
   }
   const startKey=()=> 'closed-start:'+uid;

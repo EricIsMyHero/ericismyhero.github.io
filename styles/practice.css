@@ -1,0 +1,83 @@
+/* One primary setup form, with study tools below it on compact screens. */
+#test-authenticated-content:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 760px;
+  margin-inline: auto;
+  align-items: start;
+  gap: 14px;
+}
+#test-authenticated-content > .wp { min-width: 0; width: 100%; margin: 0; }
+#main-tests .wp-tabs {
+  padding: 4px; gap: 4px; margin: 0;
+  border-radius: 16px; border: 1px solid var(--border); background: var(--surface);
+}
+#main-tests .wp-tabs button {
+  padding: 8px 4px; border: 0; border-radius: 12px; font-size: .93rem;
+  min-height: 44px; font-weight: 650; color: var(--color-text-secondary);
+}
+#main-tests .wp-tabs [aria-pressed=true], #main-tests .practice-option-btn[aria-pressed=true] {
+  background: var(--accent); color: var(--color-on-primary); box-shadow: none;
+}
+#main-tests .wp-card { margin: 0 0 12px; padding: clamp(14px, 2.2vw, 24px); border-radius: 18px; }
+#main-tests :is(#test-hero-title,#wp-hero-title) {
+  display: flex; align-items: center; gap: 10px; font-size: 1.15rem;
+  margin: 0; color: var(--color-text-primary);
+}
+#main-tests .wp select { width: 100%; min-width: 0; text-overflow: ellipsis; min-height: 48px; }
+#main-tests .wp label { margin-block: 12px 6px; }
+#main-tests .wp-muted { opacity: 1; color: var(--color-text-secondary); font-size: .9rem; }
+#main-tests .allowance-row { margin: 4px 0; justify-content: space-between; }
+#main-tests :is(.allowance-row,#test-written-pane) .wp-message {
+  background: none; padding: 0; margin: 0; font-size: .9rem; color: var(--color-text-secondary);
+}
+#main-tests .allowance-row .icon-btn { width: 44px; height: 44px; padding: 0; margin-left: auto; }
+
+#main-tests .practice-options { gap: 6px; margin: 8px 0; }
+#main-tests .closed-counts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+#main-tests .closed-counts button { min-width: 0; padding: 4px; font-size: .92rem; }
+#main-tests #testAllCount { grid-column: 1 / -1; }
+#main-tests #testTimeHint { font-weight: 650; color: var(--color-text-primary); }
+#main-tests summary { cursor: pointer; min-height: 44px; padding-block: 10px; font-weight: 600; }
+#main-tests .practice-tools h2 { font-size: 1.05rem; margin: 0 0 12px; }
+#main-tests .practice-tools :is(.wp-card,.smart-panel) { padding: 6px 14px; margin: 0 0 10px; border-radius: 14px; }
+#main-tests .practice-tools details[open] { padding-bottom: 16px; }
+#main-tests .practice-tools summary { color: var(--color-text-primary); font-size: .94rem; }
+#main-tests #lecture-start { margin: 0 0 10px; white-space: normal; height: auto; min-height: 54px; }
+#main-tests .practice-more { border-top: 1px solid var(--border); margin-top: 10px; }
+#main-tests:has(#wp-tab-written[aria-pressed=true]) :is(#smart-subjects,#mistake-book) { display: none; }
+body.in-quiz #main-tests :is(.function-hero,.wp-tabs,.practice-tools),
+#main-tests:has(#test-written-pane:not([hidden]) #wp-answer) .practice-tools,
+#main-tests:has(#test-result:not([hidden])):has(#wp-tab-mcq[aria-pressed=true]) .practice-tools { display: none; }
+#test-quiz, #testReviewSection { scroll-margin-top: 84px; }
+#main-tests #testQNumber { display: none; }
+#main-tests #testQText { font-size: clamp(1.05rem, 2vw, 1.22rem); line-height: 1.5; margin-top: 0; }
+#main-tests .test-option-btn { min-height: 52px; overflow-wrap: anywhere; }
+#main-tests .test-option-btn.selected { box-shadow: inset 0 0 0 1px var(--accent); }
+.practice-progress { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-top: 10px; }
+#main-tests #testAnsweredInfo { margin: 0; color: var(--color-text-secondary); }
+#nextBlank { background: transparent; border: 0; cursor: pointer; padding: 0; color: var(--accent2); min-height: 44px; font-size: .9rem; font-weight: 600; }
+#practice-result-subject { font-weight: 600; color: var(--color-text-secondary); overflow-wrap: anywhere; }
+#main-tests #testReviewFilters { flex-wrap: wrap; gap: 6px; overflow: visible; }
+#testReviewFilters button:disabled { opacity: .65; }
+@media (min-width: 960px) {
+  #test-authenticated-content:not([hidden]):has(.practice-tools):not(:has(#test-written-pane:not([hidden]) #wp-answer)):not(:has(#test-mcq-pane:not([hidden]) #test-result:not([hidden]))) {
+    max-width: 1060px; grid-template-rows: auto 1fr; grid-template-columns: minmax(0, 1.8fr) minmax(300px, 1fr); column-gap: 24px;
+  }
+  #main-tests .practice-tools { grid-column: 2; grid-row: 1 / span 2; }
+  #main-tests :is(.wp-tabs,#test-mcq-pane,#test-written-pane) { grid-column: 1; }
+  body.in-quiz #main-tests #test-authenticated-content:not([hidden]):has(.practice-tools) {
+    display: block; max-width: 760px;
+  }
+}
+
+#main-tests :is(#test-landing > .wp-card, #test-written-pane .wp-card:has(#wp-subject)) {
+  position: relative;
+}
+#main-tests :is(#test-hero-title,#wp-hero-title) { padding-inline-end: 46px; flex-wrap: wrap; }
+#main-tests :is(.allowance-row .icon-btn, #test-written-pane .wp-card:has(#wp-subject) [data-wp=refresh]) {
+  position: absolute; top: 10px; right: 12px; width: 44px; height: 44px; padding: 0;
+}
+#main-tests #test-landing .allowance-row:has(#testClosedUsage:empty) { margin: 0; }
+#main-tests #testClosedMessage:not(:empty) { margin-right: 44px; font-size: .9rem; }
+#main-tests .wp .practice-more summary { color: var(--accent2); }

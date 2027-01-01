@@ -126,9 +126,3 @@
 #main-gpa .gpa-recalc-btn { background:var(--accent); color:var(--color-on-primary); }
 #main-gpa .gpa-subject-row { background:transparent; border:0; padding:10px 0; }
 #main-gpa .gpa-subject-row + .gpa-subject-row { border-top:1px solid var(--border); border-radius:0; }
-.allowance-row button span { display:none; }
-#test-landing .wp-card:has(#testClosedMessage:not(:empty)) .allowance-row { flex-wrap:wrap; }
-#test-landing .wp-card:has(#testClosedMessage:not(:empty)) .allowance-row button {
-  width:auto; padding-inline:12px; gap:8px; font-size:var(--fs-sm);
-}
-#test-landing .wp-card:has(#testClosedMessage:not(:empty)) .allowance-row button span { display:inline; }

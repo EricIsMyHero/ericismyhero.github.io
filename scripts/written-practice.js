@@ -140,9 +140,7 @@
     let body = '';
     const quota = usage ? `${text('Bu gün', 'Today')}: ${usage.used} / ${usage.limit} · ${text('Qalıb', 'Remaining')}: ${usage.remaining}` : '';
     const feedback = `<p class="wp-message" role="status" aria-live="polite">${esc(quota)}</p><p id="wp-message" role="status">${esc(message)}</p>`;
-    const setupHeader = `<h2 id="wp-hero-title"><span>${text('Elektron-Yazılı tipli sınaq', 'Electronic Written practice')}</span> <span class="badge badge--orange">beta</span></h2>
-      <p>${text('PDF-dəki sualları yazılı cavablandır, nəticəni Dashboard-da izlə. AI cavablarını mənbə PDF-dəki izahlarla müqayisə edir.', 'Write answers to PDF questions and track your result in Dashboard. AI compares your answers with explanations in the source PDF.')}</p>
-      <p class="wp-muted">${text('Hər suala 20 dəqiqə verilir. Başladılmış və yarımçıq saxlanılmış sınaqlar planına uyğun gündəlik limitə daxildir.', 'Each question allows 20 minutes. Started and abandoned exams count toward your plan’s daily allowance.')}</p>${feedback}`;
+    const setupHeader = `<h2 id="wp-hero-title"><span>${text('Yazılı sınaq', 'Written practice')}</span> <span class="badge badge--orange">beta</span></h2>${feedback}`;
     if (!uid) body = `<section class="wp-card" aria-labelledby="wp-hero-title">${setupHeader}${button('login', text('Daxil ol', 'Sign in'), true)}</section>`;
     else if (!loaded) body = `<section class="wp-card" aria-labelledby="wp-hero-title">${setupHeader}<p role="status">${text('Sınaqlar yoxlanılır…', 'Loading your exams…')}</p>${button('refresh', text('Limiti yenilə', 'Refresh allowance'))}</section>`;
     else if (!exam) {
@@ -150,18 +148,21 @@
       const pdfs = rows.find(s => s.name === subject)?.pdfs || [];
       if (!pdfs.some(p => p.file === source)) source = pdfs[0]?.file || '';
       body = `<section class="wp-card" aria-labelledby="wp-hero-title">${setupHeader}
-      ${button('refresh',text('Limiti yenilə','Refresh allowance'))}
+      <button type="button" data-wp="refresh" class="icon-btn icon-btn--filled" aria-label="${text('Limiti yenilə','Refresh allowance')}" ${busy?'disabled':''}><svg class="ic" aria-hidden="true"><use href="#i-rotate"/></svg></button>
       <label for="wp-subject">${text('Fənn', 'Subject')}</label><select id="wp-subject">${options(rows, subject, s=>s.name, s=>s.name)}</select>
-      <label for="wp-source">${text('Sual mənbəyi', 'Question source')}</label><select id="wp-source" aria-describedby="wp-source-hint">${options(pdfs, source, p=>p.file, p=>p.private?p.name:p.name + ' · ' + p.file)}</select><small id="wp-source-hint" class="wp-muted">${text('Ən yeni PDF əvvəl seçilir. İstəsən başqa material seç.', 'The newest PDF is selected first. You can choose another material.')}</small>
+      <label for="wp-source">${text('Sual mənbəyi', 'Question source')}</label><select id="wp-source">${options(pdfs, source, p=>p.file, p=>pdfs.filter(item=>item.name===p.name).length>1 ? p.name + " · " + p.file : p.name)}</select>
       <p class="practice-options-label" id="wp-mode-label">${text('Sınaq növü','Exam type')}</p>
       <div class="practice-options" role="group" aria-labelledby="wp-mode-label">${['midterm','semester'].map(m=>`<button type="button" class="practice-option-btn" data-mode="${m}" aria-pressed="${mode===m}">${m==='midterm'?'Midterm':text('Semestr','Semester')} · ${m==='midterm'?'3':'5'} ${text('sual','questions')}</button>`).join('')}</div>
       <p class="wp-muted">${mode==='midterm'?'3':'5'} ${text('sual','questions')} · ${mode==='midterm'?'30':'50'} ${text('bal','points')} · ${mode==='midterm'?'60':'100'} ${text('dəqiqə','minutes')}</p>
       <p class="wp-muted">${text('Növbəti suala keçdikdə cavab kilidlənir. Səhifəni bağlamaq vaxtı dayandırmır.', 'Moving on locks your answer. Closing the page does not pause the timer.')}</p>
+      ${!enabled ? `<p role="status">${text('AI xidməti hazırda aktiv deyil.', 'The AI service is currently unavailable.')}</p>` : ''}<div class="wp-actions">${button('start',text('Sınağa başla','Start practice'),true,!enabled||!source||!usage?.remaining,true)}</div>
+
+      <div class="test-sources"><details><summary>${text('PDF tələbləri və AI yoxlaması','PDF requirements and AI grading')}</summary><p>${text('PDF-də mətn, nömrələnmiş suallar və izahlı cavablar olmalıdır.', 'The PDF must contain text, numbered questions and reference answers.')}</p><p>${text('Bu, məşq üçündür; bal rəsmi qiymət deyil. Söz təhlili cihazda aparılır. Cavablar serverdə saxlanılır. Yeni qiymətləndirmə üçün cavab və PDF-dən uyğun izah AI xidmətinə göndərilir. Şəxsi məlumat yazma.', 'This is practice; the score is not an official grade. Word analysis runs on your device. Answers are saved on the server. New grading requests send your answer and the relevant PDF reference to the AI service. Do not include personal information.')}</p><p>${text('Pulsuz AI xidmətinin ümumi kvotası dolduqda yoxlamada fasilə ola bilər.', 'Grading may pause when the free AI service reaches its shared quota.')}</p></details></div>
+      <details class="practice-more"><summary>${text('Oflayn məşq və lokal AI','Offline practice and local AI')}</summary>
       ${button('offline',text('Oflayn məşq üçün saxla','Save for offline practice'),false,!source,true)}
       <local-ai-check></local-ai-check>
       <qwen-review></qwen-review>
-      <div class="test-sources"><details><summary>${text('PDF tələbləri və AI yoxlaması','PDF requirements and AI grading')}</summary><p>${text('PDF-də mətn, nömrələnmiş suallar və izahlı cavablar olmalıdır.', 'The PDF must contain text, numbered questions and reference answers.')}</p><p>${text('Bu, məşq üçündür; bal rəsmi qiymət deyil. Söz təhlili cihazda aparılır. Cavablar serverdə saxlanılır. Yeni qiymətləndirmə üçün cavab və PDF-dən uyğun izah AI xidmətinə göndərilir. Şəxsi məlumat yazma.', 'This is practice; the score is not an official grade. Word analysis runs on your device. Answers are saved on the server. New grading requests send your answer and the relevant PDF reference to the AI service. Do not include personal information.')}</p><p>${text('Pulsuz AI xidmətinin ümumi kvotası dolduqda yoxlamada fasilə ola bilər.', 'Grading may pause when the free AI service reaches its shared quota.')}</p></details></div>
-      ${!enabled ? `<p role="status">${text('AI xidməti hazırda aktiv deyil.', 'The AI service is currently unavailable.')}</p>` : ''}<div class="wp-actions">${button('start',text('Sınağa başla','Start practice'),true,!enabled||!source||!usage?.remaining,true)}</div></section>`;
+      </details></section>`;
     } else if (exam.status === 'active') {
       const q = exam.questions[exam.current], draft = storage.get(draftKey());
       let answer = q.answer;
