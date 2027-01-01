@@ -55,7 +55,7 @@ test('notifications are optional by default and can only be made mandatory expli
 test('a failed AI provider call refunds the server quota and reports an error instead of a fabricated answer', async () => {
   const previousFetch = globalThis.fetch;
   const saved = { FIREBASE_API_KEY: process.env.FIREBASE_API_KEY, FIREBASE_SERVICE_ACCOUNT: process.env.FIREBASE_SERVICE_ACCOUNT };
-  let stored, providerCalls = 0, draftPayload;
+  let stored, providerCalls = 0, draftPayload, quizReply;
   const privateKey = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({ type: 'pkcs8', format: 'pem' });
   process.env.FIREBASE_API_KEY = 'test-only';
   process.env.FIREBASE_SERVICE_ACCOUNT = JSON.stringify({ project_id: 'test-only', client_email: 'test@example.invalid', private_key: privateKey });
@@ -76,6 +76,7 @@ test('a failed AI provider call refunds the server quota and reports an error in
     }
     if (origin === 'https://api.groq.com') {
       providerCalls++;
+      if (quizReply) return json({ choices: [{ message: { content: quizReply } }] });
       if(providerCalls===2){
         draftPayload=JSON.parse(opts.body);
         return json({choices:[{message:{content:'Explain why demand changes.'}}]});
@@ -126,6 +127,44 @@ test('a failed AI provider call refunds the server quota and reports an error in
     assert.equal(providerCalls,3);
     assert.deepEqual(metrics.map(w=>w.updateTransforms[0].fieldPath),
       ['ai_provider','ai_ok','ai_upstreamLimit','ai_quota']);
+
+    const quiz = async excerpt => {
+      const res = response();
+      await ask({ method: 'POST', headers: {}, body: {
+        idToken: 'x'.repeat(30), action: 'lecture-quiz', excerpt
+      } }, res);
+      return res;
+    };
+    const questions = ['Bakı', 'Paris', 'London'].map((answer, i) => ({
+      question: 'Which city is described in example ' + i + '?', answer,
+      alternatives: ['Berlin', 'Warsaw', 'Rome', 'Oslo'],
+      quote: 'The city in example ' + i + ' is ' + answer + '.'
+    }));
+    const source = questions.map(q => q.quote).join(' ').repeat(5);
+    assert.equal((await quiz(source)).code, 429);
+    stored.count = 0;
+    for (const invalid of ['', 12, 'a'.repeat(6001), ' '.repeat(500)]) {
+      assert.equal((await quiz(invalid)).code, 400);
+    }
+    assert.equal(providerCalls, 3);
+    for (const change of [{ quote: 'This was never written in the lecture.' },
+      { answer: 'Cairo' }, { alternatives: ['A','B','C','a'] }, { alternatives: ['A'] }]) {
+      stored.lastAt = null;
+      quizReply = JSON.stringify({ questions: [{ ...questions[0], ...change }, ...questions.slice(1)] });
+      assert.equal((await quiz(source)).code, 502);
+      assert.equal(stored.count, 0);
+    }
+    stored.lastAt = null;
+    quizReply = JSON.stringify({ questions });
+    const generated = await quiz(source);
+    assert.equal(generated.code, 200);
+    assert.equal(stored.count, 1);
+    assert.equal(generated.value.questions.length, 3);
+    generated.value.questions.forEach(({ options, correct, quote }, i) => {
+      assert.equal(options.length, 5);
+      assert.equal(options[correct], questions[i].answer);
+      assert.ok(source.includes(quote));
+    });
     for(const write of metrics){
       assert.match(write.update.name,/\/service_metrics\/\d{4}-\d{2}-\d{2}$/);
       assert.deepEqual(Object.keys(write.update.fields),['version']);

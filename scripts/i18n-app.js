@@ -1448,7 +1448,7 @@ Object.assign(I18N.en, {
 
 // Unified practice terminology and compact closed-exam setup.
 Object.assign(I18N.az, {
-  navTests:'Sınaq',testIntroTitle:'Elektron-Test tipli Sınaq',testSelectorLabel:'Fənn',
+  lectureStart:'PDF-dən AI ilə sınaq hazırla',navTests:'Sınaq',testIntroTitle:'Elektron-Test tipli Sınaq',testSelectorLabel:'Fənn',
   testHeroDesc:'PDF-dəki sualları cavablandır, nəticəni Dashboard-da izlə. Cavablar mənbə PDF-dəki işarələrə əsaslanır.',
   testStartBtn:'Sınağa başla',testRestartBtn:'Yeni sınaq',testExitAria:'Sınaqdan çıx',
   testExitConfirm:'Sınaqdan çıxmaq istəyirsən? Nəticə saxlanılmayacaq. Bu sınaq gündəlik limitə daxildir.',
@@ -1459,7 +1459,7 @@ Object.assign(I18N.az, {
   dashXpQuizDone:'Sınaq tamamlandı',streakQuiz:'Sınaq tamamla',streakQuizDesc:'hər gün ən azı 1 sınaq',
 });
 Object.assign(I18N.en, {
-  navTests:'Practice',testIntroTitle:'Electronic Test practice',testSelectorLabel:'Subject',
+  lectureStart:'Create an AI quiz from a PDF',navTests:'Practice',testIntroTitle:'Electronic Test practice',testSelectorLabel:'Subject',
   testHeroDesc:'Answer questions from a PDF and track your result in Dashboard. Correct answers follow the markings in the source PDF.',
   testStartBtn:'Start practice',testRestartBtn:'New practice',testExitAria:'Leave practice',
   testExitConfirm:'Leave this practice exam? Your result will not be saved. This exam still counts toward the daily limit.',
