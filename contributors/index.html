@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://ericismyhero-github-io.vercel.app; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>PDF göndər və qazan · UNEC Students Hub</title>
+<link rel="icon" href="/images/favicon.png">
+<link rel="stylesheet" href="/styles/tokens.css">
+<link rel="stylesheet" href="portal.css">
+<script defer src="portal.js"></script>
+</head>
+<body>
+<header><a href="/#/more"><img src="/images/icon-192.png" width="42" height="42" alt="">UNEC Students Hub</a>
+<button id="logout" hidden data-en="Sign out">Çıxış</button><button id="language">EN</button></header>
+<main>
+<section id="welcome">
+<div><h1 data-en="Contribute PDFs and earn">PDF göndər və qazan</h1>
+<p data-en="Only new, approved materials earn a payment. PDFs in the library or previously submitted do not count.">Yalnız təsdiqlənmiş yeni materiallara görə ödəniş edilir. Saytda olan və əvvəl göndərilən PDF-lər sayılmır.</p>
+<div class="price"><span data-en="Multiple choice">Elektron-Test</span><b>0.20 AZN</b></div>
+<div class="price"><span data-en="Written">Elektron-Yazılı</span><b>0.30 AZN</b></div>
+<p data-en="Submissions are reviewed at month end. Your balance is updated after review.">Göndərişlər ayın sonunda yoxlanılır. Balansın yoxlamadan sonra yenilənir.</p></div>
+<form hidden id="login" class="panel">
+<h2 data-en="Contributor sign-in">İştirakçı girişi</h2>
+<label data-en="Username" for="name">İstifadəçi adı</label>
+<input id="name" required maxlength="40" autocomplete="username" autocapitalize="none" placeholder="e.eliyev18">
+<label data-en="Access code" for="code">Giriş kodu</label>
+<input id="code" type="password" required autocomplete="current-password" maxlength="128">
+<p data-en="Use the code issued by the administrator.">Administratorun verdiyi kodu daxil et.</p>
+<button class="primary" data-en="Sign in">Daxil ol</button>
+</form>
+</section>
+<p id="notice" role="status"></p>
+<section id="board" hidden>
+<div class="bar"><h1 id="owner"></h1><input type="month" id="month" aria-label="Ay / Month"><button id="refresh" data-en="Refresh">Yenilə</button></div>
+<div id="stats"></div>
+<div class="columns">
+<form id="upload" class="panel">
+<h2 data-en="Submit PDF">PDF göndər</h2>
+<fieldset><legend data-en="Exam format">Sınaq növü</legend>
+<label><input type="radio" name="type" value="test" required> <span data-en="Multiple choice">Elektron-Test</span> · 0.20 AZN</label>
+<label><input type="radio" name="type" value="yazili" required> <span data-en="Written">Elektron-Yazılı</span> · 0.30 AZN</label></fieldset>
+<label for="subject" data-en="Subject">Fənn</label><input id="subject" required maxlength="100">
+<label for="title" data-en="Material title, year or semester">Materialın adı, il və ya semestr</label><input id="title" required maxlength="140">
+<label for="file" data-en="PDF file · up to 3 MB">PDF faylı · ən çox 3 MB</label><input type="file" id="file" required accept=".pdf,application/pdf">
+<label class="check"><input type="checkbox" required><span data-en="I have permission to share this file. It contains no personal data.">Faylı paylaşmağa icazəm var. Faylda şəxsi məlumat yoxdur.</span></label>
+<button class="primary" data-en="Submit for review">Yoxlamaya göndər</button>
+</form>
+<section class="panel"><h2 data-en="Monthly submissions">Aylıq göndərişlər</h2><div id="rows"></div></section>
+</div>
+</section>
+</main>
+</body></html>

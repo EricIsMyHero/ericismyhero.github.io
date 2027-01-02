@@ -27,6 +27,15 @@ export default async function handler(req, res) {
 
   res.setHeader('Cache-Control', 'no-store');
   const b = body(req);
+  if (b.action === 'pdf-contributions') {
+    try {
+      const { contributions } = await import('../lib/contributions.js');
+      const result = await contributions(b);
+      return res.status(result.status).json(result.json);
+    } catch {
+      return res.status(503).json({ error: 'unavailable' });
+    }
+  }
   if (b.action === 'arena-list' || b.action === 'arena-submit' || b.action === 'arena-profile') {
     try {
       const { arenaAction } = await import('../lib/arena.js');
